@@ -128,6 +128,14 @@ export function useExamplesData() {
           icon: 'lucide:chart-column',
           badge: 'GRRR',
         },
+        {
+          title: 'GeoParquet 2.0',
+          description:
+            'A 19.8 MB GeoParquet 2.0 file of 263,000 buildings, read in the browser. The map downloads only the row groups in view.',
+          href: '/examples/geoparquet',
+          icon: 'lucide:table-properties',
+          badge: 'No server',
+        },
       ],
     },
     {
