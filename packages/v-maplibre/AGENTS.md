@@ -556,22 +556,30 @@ pnpm run dev:lib      # Watch mode
   and a worker from one release next to a main thread from another breaks the
   map (6.20.0 changed a struct-array layout; a 6.19.0 worker throws
   `Length of new data is N, which doesn't match...`).
-- `src/utils/maplibre-worker-url.ts` holds two references that the app's
-  bundler resolves: `new URL('maplibre-gl/dist/maplibre-gl-worker.mjs',
-  import.meta.url)` and `new Worker(new URL('./maplibre-worker.js',
-  import.meta.url))`. Both are needed: Vite 8 dev (pre-bundled deps) resolves
-  only the second, Vite 7 dev only the first. `pickWorkerUrl` chooses.
-  Keep both as string literals; a bundler cannot see a variable.
+- `src/utils/maplibre-worker-url.ts` holds ONE worker reference that the
+  app's bundler resolves: `new URL('maplibre-gl/dist/maplibre-gl-worker.mjs',
+  import.meta.url)`. Keep it a string literal; a bundler cannot see a variable.
+  Never add a second reference such as `new Worker(new URL('./maplibre-worker.js',
+  import.meta.url))`: an app's bundler builds a second 556 kB MapLibre worker
+  from it, and Nuxt preloads both copies on every page.
+- Vite 8 dev (pre-bundled deps) does not resolve that reference. It rewrites
+  it to `<dist of this package>/maplibre-gl/dist/maplibre-gl-worker.mjs`.
+  `pickWorkerUrl` detects this and returns `<dist>/maplibre-worker.js`, which
+  the dev server serves and resolves.
 - `dist/maplibre-worker.js` (from `src/maplibre-worker.ts`) is 138 bytes: it
-  imports MapLibre's worker as a bare specifier. `maplibre-gl` MUST stay
-  external for it. Never add `deps.alwaysBundle` for it again.
+  imports MapLibre's worker as a bare specifier. No code references it.
+  `maplibre-gl` MUST stay external for it. Never add `deps.alwaysBundle` for
+  it again.
 - `dependencies['maplibre-gl']` is a caret range (same in `jsr.json`). Never
   pin an exact version: it gives an app on another release a second copy. Do
   not raise the floor without need.
 - `pnpm run verify:worker` (CI and `prepublishOnly`) fails when `dist` holds
-  MapLibre worker code or a reference is not in bundler-detectable syntax.
+  MapLibre worker code, when the package reference is not in
+  bundler-detectable syntax, or when `dist` references the worker entry.
 - After a change here, test a packed tarball in real apps: Vite 8 and Vite 7
-  (dev and build), webpack 5, rspack. Unit tests cannot show a bundler bug.
+  (dev and build, npm and pnpm), Nuxt (dev and build), webpack 5, rspack, and
+  an import map. Count the worker files in each build: there must be one.
+  Unit tests cannot show a bundler bug.
 
 ---
 

@@ -9,35 +9,37 @@ const PACKAGE_WORKER = 'maplibre-gl/dist/maplibre-gl-worker.mjs';
 const SHIPPED_WORKER = 'maplibre-worker.js';
 
 /**
- * Pick the worker URL that a bundler resolved, or `null` when none did.
+ * Pick the worker URL from what the app's bundler made of the package
+ * reference, or `null` to keep MapLibre's default.
  *
  * The worker and the main thread must be the same MapLibre build: struct
  * arrays cross the worker boundary as raw buffers and their layout changes
  * between releases (a 6.19.0 worker next to a 6.20.0 main thread throws
  * `Length of new data is N, which doesn't match current length of M` and the
- * map never loads). Both candidates therefore come from the `maplibre-gl` the
+ * map never loads). So the worker always comes from the `maplibre-gl` the
  * app's bundler resolves for this library — the same copy `VMap` imports —
  * and no worker code is built into this package.
  *
- * - `packageUrl` is `new URL('maplibre-gl/dist/maplibre-gl-worker.mjs',
- *   import.meta.url)`, the form MapLibre documents. Vite (build, and dev on
- *   Vite 7), webpack 5 and rspack resolve the package path and emit the file.
- *   Vite 8 dev does not: its dependency pre-bundler reads the specifier as a
- *   path relative to this package. Without a bundler it stays relative too.
- *   Both leave `…/<some folder>/maplibre-gl/dist/maplibre-gl-worker.mjs`,
- *   where the folder is not `node_modules`.
- * - `shippedUrl` is the standard `new Worker(new URL('./maplibre-worker.js',
- *   import.meta.url))` reference to this library's worker entry, which only
- *   imports MapLibre's worker. Vite 8 dev serves that entry and resolves its
- *   import. Without a bundler it stays the plain file next to this module,
- *   whose bare import a worker cannot resolve.
+ * `packageUrl` is `new URL('maplibre-gl/dist/maplibre-gl-worker.mjs',
+ * import.meta.url)`, the form MapLibre documents. It is the only worker
+ * reference in this package, so a bundler emits one worker file. It ends in
+ * one of three states:
  *
- * With no bundler MapLibre finds its worker next to its own module, so `null`
- * (keep MapLibre's default) is correct there.
+ * 1. Resolved. Vite (build, and dev on Vite 7), webpack 5 and rspack resolve
+ *    the package path: the URL is an emitted asset or the file inside
+ *    `node_modules/maplibre-gl`. Use it.
+ * 2. Rewritten but not resolved. Vite 8 dev pre-bundles this library into
+ *    another folder and rewrites the URL to the library's real `dist` folder,
+ *    read as a relative path: `<dist>/maplibre-gl/dist/maplibre-gl-worker.mjs`.
+ *    That file does not exist, but `<dist>/maplibre-worker.js` does. It only
+ *    imports MapLibre's worker, and the dev server resolves that import. Use
+ *    it.
+ * 3. Untouched (no bundler, import map). The URL is relative to the running
+ *    module. MapLibre then finds its worker next to its own module, so keep
+ *    its default.
  */
 export function pickWorkerUrl(
   packageUrl: string,
-  shippedUrl: string,
   moduleUrl: string,
 ): string | null {
   const packagePath = stripQuery(packageUrl);
@@ -46,45 +48,13 @@ export function pickWorkerUrl(
   if (isEmittedAsset || isPackageFile) return packageUrl;
 
   const modulePath = stripQuery(moduleUrl);
-  const unresolved =
-    modulePath.slice(0, modulePath.lastIndexOf('/') + 1) + SHIPPED_WORKER;
-  return shippedUrl === unresolved ? null : shippedUrl;
+  const moduleDir = modulePath.slice(0, modulePath.lastIndexOf('/') + 1);
+  const libraryDir = packagePath.slice(0, -PACKAGE_WORKER.length);
+  return libraryDir === moduleDir ? null : libraryDir + SHIPPED_WORKER;
 }
 
 function stripQuery(url: string): string {
   return url.split(/[?#]/)[0] ?? url;
-}
-
-/**
- * The URL a bundler gives the worker entry of this library.
- *
- * Bundlers find a worker by the exact `new Worker(new URL(...))` syntax and
- * build the file together with its imports. MapLibre takes a URL, not a
- * thread, so a stand-in class receives the URL and no thread starts.
- */
-function shippedWorkerUrl(): string {
-  let href = '';
-  class UrlCapture extends EventTarget implements Worker {
-    onmessage = null;
-    onmessageerror = null;
-    onerror = null;
-    constructor(url: string | URL) {
-      super();
-      href = String(url);
-    }
-    postMessage(): void {}
-    terminate(): void {}
-  }
-  const nativeWorker = globalThis.Worker;
-  globalThis.Worker = UrlCapture;
-  try {
-    void new Worker(new URL('./maplibre-worker.js', import.meta.url), {
-      type: 'module',
-    });
-  } finally {
-    globalThis.Worker = nativeWorker;
-  }
-  return href;
 }
 
 /**
@@ -105,7 +75,6 @@ export function installMaplibreWorkerUrl(): void {
 
   const url = pickWorkerUrl(
     new URL('maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url).href,
-    shippedWorkerUrl(),
     import.meta.url,
   );
   if (url) setWorkerUrl(url);

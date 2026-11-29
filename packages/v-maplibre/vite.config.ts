@@ -62,7 +62,8 @@ export default defineConfig({
       'src/lidar.ts',
       'src/splat.ts',
       'src/3d-tiles.ts',
-      // Worker entry that imports the app's MapLibre worker (not exported;
+      // Worker entry that imports the app's MapLibre worker. No code
+      // references it: `vite dev` on Vite 8 loads it by URL (not exported;
       // see src/maplibre-worker.ts).
       'src/maplibre-worker.ts',
     ],

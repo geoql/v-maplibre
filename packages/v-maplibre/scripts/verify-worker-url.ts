@@ -6,9 +6,16 @@
  *
  * 1. `dist/maplibre-worker.js` holds bundled MapLibre code, or no longer
  *    imports MapLibre's worker as a bare specifier.
- * 2. The two worker references are not in `dist` in the exact syntax that
- *    bundlers detect. A minifier that moves a specifier into a variable makes
- *    the reference invisible to every bundler, and the map stops loading.
+ * 2. The package worker reference is not in `dist` in the exact syntax that
+ *    bundlers detect. A minifier that moves the specifier into a variable
+ *    makes the reference invisible to every bundler, and the map stops
+ *    loading.
+ * 3. `dist` references the worker entry in a form that bundlers detect
+ *    (`new Worker(new URL('./maplibre-worker.js', import.meta.url))` or an
+ *    asset URL). An app's bundler then builds a second copy of MapLibre's
+ *    worker, and Nuxt preloads both copies on every page.
+ * 4. No chunk names the worker entry, so the `vite dev` path on Vite 8 has
+ *    no file to load.
  *
  * Usage: `node scripts/verify-worker-url.ts [distDir]` (default `dist`).
  */
@@ -72,13 +79,18 @@ if (
     `no chunk holds \`new URL('${PACKAGE_WORKER}', import.meta.url)\` in a form bundlers detect.`,
   );
 }
-if (
-  !chunks.some((code) =>
-    specifiers(code, WORKER_URL_RE).includes(`./${WORKER_ENTRY}`),
-  )
-) {
+const referencesEntry = (code: string): boolean =>
+  [...specifiers(code, WORKER_URL_RE), ...specifiers(code, ASSET_URL_RE)].some(
+    (specifier) => specifier.endsWith(WORKER_ENTRY),
+  );
+if (chunks.some(referencesEntry)) {
   failures.push(
-    `no chunk holds \`new Worker(new URL('./${WORKER_ENTRY}', import.meta.url))\` in a form bundlers detect.`,
+    `a chunk references ${WORKER_ENTRY} with \`new URL(..., import.meta.url)\`. An app's bundler would build a second MapLibre worker from it.`,
+  );
+}
+if (!chunks.some((code) => code.includes(WORKER_ENTRY))) {
+  failures.push(
+    `no chunk names ${WORKER_ENTRY}: the Vite 8 dev path cannot find the worker entry.`,
   );
 }
 
@@ -89,5 +101,5 @@ if (failures.length > 0) {
 }
 
 console.log(
-  `[verify-worker-url] PASS: ${WORKER_ENTRY} is ${entry.length} bytes with no MapLibre code; both worker references are bundler-detectable.`,
+  `[verify-worker-url] PASS: ${WORKER_ENTRY} is ${entry.length} bytes with no MapLibre code; dist holds one bundler-detectable worker reference.`,
 );
