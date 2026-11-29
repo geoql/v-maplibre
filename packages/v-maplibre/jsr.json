@@ -29,7 +29,7 @@
     "apache-arrow": "npm:apache-arrow@^21.1.0",
     "zarrita": "npm:zarrita@^0.7.0",
     "@geoql/maplibre-gl-starfield": "npm:@geoql/maplibre-gl-starfield@^0.1.0",
-    "maplibre-gl-lidar": "npm:maplibre-gl-lidar@^0.21.0",
+    "maplibre-gl-lidar": "npm:maplibre-gl-lidar@^0.21.2 || ^0.22.0",
     "maplibre-gl-wind": "npm:maplibre-gl-wind@^0.2.0",
     "three": "npm:three@>=0.186.0",
     "@sparkjsdev/spark": "npm:@sparkjsdev/spark@^2.3.0",

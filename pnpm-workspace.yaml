@@ -7,7 +7,7 @@ overrides:
   # unhead/dist/stream/iife.mjs that the Cloudflare preset build cannot parse,
   # aborting the CF Workers build (nuxt/nuxt#35670). Fixed in Unhead 3.2.0+;
   # keep the floor above 3.2.1 so the Cloudflare build always resolves a good copy.
-  unhead: '>=3.4.3'
+  unhead: '>=3.5.4'
   # @nuxtjs/mcp-toolkit (docs MCP server) + devframe pull h3 v2, which wins the
   # shamefully-hoist for bare `h3` imports. @nuxt/content + nuxt-llms nitro
   # handlers then mix h3 v1 events with v2 setHeader and every prerender route
@@ -50,7 +50,7 @@ allowBuilds:
 # Requires pnpm v9.5+ (this repo pins pnpm v11).
 catalogs:
   default:
-    maplibre-gl: ^6.19.0
+    maplibre-gl: ^6.20.0
     # Visual-regression harness (scripts/visual): Playwright + pixelmatch.
     playwright: ^1.65.1
     pixelmatch: ^8.0.0
@@ -59,10 +59,10 @@ catalogs:
     typescript: ^6.0.3
     vue: ^3.5.46
     vue-tsc: ^3.3.14
-    vite: npm:@voidzero-dev/vite-plus-core@1.4.0
-    vitest: 5.1.0
-    vite-plus: 1.7.0
-    '@vitest/coverage-v8': 5.1.0
+    vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
+    vitest: 5.1.1
+    vite-plus: 1.8.0
+    '@vitest/coverage-v8': 5.1.1
     # Component tests (packages/site-shell): vue APIs auto-imported as in Nuxt.
     '@vue/test-utils': ^2.6.0
     happy-dom: ^21.0.4
@@ -71,35 +71,35 @@ catalogs:
   pkg:mapcn-vue:
     '@vitejs/plugin-vue': ^6.0.11
     '@vue/test-utils': ^2.6.0
-    '@vueuse/core': ^15.0.0
+    '@vueuse/core': ^15.1.0
     happy-dom: ^21.0.4
-    '@types/node': ^26.6.6
+    '@types/node': ^26.6.11
     shadcn-vue: ^2.9.0
 
   app:docs:
     # SEO / agent surfaces (same majors as app:mapcn-vue).
-    '@nuxtjs/robots': ^7.0.2
-    '@nuxtjs/sitemap': ^9.1.0
+    '@nuxtjs/robots': ^7.1.0
+    '@nuxtjs/sitemap': ^9.2.0
     nuxt-llms: ^0.3.2
-    nuxt-schema-org: ^7.0.1
+    nuxt-schema-org: ^7.1.2
     # Agent discovery (markdown twins, api-catalog, sitemap.md, MCP card)
     # and the /mcp endpoint, both previously pulled in by Docus.
-    nuxt-agent-discovery: ^0.8.2
-    '@nuxtjs/mcp-toolkit': ^0.24.3
+    nuxt-agent-discovery: ^0.8.3
+    '@nuxtjs/mcp-toolkit': ^0.24.4
     # Direct dep so `.nuxt/content/types.d.ts` can augment '@nuxt/content'
     # (typed queryCollection('docs') in the docs pages).
     '@nuxt/content': ^3.17.0
-    '@nuxt/scripts': ^1.3.12
+    '@nuxt/scripts': ^1.3.14
     '@openpanel/nuxt': ^0.4.4
     # agents 0.33 made the MCP packages optional peers with exact versions.
     # @nuxtjs/mcp-toolkit serves MCP through `agents/mcp`, so the docs app
     # installs them itself (versions = agents' peer pins).
     '@modelcontextprotocol/sdk': 1.32.2
     '@modelcontextprotocol/server': 2.4.0
-    agents: ^0.34.0
+    agents: ^0.34.1
     better-sqlite3: ^13.2.0
-    nuxt: ^4.6.4
-    wrangler: ^4.166.0
+    nuxt: ^4.7.0
+    wrangler: ^4.169.0
     # zod: content collection schemas and the MCP tool input schemas.
     # CI fails on `nuxt prepare` without these because @nuxt/content 3.13.x
     # peer-requires zod (not bundled). Local installs sometimes resolve to
@@ -108,21 +108,21 @@ catalogs:
     zod-to-json-schema: ^3.25.2
 
   app:mapcn-vue:
-    '@nuxt/schema': ^4.6.4
-    '@nuxtjs/robots': ^7.0.2
-    '@nuxt/scripts': ^1.3.12
+    '@nuxt/schema': ^4.7.0
+    '@nuxtjs/robots': ^7.1.0
+    '@nuxt/scripts': ^1.3.14
     '@openpanel/nuxt': ^0.4.4
     '@openpanel/sdk': ^1.3.4
-    '@nuxtjs/sitemap': ^9.1.0
+    '@nuxtjs/sitemap': ^9.2.0
     '@types/geojson': ^7946.0.16
     maplibre-gl-wind: ^0.2.3
-    'nuxt-schema-org': ^7.0.1
-    '@deck.gl/aggregation-layers': ^9.4.1
-    '@deck.gl/core': ^9.4.1
-    '@deck.gl/geo-layers': ^9.4.1
-    '@deck.gl/layers': ^9.4.1
-    '@deck.gl/mapbox': ^9.4.1
-    '@deck.gl/mesh-layers': ^9.4.1
+    'nuxt-schema-org': ^7.1.2
+    '@deck.gl/aggregation-layers': ^9.4.2
+    '@deck.gl/core': ^9.4.2
+    '@deck.gl/geo-layers': ^9.4.2
+    '@deck.gl/layers': ^9.4.2
+    '@deck.gl/mapbox': ^9.4.2
+    '@deck.gl/mesh-layers': ^9.4.2
     '@developmentseed/deck.gl-geotiff': ^0.10.0
     '@developmentseed/deck.gl-raster': ^0.10.0
     '@developmentseed/deck.gl-zarr': ^0.10.0
@@ -133,8 +133,8 @@ catalogs:
     # numcodecs, whose Emscripten build needs `unsafe-eval` and therefore
     # cannot run under this app's Content-Security-Policy.
     fzstd: ^0.1.1
-    hyparquet: ^1.33.1
-    zarrita: ^0.7.6
+    hyparquet: ^1.33.2
+    zarrita: ^0.7.7
     lerc: ^4.3.0
     '@geoql/maplibre-gl-starfield': ^0.1.4
     '@geoql/maplibre-gl-snow': ^0.0.12
@@ -143,10 +143,10 @@ catalogs:
     '@dvt3d/maplibre-three-plugin': ^1.7.1
     '3d-tiles-renderer': ^0.5.4
     '3d-tiles-rendererjs-3dgs-plugin': ^0.3.1
-    gaussian-splat-lite: ^1.9.0
-    '@iconify-json/lucide': ^1.2.157
-    '@iconify-json/simple-icons': ^1.2.103
-    '@iconify-json/vscode-icons': ^1.2.99
+    gaussian-splat-lite: ^1.11.1
+    '@iconify-json/lucide': ^1.2.160
+    '@iconify-json/simple-icons': ^1.2.104
+    '@iconify-json/vscode-icons': ^1.2.100
     '@loaders.gl/3d-tiles': ^4.5.5
     '@loaders.gl/core': ^4.5.5
     '@loaders.gl/gltf': ^4.5.5
@@ -160,30 +160,30 @@ catalogs:
     '@resvg/resvg-wasm': ^2.6.2
     '@nuxt/content': ^3.17.0
     '@nuxt/icon': ^2.6.3
-    '@nuxt/fonts': ^1.2.0
+    '@nuxt/fonts': ^1.2.1
     '@nuxtjs/color-mode': ^4.1.0
     # Pinned: only 7.x supports Tailwind v4. Do NOT bump to 6.x.
     '@nuxtjs/tailwindcss': 7.0.0-beta.1
     '@turf/turf': ^7.4.0
     '@rollup/plugin-inject': ^5.0.5
     '@tanstack/vue-table': ^9.3.1
-    '@vueuse/core': ^15.0.0
-    '@vueuse/nuxt': ^15.0.0
+    '@vueuse/core': ^15.1.0
+    '@vueuse/nuxt': ^15.1.0
     better-sqlite3: ^13.2.0
     '@types/better-sqlite3': ^9.6.0
     class-variance-authority: ^0.7.1
     clsx: ^2.1.1
-    flatbush: ^4.7.0
+    flatbush: ^4.9.0
     jszip: ^3.10.2
     maplibre-gl-interpolate-heatmap: 0.1.6
-    maplibre-gl-lidar: 0.21.0
+    maplibre-gl-lidar: 0.22.0
     motion-v: ^2.13.0
-    nuxt: ^4.6.4
+    nuxt: ^4.7.0
     nuxt-llms: ^0.3.2
-    nuxt-og-image: ^7.0.7
+    nuxt-og-image: ^7.2.1
     nuxt-security: ^2.7.0
     proj4: ^2.23.0
-    reka-ui: ^2.11.0
+    reka-ui: ^2.12.0
     satori: ^0.63.2
     shadcn-nuxt: ^2.9.0
     shiki: ^4.6.0
@@ -193,7 +193,7 @@ catalogs:
     three: ^0.187.0
     tw-animate-css: ^1.4.0
     vue-sonner: ^2.0.9
-    wrangler: ^4.166.0
+    wrangler: ^4.169.0
     terra-draw: ^1.40.0
     terra-draw-maplibre-gl-adapter: ^1.5.0
     yoga-wasm-web: ^0.3.3
@@ -208,10 +208,6 @@ minimumReleaseAgeExclude:
   - '@vue/*'
   - '@sparkjsdev/*'
 
-patchedDependencies:
-  # Temporary until upstream ships the fixes. Remove when released:
-  # opengeos/maplibre-gl-lidar#111 (CSP-safe LAZ), #112 (WebGL context leak), #113 (teardown race)
-  maplibre-gl-lidar@0.21.0: patches/maplibre-gl-lidar@0.21.0.patch
 peerDependencyRules:
   allowAny:
     - vite
