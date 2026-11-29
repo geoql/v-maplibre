@@ -1,5 +1,13 @@
 # Changelog
 
+## [4.0.2](https://github.com/geoql/v-maplibre/compare/v4.0.1...v4.0.2) (2026-11-29)
+
+
+### Bug Fixes
+
+* **v-maplibre:** hold one worker reference so an app builds one MapLibre worker ([#210](https://github.com/geoql/v-maplibre/issues/210)) ([3752beb](https://github.com/geoql/v-maplibre/commit/3752beb03d84900e02c40642844f706fa89d21fb))
+* **v-maplibre:** take the MapLibre worker from the app's own maplibre-gl ([#205](https://github.com/geoql/v-maplibre/issues/205)) ([a6bcfc8](https://github.com/geoql/v-maplibre/commit/a6bcfc8a331baf3ea78d4c352681dad9e880d941))
+
 ## [4.0.1](https://github.com/geoql/v-maplibre/compare/v4.0.0...v4.0.1) (2026-11-23)
 
 
