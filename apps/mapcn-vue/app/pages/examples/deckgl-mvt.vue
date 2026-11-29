@@ -7,6 +7,7 @@
   } from '@geoql/v-maplibre';
   import { VLayerDeckglMVT } from '@geoql/v-maplibre/deck.gl';
   import type { CategoryLegendItem } from '@geoql/v-maplibre';
+  import mvtWorkerUrl from '@loaders.gl/mvt/mvt-worker.js?url';
   import type { MVTFeature } from '~/types/mvt';
 
   usePageGeo({
@@ -32,6 +33,10 @@
   }));
 
   const MVT_URL = 'https://tiles.openfreemap.org/planet/{z}/{x}/{y}.pbf';
+
+  // loaders.gl gets its tile-parsing worker from unpkg.com by default. This
+  // serves the same file from the installed npm package.
+  const MVT_LOAD_OPTIONS = { mvt: { workerUrl: mvtWorkerUrl } };
 
   const getFillColor = (f: unknown): [number, number, number, number] => {
     const feature = f as MVTFeature;
@@ -68,6 +73,10 @@
                   // OpenFreeMap vector tiles (OpenMapTiles schema)
                   const MVT_URL = 'https://tiles.openfreemap.org/planet/{z}/{x}/{y}.pbf';
 
+                  // Serve the loaders.gl worker from your app, not from unpkg.com.
+                  import mvtWorkerUrl from '@loaders.gl/mvt/mvt-worker.js?url';
+                  const loadOptions = { mvt: { workerUrl: mvtWorkerUrl } };
+
                   const getFillColor = (f) => {
                   const layer = f.properties?.layerName;
                   if (layer === 'building') return [74, 80, 87, 200];
@@ -83,6 +92,7 @@
                     <VLayerDeckglMVT
                       id="mvt-layer"
                       :data="MVT_URL"
+                      :load-options="loadOptions"
                       :get-fill-color="getFillColor"
                       :get-line-color="[255, 255, 255]"
                       :line-width-min-pixels="1"
@@ -109,6 +119,7 @@
           <VLayerDeckglMVT
             id="mvt-layer"
             :data="MVT_URL"
+            :load-options="MVT_LOAD_OPTIONS"
             :get-fill-color="getFillColor"
             :get-line-color="getLineColor"
             :line-width-min-pixels="1"

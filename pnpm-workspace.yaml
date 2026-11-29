@@ -150,6 +150,10 @@ catalogs:
     '@loaders.gl/3d-tiles': ^4.5.5
     '@loaders.gl/core': ^4.5.5
     '@loaders.gl/gltf': ^4.5.5
+    # Worker files for the MVT and terrain examples: served from this app,
+    # not from unpkg (the loaders.gl default).
+    '@loaders.gl/mvt': ^4.5.5
+    '@loaders.gl/terrain': ^4.5.5
     '@luma.gl/core': ^9.4.2
     '@luma.gl/engine': ^9.4.2
     '@luma.gl/gltf': ^9.4.2

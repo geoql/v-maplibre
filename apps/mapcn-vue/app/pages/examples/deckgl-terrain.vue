@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { VMap, VControlNavigation, VControlScale } from '@geoql/v-maplibre';
   import { VLayerDeckglTerrain } from '@geoql/v-maplibre/deck.gl';
+  import terrainWorkerUrl from '@loaders.gl/terrain/terrain-worker.js?url';
 
   usePageGeo({
     title: 'Terrain Layer (deck.gl) - mapcn-vue Examples',
@@ -39,6 +40,10 @@
   // already the basemap provider for this site.
   const SURFACE_IMAGE = `https://tiles.maps.guru/v1/planet-raster/{z}/{x}/{y}.jpg?key=${mapsguruApiKey}`;
 
+  // loaders.gl gets its mesh-building worker from unpkg.com by default. This
+  // serves the same file from the installed npm package.
+  const TERRAIN_LOAD_OPTIONS = { terrain: { workerUrl: terrainWorkerUrl } };
+
   const SCRIPT_END = '</' + 'script>';
   const SCRIPT_START = '<' + 'script setup lang="ts">';
 
@@ -60,6 +65,10 @@
                     // tile.openstreetmap.org is not used: the OSM tile usage policy
                     // requires a valid HTTP Referer and blocks requests without one.
                     const SURFACE_IMAGE = 'https://tiles.maps.guru/v1/planet-raster/{z}/{x}/{y}.jpg?key=YOUR_MAPS_GURU_API_KEY';
+
+                    // Serve the loaders.gl worker from your app, not from unpkg.com.
+                    import terrainWorkerUrl from '@loaders.gl/terrain/terrain-worker.js?url';
+                    const loadOptions = { terrain: { workerUrl: terrainWorkerUrl } };
                   ${SCRIPT_END}
 
                   <template>
@@ -69,6 +78,7 @@
                         id="terrain-layer"
                         :elevation-data="TERRAIN_IMAGE"
                         :texture="SURFACE_IMAGE"
+                        :load-options="loadOptions"
                         :elevation-decoder="{
                           rScaler: 256,
                           gScaler: 1,
@@ -100,6 +110,7 @@
             id="terrain-layer"
             :elevation-data="TERRAIN_IMAGE"
             :texture="SURFACE_IMAGE"
+            :load-options="TERRAIN_LOAD_OPTIONS"
             :elevation-decoder="{
               rScaler: 256,
               gScaler: 1,
