@@ -326,10 +326,10 @@ export default defineNuxtConfig({
   routeRules: {
     // /docs has no index page — send crawlers and humans to the first doc.
     '/docs': { redirect: { to: '/docs/introduction', statusCode: 301 } },
-    // No per-route 'unsafe-eval' exception: maplibre-gl-lidar is patched
-    // (patches/maplibre-gl-lidar@0.21.0.patch) to decode LAZ without eval and
-    // to load laz-perf.wasm from the npm package instead of unpkg, so the
-    // LiDAR examples run under the site-wide nonce CSP.
+    // No per-route 'unsafe-eval' exception: maplibre-gl-lidar >=0.21.2
+    // decodes LAZ without eval and loads laz-perf.wasm from the npm package
+    // instead of unpkg (opengeos/maplibre-gl-lidar#116), so the LiDAR
+    // examples run under the site-wide nonce CSP.
     '/**': {
       headers: {
         'Content-Security-Policy':
