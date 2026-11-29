@@ -42,6 +42,8 @@
     "@loaders.gl/3d-tiles": "catalog:app:mapcn-vue",
     "@loaders.gl/core": "catalog:app:mapcn-vue",
     "@loaders.gl/gltf": "catalog:app:mapcn-vue",
+    "@loaders.gl/mvt": "catalog:app:mapcn-vue",
+    "@loaders.gl/terrain": "catalog:app:mapcn-vue",
     "@luma.gl/core": "catalog:app:mapcn-vue",
     "@luma.gl/engine": "catalog:app:mapcn-vue",
     "@luma.gl/gltf": "catalog:app:mapcn-vue",

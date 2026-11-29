@@ -25,7 +25,7 @@
   });
 
   const mapId = useId();
-  const { mapStyle, cartoStyle } = useMapStyle();
+  const { mapStyle, cartoLightStyle, cartoDarkStyle } = useMapStyle();
 
   const {
     borough,
@@ -122,13 +122,17 @@
                   import { VMap, VLayerMaplibreGeojson, VControlNavigation } from '@geoql/v-maplibre';
                   import { MaplibreSnowLayer } from '@geoql/maplibre-gl-snow';
                   const { snowGeoJson, snowfallRate } = useNYCSnow();
-                  const mapOptions = {
-                    style: '${cartoStyle.value}',
+                  const colorMode = useColorMode();
+                  const mapOptions = computed(() => ({
+                    style:
+                      colorMode.value === 'dark'
+                        ? '${cartoDarkStyle}'
+                        : '${cartoLightStyle}',
                     center: [-73.98, 40.758],
                     zoom: 13,
                     pitch: 55,
                     bearing: -17,
-                  };
+                  }));
                   function onMapLoad(map) {
                     map.addLayer(new MaplibreSnowLayer({
                       intensity: snowfallRate.value / 4,
