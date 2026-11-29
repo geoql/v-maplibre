@@ -103,15 +103,16 @@ is set by hand ([#160](https://github.com/geoql/v-maplibre/issues/160)). `VMap`
 sets it for you. No setup needed.
 
 **The worker always comes from the `maplibre-gl` your app installs.** This
-library ships no MapLibre worker code. It only holds two references, and your
-bundler resolves them against your own `maplibre-gl`:
+library ships no MapLibre worker code. It holds one reference, in the form
+MapLibre documents, and your bundler resolves it against your own
+`maplibre-gl`:
 
-- `new URL('maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url)`, the
-  form MapLibre documents.
-- `new Worker(new URL('./maplibre-worker.js', import.meta.url))`, a 138-byte
-  entry that imports the same file.
+```ts
+new URL('maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url);
+```
 
-So the worker and the map are the same build, whichever release you use. This
+Your build gets one worker file. So the worker and the map are the same build,
+whichever release you use. This
 matters: MapLibre sends typed arrays between the two threads as raw buffers,
 and their layout changes between releases. A 6.19.0 worker next to a 6.20.0 map
 throws `Length of new data is N, which doesn't match current length of M`, and
