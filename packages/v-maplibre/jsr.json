@@ -1,6 +1,6 @@
 {
   "name": "@geoql/v-maplibre",
-  "version": "4.0.1",
+  "version": "4.0.2",
   "exports": {
     ".": "./dist/index.js",
     "./deck.gl": "./dist/deckgl.js",
