@@ -408,8 +408,8 @@ class MockMercatorCoordinate {
 }
 
 // Worker URL state — MapLibre v6 resolves its worker URL at runtime, and
-// `VMap` points it at the library's bundled asset (see
-// `src/utils/maplibre-worker.ts`). Tests assert both the install and the
+// `VMap` points it at the worker of the app's own `maplibre-gl` (see
+// `src/utils/maplibre-worker-url.ts`). Tests assert both the install and the
 // "consumer override wins" branch.
 const mockWorkerUrl = { value: '' };
 

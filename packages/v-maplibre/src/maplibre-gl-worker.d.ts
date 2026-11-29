@@ -1,6 +1,7 @@
 /**
- * Types for MapLibre's worker entry, which `src/maplibre-worker.ts` re-exports
- * so `vp pack` bundles it into a self-contained `dist/maplibre-worker.js`.
+ * Types for MapLibre's worker entry, which `src/maplibre-worker.ts` imports.
+ * The import stays external in `dist/maplibre-worker.js`, so the app's bundler
+ * resolves it against the app's own `maplibre-gl`.
  *
  * `maplibre-gl` ships no declaration for this deep import. Its default export
  * is the internal `Worker` class (`src/source/worker.ts`); the shape below

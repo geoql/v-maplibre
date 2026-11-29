@@ -97,27 +97,56 @@ If you import a layer without its peer deps installed, your bundler will surface
 
 ## MapLibre GL v6 worker
 
-MapLibre GL v6 resolves its worker with a URL it builds at runtime, which bundlers
-cannot see — the request 404s unless the worker URL is wired by hand
-([#160](https://github.com/geoql/v-maplibre/issues/160)). `VMap` handles it for
-you: it points MapLibre at a self-contained worker that ships with the library,
-using the standard `new URL('./maplibre-worker.js', import.meta.url)` pattern —
-Vite (dev + build) and webpack 5 both emit that file as an asset. No setup
-needed.
+MapLibre GL v6 computes its worker URL at runtime, next to its own module. In a
+bundled app that file does not exist, so the request 404s unless the worker URL
+is set by hand ([#160](https://github.com/geoql/v-maplibre/issues/160)). `VMap`
+sets it for you. No setup needed.
 
-Prefer a worker built from your own `maplibre-gl` version? Set it before the
-first `VMap` mounts — the library keeps an existing URL:
+**The worker always comes from the `maplibre-gl` your app installs.** This
+library ships no MapLibre worker code. It only holds two references, and your
+bundler resolves them against your own `maplibre-gl`:
+
+- `new URL('maplibre-gl/dist/maplibre-gl-worker.mjs', import.meta.url)`, the
+  form MapLibre documents.
+- `new Worker(new URL('./maplibre-worker.js', import.meta.url))`, a 138-byte
+  entry that imports the same file.
+
+So the worker and the map are the same build, whichever release you use. This
+matters: MapLibre sends typed arrays between the two threads as raw buffers,
+and their layout changes between releases. A 6.19.0 worker next to a 6.20.0 map
+throws `Length of new data is N, which doesn't match current length of M`, and
+the map never loads.
+
+| Bundler                              | Result (map loads, worker = your `maplibre-gl`) |
+| ------------------------------------ | ----------------------------------------------- |
+| Vite 8, Nuxt 4.5+ (dev and build)    | Yes                                             |
+| Vite 7 (dev and build)               | Yes                                             |
+| webpack 5, rspack                    | Yes                                             |
+| No bundler (import map)              | Yes. MapLibre's own default is kept.            |
+| esbuild, Rollup without a URL plugin | Set the worker yourself (see below).            |
+
+`maplibre-gl` is a normal dependency with a caret range, so your app needs no
+extra install. If your app also depends on `maplibre-gl`, the package manager
+keeps one copy when the versions are in range. Upgrade `maplibre-gl` in your app
+when you want; no release of this library is needed.
+
+Your build output holds two worker files (about 550 kB each). The browser loads
+one of them.
+
+CSP: the worker is a same-origin file, so `worker-src 'self'` is enough.
+`blob:` is only needed when the worker URL is on another origin.
+
+A worker URL that you set before the first `VMap` mounts is kept:
 
 ```ts
-// app/plugins/maplibre-worker.client.ts (Nuxt) or main.ts (Vite)
-import { setWorkerUrl } from 'maplibre-gl';
-import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
+// esbuild / Rollup: copy node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs
+// into your output, then:
+import { getVersion, setWorkerUrl } from 'maplibre-gl';
 
-setWorkerUrl(workerUrl);
+setWorkerUrl(
+  new URL(`./maplibre-gl-worker.mjs?v=${getVersion()}`, import.meta.url).href,
+);
 ```
-
-`?worker&url` is Vite-specific. On other bundlers keep the shipped worker — no
-override is needed.
 
 ## Migrating to v2.0.0
 

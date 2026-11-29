@@ -39,14 +39,12 @@ const EXTERNAL_PREFIXES = [
 // install their own copies, so bundling them here would create duplicate
 // versions at runtime.
 //
-// Exception: MapLibre's worker is bundled (see `src/maplibre-worker.ts` and
-// `deps.alwaysBundle` below). The exception has to live here too — rolldown
-// checks the `external` option BEFORE plugin resolve hooks, so marking it
-// external here would short-circuit `deps.alwaysBundle` entirely.
-const MAPLIBRE_WORKER_ENTRY = 'maplibre-gl/dist/maplibre-gl-worker.mjs';
-
+// This includes MapLibre's worker (`maplibre-gl/dist/maplibre-gl-worker.mjs`,
+// imported by `src/maplibre-worker.ts`). It MUST stay external: the app's
+// bundler resolves it against the app's own `maplibre-gl`, which keeps the
+// worker and the main thread on one version. `scripts/verify-worker-url.ts`
+// fails the build if MapLibre code ends up in `dist/maplibre-worker.js`.
 function isExternal(id: string): boolean {
-  if (id === MAPLIBRE_WORKER_ENTRY) return false;
   return (
     EXTERNAL_PREFIXES.includes(id) ||
     EXTERNAL_PREFIXES.some((prefix) => id.startsWith(`${prefix}/`))
@@ -64,7 +62,8 @@ export default defineConfig({
       'src/lidar.ts',
       'src/splat.ts',
       'src/3d-tiles.ts',
-      // Self-contained MapLibre worker asset (see src/maplibre-worker.ts).
+      // Worker entry that imports the app's MapLibre worker (not exported;
+      // see src/maplibre-worker.ts).
       'src/maplibre-worker.ts',
     ],
     format: ['esm'],
@@ -78,13 +77,8 @@ export default defineConfig({
       vue: true,
       tsconfig: './tsconfig.json',
     },
-    // `alwaysBundle` is load-bearing: `src/maplibre-worker.ts` re-exports
-    // MapLibre's worker so it can be emitted as a self-contained asset
-    // (dist/maplibre-worker.js) that the native `new URL(..., import.meta.url)`
-    // reference in `src/utils/maplibre-worker.ts` can load at runtime.
     deps: {
       neverBundle: isExternal,
-      alwaysBundle: [MAPLIBRE_WORKER_ENTRY],
     },
     outDir: 'dist',
     outExtensions: () => ({ js: '.js' }),

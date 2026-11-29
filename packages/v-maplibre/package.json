@@ -95,9 +95,10 @@
     "lint:fix": "vp lint --fix",
     "format": "vp fmt --write .",
     "format:check": "vp fmt --check .",
-    "prepublishOnly": "pnpm run lint && pnpm run format:check && pnpm run test:coverage && pnpm run build && pnpm run verify:peers",
+    "prepublishOnly": "pnpm run lint && pnpm run format:check && pnpm run test:coverage && pnpm run build && pnpm run verify:peers && pnpm run verify:worker",
     "typecheck": "vue-tsc --noEmit -p tsconfig.json",
-    "verify:peers": "node scripts/verify-peer-graph.ts"
+    "verify:peers": "node scripts/verify-peer-graph.ts",
+    "verify:worker": "node scripts/verify-worker-url.ts"
   },
   "dependencies": {
     "maplibre-gl": "^6.19.0",

@@ -21,8 +21,9 @@ export default {
     'test/**',
     // Worker entry (geoql/v-maplibre#160): referenced only by the `pack.entry`
     // list in vite.config.ts (a string path, not an import) and at runtime by
-    // the `new URL(...)` in src/utils/maplibre-worker-url.ts. No static import
-    // exists for the dead-code pass to follow, so it reads as an unused file.
+    // the `new Worker(new URL(...))` in src/utils/maplibre-worker-url.ts. No
+    // static import exists for the dead-code pass to follow, so it reads as an
+    // unused file.
     'src/maplibre-worker.ts',
   ],
   rules: {
