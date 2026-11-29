@@ -1,37 +1,119 @@
 import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
-import { dirname, join } from 'node:path';
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from 'vite-plus/test';
-import { mockMaplibreVersion, mockWorkerUrl } from '../setup';
+import { join } from 'node:path';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
+import { mockWorkerUrl } from '../setup';
+import { pickWorkerUrl } from '../../src/utils/maplibre-worker-url';
 
 /**
- * MapLibre GL v6 builds its worker URL at runtime (`new URL(`./${t}`, base)`),
- * which bundlers cannot see — the request 404s (geoql/v-maplibre#160). `VMap`
- * installs a static `new URL(..., import.meta.url)` reference to the
- * self-contained worker shipped in `dist/maplibre-worker.js` instead.
+ * The worker must be the same `maplibre-gl` build as the main thread. A
+ * 6.19.0 worker next to a 6.20.0 main thread throws `Length of new data is N,
+ * which doesn't match current length of M` and the map never loads. So the
+ * worker comes from the app's own `maplibre-gl`, through one of two
+ * references that the app's bundler resolves.
+ *
+ * The worker URLs below were read from real runs of the built library in
+ * each bundler (app on maplibre-gl 6.20.0, library built against 6.19.0); in
+ * each run the map loaded with a 6.20.0 worker. The module URLs have the form
+ * that bundler gives `import.meta.url`.
  */
+describe('pickWorkerUrl', () => {
+  it.each([
+    {
+      bundler: 'Vite 8 build',
+      packageUrl:
+        'http://localhost:5345/assets/maplibre-gl-worker-B9FtPRkf.mjs',
+      shippedUrl: 'http://localhost:5345/assets/maplibre-worker-AFKn0y2d.js',
+      moduleUrl: 'http://localhost:5345/assets/index--rHn4T1I.js',
+      expected: 'http://localhost:5345/assets/maplibre-gl-worker-B9FtPRkf.mjs',
+    },
+    {
+      bundler: 'Vite 7 dev, pre-bundled (npm)',
+      packageUrl:
+        'http://localhost:5344/node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs',
+      shippedUrl:
+        'http://localhost:5344/node_modules/.vite/deps/maplibre-worker.js?worker_file&type=module',
+      moduleUrl:
+        'http://localhost:5344/node_modules/.vite/deps/@geoql_v-maplibre.js?v=3eb75936',
+      expected:
+        'http://localhost:5344/node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs',
+    },
+    {
+      bundler: 'Vite 7 dev, pre-bundled (pnpm)',
+      packageUrl:
+        'http://localhost:5349/node_modules/.pnpm/maplibre-gl@6.20.0/node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs',
+      shippedUrl:
+        'http://localhost:5349/node_modules/.vite/deps/maplibre-worker.js?worker_file&type=module',
+      moduleUrl:
+        'http://localhost:5349/node_modules/.vite/deps/@geoql_v-maplibre.js?v=1ec1b273',
+      expected:
+        'http://localhost:5349/node_modules/.pnpm/maplibre-gl@6.20.0/node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs',
+    },
+    {
+      bundler: 'webpack 5',
+      packageUrl: 'http://localhost:5341/dist/06b4130b47445c9a3df8.mjs',
+      shippedUrl: 'http://localhost:5341/dist/650.mjs',
+      moduleUrl: 'file:///app/node_modules/@geoql/v-maplibre/dist/index.js',
+      expected: 'http://localhost:5341/dist/06b4130b47445c9a3df8.mjs',
+    },
+    {
+      bundler: 'rspack',
+      packageUrl: 'http://localhost:5342/dist/1130eef9619b43e5.mjs',
+      shippedUrl: 'http://localhost:5342/dist/631.mjs',
+      moduleUrl: 'file:///app/node_modules/@geoql/v-maplibre/dist/index.js',
+      expected: 'http://localhost:5342/dist/1130eef9619b43e5.mjs',
+    },
+  ])(
+    'uses the worker file of the maplibre-gl package: $bundler',
+    ({ packageUrl, shippedUrl, moduleUrl, expected }) => {
+      expect(pickWorkerUrl(packageUrl, shippedUrl, moduleUrl)).toBe(expected);
+    },
+  );
+
+  // Vite 8 pre-bundles dependencies and reads the package specifier as a path
+  // inside this library, which does not exist. The worker entry does.
+  it.each([
+    {
+      bundler: 'Vite 8 dev, pre-bundled (npm)',
+      packageUrl:
+        'http://localhost:5346/node_modules/@geoql/v-maplibre/dist/maplibre-gl/dist/maplibre-gl-worker.mjs',
+      shippedUrl:
+        'http://localhost:5346/node_modules/@geoql/v-maplibre/dist/maplibre-worker.js?worker_file&type=module',
+      moduleUrl:
+        'http://localhost:5346/node_modules/.vite/deps/@geoql_v-maplibre.js?v=3eb75936',
+    },
+    {
+      bundler: 'Vite 8 dev, pre-bundled (pnpm)',
+      packageUrl:
+        'http://localhost:5348/node_modules/.pnpm/@geoql+v-maplibre@file+..+..+geoql-v-maplibre-4.0.1.tgz_vue@3.5.46/node_modules/@geoql/v-maplibre/dist/maplibre-gl/dist/maplibre-gl-worker.mjs',
+      shippedUrl:
+        'http://localhost:5348/node_modules/.pnpm/@geoql+v-maplibre@file+..+..+geoql-v-maplibre-4.0.1.tgz_vue@3.5.46/node_modules/@geoql/v-maplibre/dist/maplibre-worker.js?worker_file&type=module',
+      moduleUrl:
+        'http://localhost:5348/node_modules/.vite/deps/@geoql_v-maplibre.js?v=77aa01c2',
+    },
+  ])(
+    'uses the worker entry of this library: $bundler',
+    ({ packageUrl, shippedUrl, moduleUrl }) => {
+      expect(pickWorkerUrl(packageUrl, shippedUrl, moduleUrl)).toBe(shippedUrl);
+    },
+  );
+
+  // With an import map and no bundler, MapLibre finds its worker next to its
+  // own module. Both references stay plain relative paths, which do not load.
+  it('picks nothing without a bundler, so MapLibre keeps its default', () => {
+    expect(
+      pickWorkerUrl(
+        'http://localhost:5351/node_modules/@geoql/v-maplibre/dist/maplibre-gl/dist/maplibre-gl-worker.mjs',
+        'http://localhost:5351/node_modules/@geoql/v-maplibre/dist/maplibre-worker.js',
+        'http://localhost:5351/node_modules/@geoql/v-maplibre/dist/index.js',
+      ),
+    ).toBeNull();
+  });
+});
+
 describe('installMaplibreWorkerUrl', () => {
   beforeEach(() => {
     mockWorkerUrl.value = '';
-    mockMaplibreVersion.value = __MAPLIBRE_WORKER_VERSION__;
     vi.resetModules();
-    vi.restoreAllMocks();
-  });
-
-  it('points MapLibre at the bundled worker next to the library entry', async () => {
-    const { installMaplibreWorkerUrl } =
-      await import('../../src/utils/maplibre-worker-url');
-
-    installMaplibreWorkerUrl();
-
-    expect(mockWorkerUrl.value).toMatch(/maplibre-worker\.js$/);
   });
 
   it('keeps a worker URL the consumer already set', async () => {
@@ -46,136 +128,57 @@ describe('installMaplibreWorkerUrl', () => {
     );
   });
 
+  // Vitest runs the source through Vite's own transform, like `vite dev` on
+  // a dependency that is not pre-bundled: Vite resolves the package path.
+  it('points MapLibre at the worker file of the installed maplibre-gl', async () => {
+    const { installMaplibreWorkerUrl } =
+      await import('../../src/utils/maplibre-worker-url');
+
+    installMaplibreWorkerUrl();
+
+    expect(mockWorkerUrl.value).toMatch(
+      /\/node_modules\/maplibre-gl\/dist\/maplibre-gl-worker\.mjs$/,
+    );
+  });
+
   it('installs only once', async () => {
     const { installMaplibreWorkerUrl } =
       await import('../../src/utils/maplibre-worker-url');
 
     installMaplibreWorkerUrl();
-    const installed = mockWorkerUrl.value;
-    expect(installed).toMatch(/maplibre-worker\.js$/);
-
     mockWorkerUrl.value = '';
     installMaplibreWorkerUrl();
 
     expect(mockWorkerUrl.value).toBe('');
   });
-});
 
-/**
- * `maplibre-gl` 6.20.0 changed the `PlacedSymbol` struct array
- * (`glyphStartIndex` Uint16 → Uint32). A 6.19.0 worker next to a 6.20.0 main
- * thread (or the reverse) throws `Length of new data is N, which doesn't match
- * current length of M` from `updateVariableAnchors`, and the map never loads.
- * The bundled worker is only installed when both sides are the same build.
- */
-describe('installMaplibreWorkerUrl version guard', () => {
-  afterEach(() => {
+  it('puts the native Worker back after it reads the worker entry URL', async () => {
+    class NativeWorker {}
+    vi.stubGlobal('Worker', NativeWorker);
+    const { installMaplibreWorkerUrl } =
+      await import('../../src/utils/maplibre-worker-url');
+
+    installMaplibreWorkerUrl();
+
+    expect(globalThis.Worker).toBe(NativeWorker);
     vi.unstubAllGlobals();
   });
-
-  beforeEach(() => {
-    mockWorkerUrl.value = '';
-    mockMaplibreVersion.value = __MAPLIBRE_WORKER_VERSION__;
-    vi.resetModules();
-    vi.restoreAllMocks();
-  });
-
-  it.each([
-    ['a newer main thread than the worker', '6.20.0', '6.19.0'],
-    ['an older main thread than the worker', '6.19.0', '6.20.0'],
-  ])(
-    'skips the bundled worker and warns once for %s',
-    async (_label, mainVersion, workerVersion) => {
-      vi.stubGlobal('__MAPLIBRE_WORKER_VERSION__', workerVersion);
-      mockMaplibreVersion.value = mainVersion;
-      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-      const { installMaplibreWorkerUrl } =
-        await import('../../src/utils/maplibre-worker-url');
-
-      installMaplibreWorkerUrl();
-      installMaplibreWorkerUrl();
-
-      expect(mockWorkerUrl.value).toBe('');
-      expect(warn).toHaveBeenCalledTimes(1);
-      const message = String(warn.mock.calls[0]?.[0]);
-      expect(message).toContain(`maplibre-gl ${workerVersion}`);
-      expect(message).toContain(`maplibre-gl ${mainVersion}`);
-      expect(message).toContain('setWorkerUrl');
-    },
-  );
-
-  it('installs the bundled worker without a warning when the versions match', async () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const { installMaplibreWorkerUrl } =
-      await import('../../src/utils/maplibre-worker-url');
-
-    installMaplibreWorkerUrl();
-
-    expect(mockWorkerUrl.value).toMatch(/maplibre-worker\.js$/);
-    expect(warn).not.toHaveBeenCalled();
-  });
-
-  it('does not warn when the consumer set a worker URL for another version', async () => {
-    mockMaplibreVersion.value = '6.20.0';
-    mockWorkerUrl.value = 'https://cdn.example.com/custom-worker.mjs';
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const { installMaplibreWorkerUrl } =
-      await import('../../src/utils/maplibre-worker-url');
-
-    installMaplibreWorkerUrl();
-
-    expect(mockWorkerUrl.value).toBe(
-      'https://cdn.example.com/custom-worker.mjs',
-    );
-    expect(warn).not.toHaveBeenCalled();
-  });
 });
 
 /**
- * Reads the files MapLibre ships, with no mock and no shared constant: the
- * expected values come from three independent places on disk.
+ * The package must not fix the app to one MapLibre release. An exact version
+ * gives an app on any other release a second copy of MapLibre, and a worker
+ * built into this package runs the wrong version next to the app's own.
  */
-describe('bundled worker version matches the installed maplibre-gl', () => {
-  const pkgJsonPath = createRequire(import.meta.url).resolve(
-    'maplibre-gl/package.json',
-  );
-  const licenseVersion = (file: string): string | undefined =>
-    /blob\/v([^/\s]+)\/LICENSE/.exec(
-      readFileSync(join(dirname(pkgJsonPath), 'dist', file), 'utf8'),
-    )?.[1];
+describe('the package leaves the MapLibre version to the app', () => {
+  const read = (file: string): string =>
+    readFileSync(join(import.meta.dirname, '../..', file), 'utf8');
 
-  const readOwnPackageJson = () =>
-    JSON.parse(
-      readFileSync(join(import.meta.dirname, '../../package.json'), 'utf8'),
+  it('depends on maplibre-gl with a caret range, in package.json and jsr.json', () => {
+    const range = JSON.parse(read('package.json')).dependencies['maplibre-gl'];
+    expect(range).toMatch(/^\^\d+\.\d+\.\d+$/);
+    expect(JSON.parse(read('jsr.json')).imports['maplibre-gl']).toBe(
+      `npm:maplibre-gl@${range}`,
     );
-
-  it('has an exact maplibre-gl dependency, not a range', () => {
-    const ownPkg = readOwnPackageJson();
-    expect(ownPkg.dependencies['maplibre-gl']).toMatch(/^\d+\.\d+\.\d+$/);
-  });
-
-  it('builds the worker from the version the package.json pins', () => {
-    const ownPkg = readOwnPackageJson();
-    expect(licenseVersion('maplibre-gl-worker.mjs')).toBe(
-      ownPkg.dependencies['maplibre-gl'],
-    );
-  });
-
-  it('has a main thread and a worker of the same version', () => {
-    expect(licenseVersion('maplibre-gl.mjs')).toBe(
-      licenseVersion('maplibre-gl-worker.mjs'),
-    );
-  });
-
-  it('injects that version into the runtime guard', () => {
-    expect(__MAPLIBRE_WORKER_VERSION__).toBe(
-      licenseVersion('maplibre-gl-worker.mjs'),
-    );
-  });
-
-  it('reports the same version from the real getVersion()', async () => {
-    const actual =
-      await vi.importActual<typeof import('maplibre-gl')>('maplibre-gl');
-    expect(actual.getVersion()).toBe(licenseVersion('maplibre-gl.mjs'));
   });
 });

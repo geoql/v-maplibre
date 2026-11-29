@@ -551,26 +551,27 @@ pnpm run dev:lib      # Watch mode
 
 ### Build notes
 
-- `vp pack` emits `dist/maplibre-worker.js` from the `src/maplibre-worker.ts`
-  entry — a self-contained bundle of MapLibre's two-file worker pair. It is
-  load-bearing: `src/utils/maplibre-worker.ts` references it with the native
-  `new URL('./maplibre-worker.js', import.meta.url)` pattern, which is how
-  consumers get a working worker without setup (geoql/v-maplibre#160).
-- Two config pieces keep that asset self-contained, and removing either breaks
-  it: the `MAPLIBRE_WORKER_ENTRY` early-return in `isExternal()` (rolldown
-  checks `external` before plugin resolve hooks) **and** the matching
-  `deps.alwaysBundle` entry — the `deps` list from `package.json` would
-  otherwise externalize it again. Do not "simplify" either one.
-- The worker and the main thread MUST be the same `maplibre-gl` build (6.20.0
-  changed a struct-array layout; a 6.19.0 worker on a 6.20.0 main thread throws
-  `Length of new data is N, which doesn't match...`). Three pieces enforce it:
-  `dependencies['maplibre-gl']` is an **exact** version (no `^`), also pinned in
-  `jsr.json`; `vite.config.ts` injects that version as
-  `__MAPLIBRE_WORKER_VERSION__` and its `build:done` hook fails the build when
-  `dist/maplibre-worker.js` carries another version; `installMaplibreWorkerUrl`
-  skips the bundled worker and warns once when `getVersion()` differs. To bump
-  maplibre-gl, change the pin in `package.json` **and** `jsr.json` together and
-  release — never widen the range.
+- **The MapLibre worker comes from the app's own `maplibre-gl`. This package
+  ships no MapLibre worker code.** A worker built here is fixed to one release,
+  and a worker from one release next to a main thread from another breaks the
+  map (6.20.0 changed a struct-array layout; a 6.19.0 worker throws
+  `Length of new data is N, which doesn't match...`).
+- `src/utils/maplibre-worker-url.ts` holds two references that the app's
+  bundler resolves: `new URL('maplibre-gl/dist/maplibre-gl-worker.mjs',
+  import.meta.url)` and `new Worker(new URL('./maplibre-worker.js',
+  import.meta.url))`. Both are needed: Vite 8 dev (pre-bundled deps) resolves
+  only the second, Vite 7 dev only the first. `pickWorkerUrl` chooses.
+  Keep both as string literals; a bundler cannot see a variable.
+- `dist/maplibre-worker.js` (from `src/maplibre-worker.ts`) is 138 bytes: it
+  imports MapLibre's worker as a bare specifier. `maplibre-gl` MUST stay
+  external for it. Never add `deps.alwaysBundle` for it again.
+- `dependencies['maplibre-gl']` is a caret range (same in `jsr.json`). Never
+  pin an exact version: it gives an app on another release a second copy. Do
+  not raise the floor without need.
+- `pnpm run verify:worker` (CI and `prepublishOnly`) fails when `dist` holds
+  MapLibre worker code or a reference is not in bundler-detectable syntax.
+- After a change here, test a packed tarball in real apps: Vite 8 and Vite 7
+  (dev and build), webpack 5, rspack. Unit tests cannot show a bundler bug.
 
 ---
 

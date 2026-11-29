@@ -1,24 +1,6 @@
-import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 import Vue from 'unplugin-vue/rolldown';
 import vue from '@vitejs/plugin-vue';
-
-// The worker bundled into `dist/maplibre-worker.js` is built from whichever
-// `maplibre-gl` this package resolves. `VMap` compares that version with the
-// one running on the main thread and only installs the bundled worker when
-// they match (see `src/utils/maplibre-worker-url.ts`). The constant is
-// injected at build time so the guard cannot drift from the bundle.
-const MAPLIBRE_WORKER_VERSION: string = JSON.parse(
-  readFileSync(
-    createRequire(import.meta.url).resolve('maplibre-gl/package.json'),
-    'utf8',
-  ),
-).version;
-
-const define = {
-  __MAPLIBRE_WORKER_VERSION__: JSON.stringify(MAPLIBRE_WORKER_VERSION),
-};
 
 const EXTERNAL_PREFIXES = [
   'vue',
@@ -57,14 +39,12 @@ const EXTERNAL_PREFIXES = [
 // install their own copies, so bundling them here would create duplicate
 // versions at runtime.
 //
-// Exception: MapLibre's worker is bundled (see `src/maplibre-worker.ts` and
-// `deps.alwaysBundle` below). The exception has to live here too — rolldown
-// checks the `external` option BEFORE plugin resolve hooks, so marking it
-// external here would short-circuit `deps.alwaysBundle` entirely.
-const MAPLIBRE_WORKER_ENTRY = 'maplibre-gl/dist/maplibre-gl-worker.mjs';
-
+// This includes MapLibre's worker (`maplibre-gl/dist/maplibre-gl-worker.mjs`,
+// imported by `src/maplibre-worker.ts`). It MUST stay external: the app's
+// bundler resolves it against the app's own `maplibre-gl`, which keeps the
+// worker and the main thread on one version. `scripts/verify-worker-url.ts`
+// fails the build if MapLibre code ends up in `dist/maplibre-worker.js`.
 function isExternal(id: string): boolean {
-  if (id === MAPLIBRE_WORKER_ENTRY) return false;
   return (
     EXTERNAL_PREFIXES.includes(id) ||
     EXTERNAL_PREFIXES.some((prefix) => id.startsWith(`${prefix}/`))
@@ -72,8 +52,6 @@ function isExternal(id: string): boolean {
 }
 
 export default defineConfig({
-  // Applies to vitest; `pack.define` below covers the library build.
-  define,
   pack: {
     entry: [
       'src/index.ts',
@@ -84,13 +62,13 @@ export default defineConfig({
       'src/lidar.ts',
       'src/splat.ts',
       'src/3d-tiles.ts',
-      // Self-contained MapLibre worker asset (see src/maplibre-worker.ts).
+      // Worker entry that imports the app's MapLibre worker (not exported;
+      // see src/maplibre-worker.ts).
       'src/maplibre-worker.ts',
     ],
     format: ['esm'],
     platform: 'neutral',
     target: 'es2020',
-    define,
     sourcemap: true,
     clean: true,
     minify: true,
@@ -99,13 +77,8 @@ export default defineConfig({
       vue: true,
       tsconfig: './tsconfig.json',
     },
-    // `alwaysBundle` is load-bearing: `src/maplibre-worker.ts` re-exports
-    // MapLibre's worker so it can be emitted as a self-contained asset
-    // (dist/maplibre-worker.js) that the native `new URL(..., import.meta.url)`
-    // reference in `src/utils/maplibre-worker.ts` can load at runtime.
     deps: {
       neverBundle: isExternal,
-      alwaysBundle: [MAPLIBRE_WORKER_ENTRY],
     },
     outDir: 'dist',
     outExtensions: () => ({ js: '.js' }),
@@ -117,19 +90,6 @@ export default defineConfig({
       'build:done': async () => {
         const fs = await import('node:fs/promises');
         const path = await import('node:path');
-        // Fail the build when the emitted worker is not the version the
-        // runtime guard expects. MapLibre stamps its own version into the
-        // license header of every file it ships.
-        const worker = await fs.readFile(
-          path.resolve('dist/maplibre-worker.js'),
-          'utf8',
-        );
-        const workerVersion = /blob\/v([^/\s]+)\/LICENSE/.exec(worker)?.[1];
-        if (workerVersion !== MAPLIBRE_WORKER_VERSION) {
-          throw new Error(
-            `dist/maplibre-worker.js is maplibre-gl ${workerVersion ?? 'unknown'}, expected ${MAPLIBRE_WORKER_VERSION}`,
-          );
-        }
         const from = path.resolve('dist/style.css');
         const to = path.resolve('dist/v-maplibre.css');
         try {

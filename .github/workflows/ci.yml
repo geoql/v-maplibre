@@ -167,6 +167,12 @@ jobs:
       - name: Verify optional peers stay out of core entry
         run: pnpm --filter @geoql/v-maplibre run verify:peers
 
+      # Worker guard (PR #205): the MapLibre worker must come from the app's
+      # own maplibre-gl. Fails if dist holds bundled MapLibre worker code, or
+      # if a worker reference is no longer in the syntax bundlers detect.
+      - name: Verify the MapLibre worker is not bundled
+        run: pnpm --filter @geoql/v-maplibre run verify:worker
+
       - name: Upload build artifact
         uses: actions/upload-artifact@v7
         with:
