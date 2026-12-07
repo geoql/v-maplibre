@@ -1,4 +1,5 @@
 export { CanvasLayer as VLayerMaplibreCanvas } from './maplibre/canvas';
+export { CustomLayer as VLayerMaplibreCustom } from './maplibre/custom-layer';
 export { GeojsonLayer as VLayerMaplibreGeojson } from './maplibre/geojson';
 export { ImageLayer as VLayerMaplibreImage } from './maplibre/image';
 export { RasterLayer as VLayerMaplibreRaster } from './maplibre/raster';

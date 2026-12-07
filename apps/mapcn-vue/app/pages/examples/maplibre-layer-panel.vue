@@ -22,16 +22,8 @@
 
   const { mapStyle } = useMapStyle();
   const mapId = useId();
-  const {
-    control,
-    outline,
-    cities,
-    legend,
-    codeExample,
-    onLoaded,
-    zoomTo,
-    remove,
-  } = useLayerPanelExample();
+  const { control, dataLayers, legend, codeExample, onLoaded, zoomTo, remove } =
+    useLayerPanelExample();
 
   const mapOptions = computed(() => ({
     container: `layer-panel-${mapId}`,
@@ -59,7 +51,7 @@
         >
           <VControlNavigation position="top-right" />
           <VControlScale position="bottom-left" />
-          <ExamplesLayerPanelDataLayers :outline="outline" :cities="cities" />
+          <ExamplesLayerPanelDataLayers v-bind="dataLayers" />
         </VMap>
         <MapPanel title="Layers" panel-width="w-80">
           <div class="flex flex-col gap-3">

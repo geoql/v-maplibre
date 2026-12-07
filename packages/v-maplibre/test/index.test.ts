@@ -4,6 +4,7 @@ import {
   VMarker,
   VPopup,
   VLayerMaplibreCanvas,
+  VLayerMaplibreCustom,
   VLayerMaplibreGeojson,
   VLayerMaplibreCluster,
   VLayerMaplibreImage,
@@ -44,6 +45,10 @@ describe('Package Exports', () => {
   describe('Layer Components', () => {
     it('exports VLayerMaplibreCanvas', () => {
       expect(VLayerMaplibreCanvas).toBeDefined();
+    });
+
+    it('exports VLayerMaplibreCustom', () => {
+      expect(VLayerMaplibreCustom).toBeDefined();
     });
 
     it('exports VLayerMaplibreGeojson', () => {

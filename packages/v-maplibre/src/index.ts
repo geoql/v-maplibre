@@ -12,6 +12,7 @@ import {
 
 import {
   VLayerMaplibreCanvas,
+  VLayerMaplibreCustom,
   VLayerMaplibreGeojson,
   VLayerMaplibreCluster,
   VLayerMaplibreHillshade,
@@ -52,6 +53,7 @@ export {
   VMarker,
   VPopup,
   VLayerMaplibreCanvas,
+  VLayerMaplibreCustom,
   VLayerMaplibreGeojson,
   VLayerMaplibreCluster,
   VLayerMaplibreHillshade,

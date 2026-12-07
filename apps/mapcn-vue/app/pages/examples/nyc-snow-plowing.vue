@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import {
     VMap,
+    VLayerMaplibreCustom,
     VLayerMaplibreGeojson,
     VControlNavigation,
     VControlScale,
@@ -66,16 +67,11 @@
       fog: true,
       fogOpacity: 0.04,
     });
+    // VLayerMaplibreCustom adds it to the map and removes it on unmount.
     snowLayer.value = layer;
-    map.addLayer(layer);
     startSnowSync();
   }
-  onUnmounted(() => {
-    stopSnowSync();
-    if (mapRef.value && snowLayer.value) {
-      mapRef.value.removeLayer(snowLayer.value.id);
-    }
-  });
+  onUnmounted(stopSnowSync);
 
   function handleBoroughUpdate(newBorough: NYCBorough): void {
     changeBorough(newBorough);
@@ -119,7 +115,7 @@
   const SCRIPT_START = '<' + 'script setup lang="ts">';
 
   const codeExample = `${SCRIPT_START}
-                  import { VMap, VLayerMaplibreGeojson, VControlNavigation } from '@geoql/v-maplibre';
+                  import { VMap, VLayerMaplibreCustom, VLayerMaplibreGeojson, VControlNavigation } from '@geoql/v-maplibre';
                   import { MaplibreSnowLayer } from '@geoql/maplibre-gl-snow';
                   const { snowGeoJson, snowfallRate } = useNYCSnow();
                   const colorMode = useColorMode();
@@ -133,17 +129,17 @@
                     pitch: 55,
                     bearing: -17,
                   }));
-                  function onMapLoad(map) {
-                    map.addLayer(new MaplibreSnowLayer({
-                      intensity: snowfallRate.value / 4,
-                      fog: true,
-                    }));
-                  }
+                  // A MapLibre custom layer. Keep it out of ref(): MapLibre uses the object itself.
+                  const snow = new MaplibreSnowLayer({
+                    intensity: snowfallRate.value / 4,
+                    fog: true,
+                  });
                 ${SCRIPT_END}
 
                 <template>
-                  <VMap :options="mapOptions" class="h-full w-full" @loaded="onMapLoad">
+                  <VMap :options="mapOptions" class="h-full w-full">
                     <VControlNavigation position="top-right" />
+                    <VLayerMaplibreCustom :layer="snow" />
                     <VLayerMaplibreGeojson
                       source-id="snow-streets"
                       layer-id="snow-extrusion"
@@ -183,6 +179,11 @@
         >
           <VControlNavigation position="top-right" />
           <VControlScale position="bottom-left" />
+          <VLayerMaplibreCustom
+            v-if="snowLayer"
+            :layer="snowLayer"
+            before="snow-extrusion"
+          />
           <VLayerMaplibreGeojson
             source-id="snow-streets"
             layer-id="snow-extrusion"
