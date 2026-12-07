@@ -390,7 +390,21 @@ describe('VMapPanel', () => {
     expect(sheet.classes()).toContain('is-sheet');
     expect(sheet.attributes('id')).toBe(toggle.attributes('aria-controls'));
     expect(wrapper.find('.content').exists()).toBe(true);
-    expect(wrapper.find('.v-map-panel-backdrop').exists()).toBe(true);
+    // The sheet is under the map, so nothing dims the map.
+    expect(wrapper.find('.v-map-panel-backdrop').exists()).toBe(false);
+  });
+
+  // On a phone the bar and the sheet are in the page flow, under the map.
+  // The stylesheet lays out the parent from this class.
+  it('marks its root for the sheet layout on a phone only', async () => {
+    const media = installMatchMedia(1440);
+    const wrapper = mount(VMapPanel, { props: { title: 'Layers' } });
+    const root = wrapper.find('.v-map-panel-root');
+    expect(root.classes()).not.toContain('is-sheet-layout');
+
+    media.resize(393);
+    await nextTick();
+    expect(root.classes()).toContain('is-sheet-layout');
   });
 
   it('renders a one-row peek bar with the peek slot', async () => {
@@ -414,7 +428,7 @@ describe('VMapPanel', () => {
     expect(wrapper.find('.content').exists()).toBe(true);
   });
 
-  it('closes the sheet on Escape and on the backdrop', async () => {
+  it('closes the sheet on Escape and with the close button', async () => {
     installMatchMedia(393);
     const wrapper = mount(VMapPanel, {
       props: { peek: true },
@@ -425,7 +439,7 @@ describe('VMapPanel', () => {
     expect(wrapper.find('.content').exists()).toBe(false);
 
     await wrapper.find('.v-map-panel-peek').trigger('click');
-    await wrapper.find('.v-map-panel-backdrop').trigger('click');
+    await wrapper.find('.v-map-panel-close').trigger('click');
     expect(wrapper.find('.content').exists()).toBe(false);
   });
 
