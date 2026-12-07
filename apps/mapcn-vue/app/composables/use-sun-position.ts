@@ -133,9 +133,7 @@ export function useSunPosition(options?: {
       });
   }
 
-  function refresh() {
-    const now = new Date();
-
+  function update(now: Date) {
     const geo = computeGeocentricSunPosition(now);
     sunAzimuth.value = Math.round(geo.azimuth * 10) / 10;
     sunAltitude.value = Math.round(geo.altitude * 10) / 10;
@@ -149,15 +147,29 @@ export function useSunPosition(options?: {
     skyMode.value = altitudeToSkyMode(localAlt);
   }
 
+  function refresh() {
+    update(new Date());
+  }
+
+  // The server and the browser must render the same first values, or Vue
+  // reports a hydration mismatch on the text that shows them. So the server's
+  // clock goes to the browser in the payload. After mount the browser uses
+  // its own clock.
+  const renderTime = useState('sun-position-render-time', () => Date.now());
+
   if (import.meta.client) {
+    // A page change in the browser has no server render: use the clock.
+    if (!useNuxtApp().isHydrating) renderTime.value = Date.now();
+
     requestLocalPosition();
 
     const interval = options?.updateInterval ?? 60_000;
     const timer = setInterval(refresh, interval);
+    onMounted(refresh);
     onBeforeUnmount(() => clearInterval(timer));
   }
 
-  refresh();
+  update(new Date(renderTime.value));
 
   return {
     /** Subsolar longitude in degrees (0-360) — pass as sun-azimuth */
