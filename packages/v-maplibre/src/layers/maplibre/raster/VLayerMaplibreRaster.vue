@@ -54,8 +54,12 @@
         mapInstance.addSource(props.sourceId, props.source);
       }
       if (!mapInstance.getLayer(props.layerId)) {
-        // Always add with proper ordering
-        mapInstance.addLayer(props.layer, props.before);
+        // MapLibre rejects a `before` id that it cannot find.
+        const before =
+          props.before && mapInstance.getLayer(props.before)
+            ? props.before
+            : undefined;
+        mapInstance.addLayer(props.layer, before);
 
         // Set initial visibility
         if (props.layer.layout?.visibility) {
@@ -247,14 +251,12 @@
       const mapInstance = getMapInstance();
       if (!mapInstance || !mapInstance.getLayer(props.layerId)) return;
 
-      // Only move layer if it's visible
-      if (props.layer.layout?.visibility === 'visible') {
-        try {
-          console.log(`[${props.layerId}] Moving layer before:`, newBefore);
-          mapInstance.moveLayer(props.layerId, newBefore);
-        } catch (error) {
-          console.error(`[${props.layerId}] Error moving layer:`, error);
-        }
+      // An empty `before` moves the layer to the top.
+      if (newBefore && !mapInstance.getLayer(newBefore)) return;
+      try {
+        mapInstance.moveLayer(props.layerId, newBefore || undefined);
+      } catch (error) {
+        console.error(`[${props.layerId}] Error moving layer:`, error);
       }
     },
   );

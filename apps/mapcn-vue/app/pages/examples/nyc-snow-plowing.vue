@@ -179,11 +179,7 @@
         >
           <VControlNavigation position="top-right" />
           <VControlScale position="bottom-left" />
-          <VLayerMaplibreCustom
-            v-if="snowLayer"
-            :layer="snowLayer"
-            before="snow-extrusion"
-          />
+          <VLayerMaplibreCustom :layer="snowLayer" before="snow-extrusion" />
           <VLayerMaplibreGeojson
             source-id="snow-streets"
             layer-id="snow-extrusion"
