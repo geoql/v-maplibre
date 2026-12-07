@@ -1,32 +1,12 @@
 <script setup lang="ts">
-  import type { DriftMode, DriftStats } from '~/types/maritime-drift';
+  import type {
+    DriftControlPanelEmits,
+    DriftControlPanelProps,
+  } from '~/types/maritime-drift';
 
-  defineProps<{
-    mode: DriftMode;
-    particleCount: number;
-    currentSpeedKn: number;
-    currentBearingDeg: number;
-    windSpeedKn: number;
-    windBearingDeg: number;
-    durationHours: number;
-    showHeatmap: boolean;
-    isPlaying: boolean;
-    stats: DriftStats;
-  }>();
+  defineProps<DriftControlPanelProps>();
 
-  const emit = defineEmits<{
-    'update:mode': [mode: DriftMode];
-    'update:particleCount': [count: number];
-    'update:currentSpeedKn': [speed: number];
-    'update:currentBearingDeg': [bearing: number];
-    'update:windSpeedKn': [speed: number];
-    'update:windBearingDeg': [bearing: number];
-    'update:durationHours': [hours: number];
-    'update:showHeatmap': [show: boolean];
-    play: [];
-    pause: [];
-    reset: [];
-  }>();
+  const emit = defineEmits<DriftControlPanelEmits>();
 
   const bearingLabels = [
     { label: 'N', val: 0 },

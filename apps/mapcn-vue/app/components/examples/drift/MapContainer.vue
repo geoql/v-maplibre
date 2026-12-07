@@ -1,25 +1,8 @@
 <script setup lang="ts">
-  import type {
-    DriftMode,
-    DriftStats,
-    ParticlePositionDatum,
-    ProbabilityHullDatum,
-    TripDatum,
-    VectorDatum,
-  } from '~/types/maritime-drift';
+  import type { DriftMapContainerProps } from '~/types/maritime-drift';
   import { VMap, VControlNavigation, VControlScale } from '@geoql/v-maplibre';
 
-  defineProps<{
-    particlePositionData: ParticlePositionDatum[];
-    tripData: TripDatum[];
-    probabilityHull: ProbabilityHullDatum;
-    vectorData: VectorDatum[];
-    datumLng: number;
-    datumLat: number;
-    mode: DriftMode;
-    currentTime: number;
-    showHeatmap: boolean;
-  }>();
+  defineProps<DriftMapContainerProps>();
 
   const mapId = useId();
   const { mapStyle } = useMapStyle();

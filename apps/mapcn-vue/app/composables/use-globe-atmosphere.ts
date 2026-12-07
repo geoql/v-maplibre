@@ -1,3 +1,4 @@
+import type { SkySpecification } from 'maplibre-gl';
 import type { SkyMode, SkyPreset } from '~/types/globe';
 
 const SKY_PRESETS: Record<SkyMode, SkyPreset> = {
@@ -27,6 +28,33 @@ const SKY_PRESETS: Record<SkyMode, SkyPreset> = {
   },
 };
 
+/** The code sample that the example page shows. */
+const CODE_EXAMPLE = `<script setup lang="ts">
+                import { VMap, VControlNavigation } from '@geoql/v-maplibre';
+                import { VLayerStarfield } from '@geoql/v-maplibre/starfield';
+
+                const { sunAzimuth, sunAltitude, setMode, modes, currentMode } =
+                useGlobeAtmosphere('night');
+              </script>
+
+              <template>
+                <VMap :options="mapOptions" class="h-125 w-full">
+                  <VLayerStarfield
+                    galaxy-texture-url="/milkyway.jpg"
+                    :sun-enabled="true"
+                    :sun-azimuth="sunAzimuth"
+                    :sun-altitude="sunAltitude"
+                    before="satellite"
+                  />
+                  <VControlNavigation position="top-right" />
+                </VMap>
+                <div class="flex gap-2 mt-4">
+                  <button v-for="mode in modes" :key="mode" @click="setMode(mode)">
+                    {{ mode }}
+                  </button>
+                </div>
+              </template>`;
+
 export function useGlobeAtmosphere(initialMode: SkyMode = 'day') {
   const currentMode = ref<SkyMode>(initialMode);
 
@@ -40,6 +68,31 @@ export function useGlobeAtmosphere(initialMode: SkyMode = 'day') {
 
   const modes: SkyMode[] = ['dawn', 'day', 'dusk', 'night'];
 
+  const globeStyle = computed(() => ({
+    version: 8 as const,
+    projection: { type: 'globe' as const },
+    sources: {
+      satellite: {
+        type: 'raster' as const,
+        tiles: [
+          'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/g/{z}/{y}/{x}.jpg',
+        ],
+        tileSize: 256,
+      },
+    },
+    layers: [{ id: 'satellite', type: 'raster' as const, source: 'satellite' }],
+    sky: {
+      'atmosphere-blend': currentPreset.value.atmosphereBlend,
+      'sky-color': currentPreset.value.skyColor,
+    },
+  }));
+
+  // The sky of the current mode; VSky applies each change to the map.
+  const sky = computed<SkySpecification>(() => ({
+    'atmosphere-blend': currentPreset.value.atmosphereBlend,
+    'sky-color': currentPreset.value.skyColor,
+  }));
+
   return {
     currentMode: readonly(currentMode),
     currentPreset,
@@ -47,5 +100,8 @@ export function useGlobeAtmosphere(initialMode: SkyMode = 'day') {
     sunAltitude,
     setMode,
     modes,
+    globeStyle,
+    sky,
+    codeExample: CODE_EXAMPLE,
   };
 }

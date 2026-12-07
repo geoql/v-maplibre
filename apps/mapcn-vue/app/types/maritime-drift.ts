@@ -54,3 +54,58 @@ export interface TripDatum {
 export interface ProbabilityHullDatum {
   polygon: [number, number][];
 }
+
+/** Props of `examples/drift/MapContainer.vue`. */
+export interface DriftMapContainerProps {
+  particlePositionData: ParticlePositionDatum[];
+  tripData: TripDatum[];
+  probabilityHull: ProbabilityHullDatum;
+  vectorData: VectorDatum[];
+  datumLng: number;
+  datumLat: number;
+  mode: DriftMode;
+  currentTime: number;
+  showHeatmap: boolean;
+}
+
+/** Props of `examples/drift/Layers.vue`. */
+export interface DriftLayersProps {
+  particlePositionData: ParticlePositionDatum[];
+  tripData: TripDatum[];
+  probabilityHull: ProbabilityHullDatum;
+  vectorData: VectorDatum[];
+  datumLng: number;
+  datumLat: number;
+  mode: DriftMode;
+  currentTime: number;
+  showHeatmap: boolean;
+}
+
+/** Props of `examples/drift/ControlPanel.vue`. */
+export interface DriftControlPanelProps {
+  mode: DriftMode;
+  particleCount: number;
+  currentSpeedKn: number;
+  currentBearingDeg: number;
+  windSpeedKn: number;
+  windBearingDeg: number;
+  durationHours: number;
+  showHeatmap: boolean;
+  isPlaying: boolean;
+  stats: DriftStats;
+}
+
+/** Events of `examples/drift/ControlPanel.vue`. */
+export interface DriftControlPanelEmits {
+  'update:mode': [mode: DriftMode];
+  'update:particleCount': [count: number];
+  'update:currentSpeedKn': [speed: number];
+  'update:currentBearingDeg': [bearing: number];
+  'update:windSpeedKn': [speed: number];
+  'update:windBearingDeg': [bearing: number];
+  'update:durationHours': [hours: number];
+  'update:showHeatmap': [show: boolean];
+  play: [];
+  pause: [];
+  reset: [];
+}

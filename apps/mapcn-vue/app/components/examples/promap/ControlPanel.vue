@@ -3,23 +3,14 @@
     ViewMode,
     ViewportStats,
     PromapSearchResult,
+    PromapControlPanelProps,
+    PromapControlPanelEmits,
   } from '~/types/promap';
   import { formatPrice, formatChange } from '~/composables/use-promap-data';
 
-  defineProps<{
-    viewMode: ViewMode;
-    localView: boolean;
-    stats: ViewportStats;
-    searchResults: PromapSearchResult[];
-    totalPoints: number;
-  }>();
+  defineProps<PromapControlPanelProps>();
 
-  const emit = defineEmits<{
-    setMode: [mode: ViewMode];
-    toggleLocalView: [];
-    search: [query: string];
-    selectResult: [result: PromapSearchResult];
-  }>();
+  const emit = defineEmits<PromapControlPanelEmits>();
 
   const searchInput = ref('');
 

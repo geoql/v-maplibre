@@ -106,6 +106,35 @@ const VIEWPORT_DEBOUNCE_MS = 250;
 const QUERY_LIMIT = 5000;
 
 // ── Main composable ─────────────────────────────────────────────────────────
+/** The code sample that the example page shows. */
+const CODE_EXAMPLE = `<script setup lang="ts">
+    import { VMap, VControlNavigation } from '@geoql/v-maplibre';
+    import { VLayerDeckglScatterplot } from '@geoql/v-maplibre/deck.gl';
+
+    const mapOptions = {
+      style: 'https://maps.guru/api/v1/styles/standard/light/style.json?key=...',
+      center: [-98.5, 39.8],
+      zoom: 3.8,
+    };
+    </script>
+
+    <template>
+      <VMap :options="mapOptions">
+        <VLayerDeckglScatterplot
+          id="promap-bubbles"
+          :data="renderPoints"
+          :get-position="getPosition"
+          :get-radius="getRadius"
+          :get-fill-color="getFillColor"
+          :radius-min-pixels="2"
+          :radius-max-pixels="40"
+          :opacity="0.85"
+          :pickable="true"
+        />
+        <VControlNavigation position="top-right" />
+      </VMap>
+    </template>`;
+
 export function usePromapData() {
   const allData = ref<ZipDataPoint[]>([]);
   const totalRecords = ref(0);
@@ -369,5 +398,6 @@ export function usePromapData() {
     formatPrice,
     formatChange,
     formatPopulation,
+    codeExample: CODE_EXAMPLE,
   };
 }

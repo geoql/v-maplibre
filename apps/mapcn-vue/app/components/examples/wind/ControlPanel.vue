@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { Slider } from '#shell/components/ui/slider';
   import { Label } from '#shell/components/ui/label';
+  import type { WindControlPanelProps } from '~/types/wind';
 
   const numParticles = defineModel<number[]>('numParticles', {
     required: true,
@@ -9,9 +10,7 @@
   const speedFactor = defineModel<number[]>('speedFactor', { required: true });
   const lineWidth = defineModel<number[]>('lineWidth', { required: true });
 
-  defineProps<{
-    dataPointCount: number;
-  }>();
+  defineProps<WindControlPanelProps>();
 </script>
 
 <template>

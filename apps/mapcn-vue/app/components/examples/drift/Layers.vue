@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import type {
-    DriftMode,
+    DriftLayersProps,
     ParticlePositionDatum,
     ProbabilityHullDatum,
     TripDatum,
@@ -15,17 +15,7 @@
     VLayerDeckglHeatmap,
   } from '@geoql/v-maplibre/deck.gl';
 
-  const props = defineProps<{
-    particlePositionData: ParticlePositionDatum[];
-    tripData: TripDatum[];
-    probabilityHull: ProbabilityHullDatum;
-    vectorData: VectorDatum[];
-    datumLng: number;
-    datumLat: number;
-    mode: DriftMode;
-    currentTime: number;
-    showHeatmap: boolean;
-  }>();
+  const props = defineProps<DriftLayersProps>();
 
   const isSar = computed(() => props.mode === 'sar');
 
