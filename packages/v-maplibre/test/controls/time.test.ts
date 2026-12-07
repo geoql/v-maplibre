@@ -140,6 +140,51 @@ describe('useTimeSteps', () => {
     vi.advanceTimersByTime(100);
     expect(index.value).toBe(3);
   });
+
+  // Steps often load after the control mounts. A timer has nothing to do
+  // until there are two steps, and must start when they arrive.
+  it('runs no timer with fewer than two steps and starts when steps arrive', () => {
+    const steps = ref<string[]>([]);
+    const playing = ref(true);
+    const t = mountSteps({ steps, playing, loop: true, interval: 100 });
+    expect(vi.getTimerCount()).toBe(0);
+
+    steps.value = DAYS;
+    expect(vi.getTimerCount()).toBe(1);
+    vi.advanceTimersByTime(200);
+    expect(t.index.value).toBe(2);
+  });
+
+  it('brings a controlled index back in range when the list gets shorter', async () => {
+    const steps = ref(DAYS);
+    const index = ref(3);
+    const t = mountSteps({ steps, index });
+    steps.value = ['Mon 12', 'Tue 13'];
+    await nextTick();
+    expect(index.value).toBe(1);
+    expect(t.label.value).toBe('Tue 13');
+  });
+
+  // An empty list means the steps are still loading. The index must wait
+  // for them, for example a day restored from the URL.
+  it('keeps a controlled index while the list is empty', async () => {
+    const steps = ref<string[]>([]);
+    const index = ref(3);
+    const t = mountSteps({ steps, index });
+    await nextTick();
+    expect(index.value).toBe(3);
+    steps.value = DAYS;
+    await nextTick();
+    expect(t.label.value).toBe('Thu 15');
+  });
+
+  // Nothing unmounts on the server, so a timer there would never stop.
+  it('runs no timer on the server', () => {
+    vi.stubGlobal('window', undefined);
+    useTimeSteps({ steps: DAYS, playing: ref(true), interval: 100 });
+    vi.unstubAllGlobals();
+    expect(vi.getTimerCount()).toBe(0);
+  });
 });
 
 describe('VControlTime', () => {
@@ -252,6 +297,32 @@ describe('VControlTime', () => {
       'Mon 12',
       'Thu 15',
     ]);
+  });
+
+  it('shows one tick for one step, also when maxTickLabels is lower', () => {
+    const wrapper = mount(VControlTime, {
+      props: { steps: ['Only'], position: 'inline', maxTickLabels: 0 },
+    });
+    expect(
+      wrapper.findAll('.v-time-control-tick').map((t) => t.text()),
+    ).toEqual(['Only']);
+  });
+
+  // Hourly steps repeat their labels across days.
+  it('renders steps that share a label', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const wrapper = mount(VControlTime, {
+      props: { steps: ['00:00', '12:00', '00:00'], position: 'inline' },
+    });
+    await wrapper.setProps({ steps: ['12:00', '00:00', '00:00', '12:00'] });
+    const duplicateKeys = warn.mock.calls.filter((call) =>
+      /duplicate keys/i.test(String(call[0])),
+    );
+    warn.mockRestore();
+    expect(duplicateKeys).toEqual([]);
+    expect(
+      wrapper.findAll('.v-time-control-tick').map((t) => t.text()),
+    ).toEqual(['12:00', '00:00', '00:00', '12:00']);
   });
 
   it('stops the timer on unmount', async () => {

@@ -19,6 +19,7 @@
       loop?: boolean;
       /** Start playing on mount, unless the user asked for reduced motion. */
       autoplay?: boolean;
+      /** A map corner, or `'inline'` to render in place (no map needed). */
       position?: TimeControlPosition;
       /** Header text and the slider's accessible name. */
       title?: string;
@@ -85,14 +86,23 @@
     if (props.autoplay && !reduce) time.play();
   });
 
+  // Each tick keeps the index of its step: two steps can share a label, so
+  // the label alone is not a key.
   const ticks = computed(() => {
-    const labels = props.steps.map(timeStepLabel);
-    if (labels.length <= props.maxTickLabels) return labels;
-    return [labels[0]!, labels[labels.length - 1]!];
+    const all = props.steps.map((step, stepIndex) => ({
+      stepIndex,
+      label: timeStepLabel(step),
+    }));
+    if (all.length <= Math.max(props.maxTickLabels, 1)) return all;
+    return all.filter(
+      (tick) => tick.stepIndex === 0 || tick.stepIndex === all.length - 1,
+    );
   });
 
   const onInput = (event: Event) => {
-    time.goTo(Number((event.target as HTMLInputElement).value));
+    if (event.target instanceof HTMLInputElement) {
+      time.goTo(Number(event.target.value));
+    }
   };
 </script>
 
@@ -137,9 +147,12 @@
           @input="onInput"
         />
         <div class="v-time-control-ticks" aria-hidden="true">
-          <span v-for="tick in ticks" :key="tick" class="v-time-control-tick">{{
-            tick
-          }}</span>
+          <span
+            v-for="tick in ticks"
+            :key="tick.stepIndex"
+            class="v-time-control-tick"
+            >{{ tick.label }}</span
+          >
         </div>
       </div>
     </div>

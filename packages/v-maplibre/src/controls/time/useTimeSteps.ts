@@ -1,4 +1,4 @@
-import { computed, onScopeDispose, ref, toValue, watch } from 'vue';
+import { computed, ref, toValue, watch } from 'vue';
 import type {
   TimeStep,
   UseTimeStepsOptions,
@@ -64,25 +64,34 @@ export function useTimeSteps(options: UseTimeStepsOptions): UseTimeStepsReturn {
   };
   const toggle = () => (playing.value ? pause() : play());
 
-  let timer: ReturnType<typeof setInterval> | null = null;
-  const stopTimer = () => {
-    if (timer !== null) clearInterval(timer);
-    timer = null;
-  };
+  // A shorter list can leave the index past its end. Bring it back in range,
+  // so that a controlled ref and the control agree. An empty list means the
+  // steps are still loading: the index waits for them.
+  watch(count, (stepCount) => {
+    if (stepCount > 0) goTo(index.value);
+  });
+
   const tick = () => {
     if (!isLast()) next();
     else if (toValue(options.loop ?? false)) first();
     else pause();
   };
+  // No timer on the server: nothing unmounts there, so it would never stop.
+  const isClient = typeof window !== 'undefined';
   watch(
-    [playing, () => toValue(options.interval ?? 1000)],
-    ([isPlaying, interval]) => {
-      stopTimer();
-      if (isPlaying) timer = setInterval(tick, interval);
+    [
+      playing,
+      () => toValue(options.interval ?? 1000),
+      // No timer until there is a step to go to.
+      () => count.value > 1,
+    ],
+    ([isPlaying, interval, hasNextStep], _previous, onCleanup) => {
+      if (!isClient || !isPlaying || !hasNextStep) return;
+      const timer = setInterval(tick, interval);
+      onCleanup(() => clearInterval(timer));
     },
     { immediate: true, flush: 'sync' },
   );
-  onScopeDispose(stopTimer);
 
   return {
     index,
