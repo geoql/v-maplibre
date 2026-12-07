@@ -1,18 +1,12 @@
 <script setup lang="ts">
-  defineProps<{
-    isPlaying: boolean;
-    speed: number;
-    progress: number;
-    hasFlightPath: boolean;
-  }>();
+  import type {
+    DroneControlPanelEmits,
+    DroneControlPanelProps,
+  } from '~/types/drone';
 
-  const emit = defineEmits<{
-    play: [];
-    pause: [];
-    reset: [];
-    setSpeed: [speed: number];
-    uploadFile: [file: File];
-  }>();
+  defineProps<DroneControlPanelProps>();
+
+  const emit = defineEmits<DroneControlPanelEmits>();
 
   const fileInputRef = ref<HTMLInputElement | null>(null);
   const speedOptions = [0.5, 1, 2, 4];

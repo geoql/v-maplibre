@@ -1,11 +1,8 @@
 <script setup lang="ts">
-  import type { CommNode, CommLink } from '~/types/defense-comms';
+  import type { CommsMapContainerProps } from '~/types/defense-comms';
   import { VMap, VControlNavigation, VControlScale } from '@geoql/v-maplibre';
 
-  defineProps<{
-    nodes: CommNode[];
-    links: CommLink[];
-  }>();
+  defineProps<CommsMapContainerProps>();
 
   const mapId = useId();
   const { mapStyle } = useMapStyle();

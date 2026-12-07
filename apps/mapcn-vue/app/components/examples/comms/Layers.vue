@@ -1,11 +1,13 @@
 <script setup lang="ts">
-  import type { CommNode, CommLink } from '~/types/defense-comms';
+  import type {
+    CommLink,
+    CommsLayersProps,
+    CommsLinkWithCoords,
+    CommNode,
+  } from '~/types/defense-comms';
   import { useDeckLayers } from '@geoql/v-maplibre/deck.gl';
 
-  const props = defineProps<{
-    nodes: CommNode[];
-    links: CommLink[];
-  }>();
+  const props = defineProps<CommsLayersProps>();
 
   let scatterplotLayerClass:
     | typeof import('@deck.gl/layers').ScatterplotLayer
@@ -50,22 +52,16 @@
     return (d as CommNode).label;
   }
 
-  interface LinkWithCoords {
-    link: CommLink;
-    sourcePos: [number, number];
-    targetPos: [number, number];
-  }
-
   function getLinkSourcePos(d: unknown): [number, number] {
-    return (d as LinkWithCoords).sourcePos;
+    return (d as CommsLinkWithCoords).sourcePos;
   }
 
   function getLinkTargetPos(d: unknown): [number, number] {
-    return (d as LinkWithCoords).targetPos;
+    return (d as CommsLinkWithCoords).targetPos;
   }
 
   function getLinkColor(d: unknown): [number, number, number, number] {
-    const lc = d as LinkWithCoords;
+    const lc = d as CommsLinkWithCoords;
     switch (lc.link.status) {
       case 'strong':
         return [0, 200, 100, 200];
@@ -79,7 +75,7 @@
   }
 
   function getLinkWidth(d: unknown): number {
-    const lc = d as LinkWithCoords;
+    const lc = d as CommsLinkWithCoords;
     switch (lc.link.status) {
       case 'strong':
         return 3;
@@ -92,7 +88,7 @@
     }
   }
 
-  function buildLinkData(): LinkWithCoords[] {
+  function buildLinkData(): CommsLinkWithCoords[] {
     const nodeMap = new Map(props.nodes.map((n) => [n.id, n.position]));
     return props.links
       .filter((l) => nodeMap.has(l.source) && nodeMap.has(l.target))

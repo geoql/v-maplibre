@@ -1,9 +1,7 @@
 <script setup lang="ts">
-  import type { DroneFlightStats } from '~/types/drone';
+  import type { DroneFlightStatsProps } from '~/types/drone';
 
-  defineProps<{
-    stats: DroneFlightStats;
-  }>();
+  defineProps<DroneFlightStatsProps>();
 
   function formatTime(seconds: number): string {
     const mins = Math.floor(seconds / 60);

@@ -4,22 +4,17 @@
     CommNetworkStats,
     CommNodeTypeConfig,
     CommLink,
+    CommsControlPanelEmits,
+    CommsControlPanelProps,
   } from '~/types/defense-comms';
 
-  const emit = defineEmits<{
-    toggleType: [type: NodeType];
-  }>();
+  const emit = defineEmits<CommsControlPanelEmits>();
 
   function rgbToStyle(c: [number, number, number]): string {
     return `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
   }
 
-  const props = defineProps<{
-    activeNodeTypes: Set<NodeType>;
-    stats: CommNetworkStats;
-    nodeTypes: CommNodeTypeConfig[];
-    links: CommLink[];
-  }>();
+  const props = defineProps<CommsControlPanelProps>();
 
   function getNodeTypeClass(type: NodeType): string {
     return props.activeNodeTypes.has(type) ? '' : 'opacity-40';

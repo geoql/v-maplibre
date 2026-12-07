@@ -1,13 +1,12 @@
 <script setup lang="ts">
-  import type { DronePosition, DroneTrip } from '~/types/drone';
+  import type {
+    DroneLayersProps,
+    DronePosition,
+    DroneTrip,
+  } from '~/types/drone';
   import { useDeckLayers } from '@geoql/v-maplibre/deck.gl';
 
-  const props = defineProps<{
-    tripData: DroneTrip[];
-    currentTime: number;
-    dronePosition: DronePosition | null;
-    mapBearing: number;
-  }>();
+  const props = defineProps<DroneLayersProps>();
 
   // Public quadcopter SVG (X arms, 4 motor rings, center hub, forward arrow).
   // White fill — visible against the dark 3D basemap without masking.

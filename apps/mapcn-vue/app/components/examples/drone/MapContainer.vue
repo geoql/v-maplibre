@@ -1,16 +1,9 @@
 <script setup lang="ts">
-  import type { DronePosition, DroneTrip } from '~/types/drone';
+  import type { DroneMapContainerProps } from '~/types/drone';
   import type { Map as MaplibreMap } from 'maplibre-gl';
   import { VMap, VControlNavigation, VControlScale } from '@geoql/v-maplibre';
 
-  const props = defineProps<{
-    tripData: DroneTrip[];
-    currentTime: number;
-    dronePosition: DronePosition | null;
-    isLoading: boolean;
-    error: string | null;
-    isPlaying: boolean;
-  }>();
+  const props = defineProps<DroneMapContainerProps>();
 
   const mapId = useId();
   const config = useRuntimeConfig();

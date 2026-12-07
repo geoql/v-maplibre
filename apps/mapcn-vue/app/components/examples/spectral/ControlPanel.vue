@@ -3,18 +3,12 @@
     SpectralBand,
     SpectralPair,
     Orientation,
+    SpectralControlPanelEmits,
+    SpectralControlPanelProps,
   } from '~/types/defense-spectral';
 
-  const props = defineProps<{
-    pairs: SpectralPair[];
-    selectedPair: SpectralPair;
-    orientation: Orientation;
-  }>();
-
-  const emit = defineEmits<{
-    'update:selectedPair': [pair: SpectralPair];
-    'update:orientation': [orientation: Orientation];
-  }>();
+  const props = defineProps<SpectralControlPanelProps>();
+  const emit = defineEmits<SpectralControlPanelEmits>();
 
   const BAND_LABELS: Record<SpectralBand, string> = {
     visual: 'Optical/Visual',

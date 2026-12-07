@@ -17,3 +17,25 @@ export interface RasterPaintConfig {
   'raster-contrast'?: number;
   'raster-opacity'?: number;
 }
+
+/** Props of `examples/spectral/ControlPanel.vue`. */
+export interface SpectralControlPanelProps {
+  pairs: SpectralPair[];
+  selectedPair: SpectralPair;
+  orientation: Orientation;
+}
+
+/** Events of `examples/spectral/ControlPanel.vue`. */
+export interface SpectralControlPanelEmits {
+  'update:selectedPair': [pair: SpectralPair];
+  'update:orientation': [orientation: Orientation];
+}
+
+/** Props of `examples/spectral/Demo.client.vue`. */
+export interface SpectralDemoProps {
+  orientation: Orientation;
+  beforeStyle: string;
+  afterStyle: string;
+  beforeBand: SpectralBand;
+  afterBand: SpectralBand;
+}

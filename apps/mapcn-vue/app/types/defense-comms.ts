@@ -32,3 +32,35 @@ export interface CommNetworkStats {
   avgSignal: number;
   downLinks: number;
 }
+
+/** Props of `examples/comms/ControlPanel.vue`. */
+export interface CommsControlPanelProps {
+  activeNodeTypes: Set<NodeType>;
+  stats: CommNetworkStats;
+  nodeTypes: CommNodeTypeConfig[];
+  links: CommLink[];
+}
+
+/** Events of `examples/comms/ControlPanel.vue`. */
+export interface CommsControlPanelEmits {
+  toggleType: [type: NodeType];
+}
+
+/** A comms link joined with the coordinates of its two endpoints. */
+export interface CommsLinkWithCoords {
+  link: CommLink;
+  sourcePos: [number, number];
+  targetPos: [number, number];
+}
+
+/** Props of `examples/comms/Layers.vue`. */
+export interface CommsLayersProps {
+  nodes: CommNode[];
+  links: CommLink[];
+}
+
+/** Props of `examples/comms/MapContainer.vue`. */
+export interface CommsMapContainerProps {
+  nodes: CommNode[];
+  links: CommLink[];
+}
