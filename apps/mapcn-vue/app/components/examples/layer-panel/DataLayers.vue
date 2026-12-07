@@ -1,12 +1,9 @@
 <script setup lang="ts">
   import { VLayerMaplibreGeojson } from '@geoql/v-maplibre';
-  import type { FeatureCollection, Point, Polygon } from 'geojson';
   import type { LayerSpecification } from 'maplibre-gl';
+  import type { LayerPanelDataLayersProps } from '~/types/layer-panel';
 
-  const props = defineProps<{
-    outline: FeatureCollection<Polygon>;
-    cities: FeatureCollection<Point>;
-  }>();
+  const props = defineProps<LayerPanelDataLayersProps>();
 
   const outlineSource = computed(
     () => ({ type: 'geojson', data: props.outline }) as const,

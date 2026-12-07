@@ -1,13 +1,15 @@
 import type { Map as MaplibreMap } from 'maplibre-gl';
 import type { MapPanelCity } from '~/types/map-panel';
 
+const TOKYO: MapPanelCity = {
+  name: 'Tokyo',
+  country: 'Japan',
+  coordinates: [139.69, 35.69],
+  population: '37.4 M',
+};
+
 const CITIES: MapPanelCity[] = [
-  {
-    name: 'Tokyo',
-    country: 'Japan',
-    coordinates: [139.69, 35.69],
-    population: '37.4 M',
-  },
+  TOKYO,
   {
     name: 'Delhi',
     country: 'India',
@@ -37,7 +39,7 @@ const CITIES: MapPanelCity[] = [
 /** State for the MapPanel example: the selected city and the map camera. */
 export function useMapPanelExample() {
   const map = shallowRef<MaplibreMap | null>(null);
-  const selected = ref<MapPanelCity>(CITIES[0]!);
+  const selected = ref<MapPanelCity>(TOKYO);
 
   function onLoaded(instance: MaplibreMap): void {
     map.value = instance;
@@ -48,5 +50,11 @@ export function useMapPanelExample() {
     map.value?.flyTo({ center: city.coordinates, zoom: 9 });
   }
 
-  return { cities: CITIES, selected, onLoaded, select };
+  return {
+    cities: CITIES,
+    initialCenter: TOKYO.coordinates,
+    selected,
+    onLoaded,
+    select,
+  };
 }

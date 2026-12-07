@@ -22,8 +22,16 @@
 
   const { mapStyle } = useMapStyle();
   const mapId = useId();
-  const { control, outline, cities, legend, onLoaded, zoomTo, remove } =
-    useLayerPanelExample();
+  const {
+    control,
+    outline,
+    cities,
+    legend,
+    codeExample,
+    onLoaded,
+    zoomTo,
+    remove,
+  } = useLayerPanelExample();
 
   const mapOptions = computed(() => ({
     container: `layer-panel-${mapId}`,
@@ -31,36 +39,6 @@
     center: [-96, 38] as [number, number],
     zoom: 3,
   }));
-
-  const SCRIPT_END = '</' + 'script>';
-  const SCRIPT_START = '<' + 'script setup lang="ts">';
-  const codeExample = `${SCRIPT_START}
-    import { VMap, VMapPanel, VControlLayerGroup, VControlLegend, useLayerControl } from '@geoql/v-maplibre';
-
-    const map = shallowRef(null); // set from @loaded
-    const groups = [{ id: 'weather', title: 'Weather' }, { id: 'reference', title: 'Reference' }];
-    const layers = ref([
-      { id: 'temperature-field', title: 'Temperature', group: 'weather', adapter },
-      { id: 'field-outline', title: 'Forecast area', group: 'weather' },
-      { id: 'cities', title: 'Cities', group: 'reference' },
-    ]);
-    // One state for the list, the legend and your own buttons.
-    const control = useLayerControl({ layers, groups, map });
-  ${SCRIPT_END}
-
-  <template>
-    <VMap :options="mapOptions" @loaded="map = $event">…</VMap>
-    <VMapPanel title="Layers">
-      <VControlLayerGroup :control="control" position="inline">
-        <template #layer-actions="{ layer, showOnly }">
-          <MyMenu @zoom="zoomTo(layer.id)" @only="showOnly" />
-        </template>
-      </VControlLayerGroup>
-      <!-- dims when the Weather group is hidden -->
-      <VControlLegend :control="control" :layer-ids="['temperature-field']"
-        type="gradient" :items="legend" position="inline" />
-    </VMapPanel>
-  </template>`;
 </script>
 
 <template>

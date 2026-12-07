@@ -22,7 +22,8 @@
 
   const { mapStyle } = useMapStyle();
   const mapId = useId();
-  const { layers, outline, ready, onLoaded } = useCustomLayerControl();
+  const { layers, outline, ready, codeExample, onLoaded } =
+    useCustomLayerControl();
 
   const mapOptions = computed(() => ({
     container: `custom-layer-control-${mapId}`,
@@ -30,37 +31,6 @@
     center: [-96, 37.5] as [number, number],
     zoom: 3,
   }));
-
-  const SCRIPT_END = '</' + 'script>';
-  const SCRIPT_START = '<' + 'script setup lang="ts">';
-  const codeExample = `${SCRIPT_START}
-    import { VMap, VControlScale, VControlLayerGroup } from '@geoql/v-maplibre';
-    import type { LayerConfig } from '@geoql/v-maplibre';
-
-    // Your custom layer (type: 'custom') and its own opacity setter.
-    const field = createFieldCustomLayer('temperature-field', bbox);
-
-    const layers: LayerConfig[] = [
-      {
-        id: 'temperature-field',
-        title: 'Temperature (custom WebGL)',
-        // MapLibre has no opacity paint property for custom layers:
-        adapter: { getOpacity: field.getOpacity, setOpacity: field.setOpacity },
-      },
-      { id: 'field-outline', title: 'Field outline' },
-    ];
-
-    function onLoaded(map) {
-      map.addLayer(field.layer);
-    }
-  ${SCRIPT_END}
-
-  <template>
-    <VMap :options="mapOptions" @loaded="onLoaded">
-      <VControlScale position="bottom-left" />
-      <VControlLayerGroup :layers="layers" title="Layers" position="top-left" />
-    </VMap>
-  </template>`;
 </script>
 
 <template>
