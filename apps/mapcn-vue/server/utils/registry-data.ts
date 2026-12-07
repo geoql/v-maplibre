@@ -13,8 +13,9 @@ import mapDeckglMeshItem from '../../../../packages/mapcn-vue/public/r/map-deckg
 import mapDeckglRasterItem from '../../../../packages/mapcn-vue/public/r/map-deckgl-raster.json';
 import mapDeckglWindItem from '../../../../packages/mapcn-vue/public/r/map-deckgl-wind.json';
 import mapControlLidarItem from '../../../../packages/mapcn-vue/public/r/map-control-lidar.json';
+import mapPanelItem from '../../../../packages/mapcn-vue/public/r/map-panel.json';
 
-// The registry is tiny (~84 KB total across 9 items) so bundling every item
+// The registry is tiny (~90 KB total across 10 items) so bundling every item
 // into the worker keeps get_component correct on both `wrangler dev` and the
 // deployed Worker, where node:fs against the sibling package dir is unavailable.
 const REGISTRY_ITEMS: RegistryItem[] = [
@@ -27,6 +28,7 @@ const REGISTRY_ITEMS: RegistryItem[] = [
   mapDeckglRasterItem,
   mapDeckglWindItem,
   mapControlLidarItem,
+  mapPanelItem,
 ] as RegistryItem[];
 
 const ITEMS_BY_NAME = new Map<string, RegistryItem>(

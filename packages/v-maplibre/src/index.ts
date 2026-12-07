@@ -31,6 +31,14 @@ import VMarker from './markers/VMarker.vue';
 import VPopup from './popups/VPopup.vue';
 
 export { requirePeer } from './utils';
+export { VMapPanel, useMapPanel } from './panel';
+export type {
+  MapPanelState,
+  MapPanelSide,
+  MapPanelHandleListeners,
+  UseMapPanelOptions,
+  UseMapPanelReturn,
+} from './panel';
 export { useTimeSteps, timeStepLabel } from './controls';
 export type { PaintPropertyName } from './utils';
 
@@ -64,6 +72,7 @@ export {
 
 export type {
   LayerControlOptions,
+  LayerControlAdapter,
   LayerType,
   ControlPosition,
   LayerConfig,

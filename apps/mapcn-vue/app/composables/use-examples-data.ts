@@ -447,6 +447,14 @@ export function useExamplesData() {
           icon: 'lucide:sliders-horizontal',
         },
         {
+          title: 'Custom Layer Control',
+          description:
+            'Opacity and visibility for a MapLibre custom WebGL layer through a layer adapter.',
+          href: '/examples/maplibre-custom-layer-control',
+          icon: 'lucide:blend',
+          badge: 'New',
+        },
+        {
           title: 'Interactive Legend',
           description: 'Click legend items to filter map features by category.',
           href: '/examples/maplibre-legend',
@@ -467,6 +475,14 @@ export function useExamplesData() {
             'Swipe-style comparison control to view two map styles side by side.',
           href: '/examples/maplibre-compare',
           icon: 'lucide:columns-2',
+          badge: 'New',
+        },
+        {
+          title: 'Map Panel',
+          description:
+            'Side panel on wide screens, bottom sheet with a one-row peek bar on phones.',
+          href: '/examples/map-panel',
+          icon: 'lucide:panel-bottom',
           badge: 'New',
         },
       ],
