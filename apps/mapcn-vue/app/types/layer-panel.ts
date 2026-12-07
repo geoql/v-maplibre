@@ -1,9 +1,12 @@
 import type { FeatureCollection, Point, Polygon } from 'geojson';
+import type { CustomLayerInterface } from 'maplibre-gl';
 
 /** Props of `examples/layer-panel/DataLayers.vue`. */
 export interface LayerPanelDataLayersProps {
   outline: FeatureCollection<Polygon>;
   cities: FeatureCollection<Point>;
+  /** The WebGL field, a MapLibre custom layer. */
+  customLayer: CustomLayerInterface;
 }
 
 /** An entry of the row menu in `examples/layer-panel/LayerActions.vue`. */

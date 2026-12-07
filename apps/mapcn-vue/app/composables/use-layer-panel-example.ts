@@ -6,6 +6,7 @@ import type {
 } from '@geoql/v-maplibre';
 import type { Map as MaplibreMap, LngLatBoundsLike } from 'maplibre-gl';
 import type { FeatureCollection, Point, Polygon } from 'geojson';
+import type { LayerPanelDataLayersProps } from '~/types/layer-panel';
 
 const BBOX: [number, number, number, number] = [-125, 24, -66, 50];
 const CITIES: Array<[string, number, number]> = [
@@ -107,6 +108,13 @@ export function useLayerPanelExample() {
     })),
   };
 
+  /** The props of `examples/layer-panel/DataLayers.vue`. */
+  const dataLayers: LayerPanelDataLayersProps = {
+    outline,
+    cities,
+    customLayer: field.layer,
+  };
+
   const legend: GradientLegendItem[] = [
     {
       min: -10,
@@ -117,10 +125,9 @@ export function useLayerPanelExample() {
     },
   ];
 
+  // The layers are added after this; the control gives each layer its
+  // state when the layer appears on the map.
   function onLoaded(instance: MaplibreMap): void {
-    if (!instance.getLayer(field.layer.id)) instance.addLayer(field.layer);
-    // The GeoJSON layers are added after this; the control gives each layer
-    // its state when the layer appears on the map.
     map.value = instance;
   }
 
@@ -138,8 +145,7 @@ export function useLayerPanelExample() {
   return {
     control,
     groups,
-    outline,
-    cities,
+    dataLayers,
     legend,
     codeExample: CODE_EXAMPLE,
     onLoaded,

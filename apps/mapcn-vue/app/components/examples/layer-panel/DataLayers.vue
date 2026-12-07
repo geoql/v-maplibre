@@ -1,5 +1,8 @@
 <script setup lang="ts">
-  import { VLayerMaplibreGeojson } from '@geoql/v-maplibre';
+  import {
+    VLayerMaplibreCustom,
+    VLayerMaplibreGeojson,
+  } from '@geoql/v-maplibre';
   import type { LayerSpecification } from 'maplibre-gl';
   import type { LayerPanelDataLayersProps } from '~/types/layer-panel';
 
@@ -33,6 +36,7 @@
 </script>
 
 <template>
+  <VLayerMaplibreCustom :layer="customLayer" before="field-outline" />
   <VLayerMaplibreGeojson
     source-id="layer-panel-outline"
     layer-id="field-outline"

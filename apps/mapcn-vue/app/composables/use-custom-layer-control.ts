@@ -1,12 +1,16 @@
 import type { LayerConfig } from '@geoql/v-maplibre';
-import type { Map as MaplibreMap } from 'maplibre-gl';
 import type { FeatureCollection, Polygon } from 'geojson';
 
 const BBOX: [number, number, number, number] = [-125, 24, -66, 50];
 
 /** The code sample that the example page shows. */
 const CODE_EXAMPLE = `<script setup lang="ts">
-    import { VMap, VControlScale, VControlLayerGroup } from '@geoql/v-maplibre';
+    import {
+      VMap,
+      VControlScale,
+      VControlLayerGroup,
+      VLayerMaplibreCustom,
+    } from '@geoql/v-maplibre';
     import type { LayerConfig } from '@geoql/v-maplibre';
 
     // Your custom layer (type: 'custom') and its own opacity setter.
@@ -21,15 +25,13 @@ const CODE_EXAMPLE = `<script setup lang="ts">
       },
       { id: 'field-outline', title: 'Field outline' },
     ];
-
-    function onLoaded(map) {
-      map.addLayer(field.layer);
-    }
   </script>
 
   <template>
-    <VMap :options="mapOptions" @loaded="onLoaded">
+    <VMap :options="mapOptions">
       <VControlScale position="bottom-left" />
+      <!-- adds the layer, adds it again after setStyle(), removes it on unmount -->
+      <VLayerMaplibreCustom :layer="field.layer" />
       <VControlLayerGroup :layers="layers" title="Layers" position="top-left" />
     </VMap>
   </template>`;
@@ -72,14 +74,10 @@ export function useCustomLayerControl() {
     { id: 'field-outline', title: 'Field outline', opacity: 1 },
   ];
 
-  // The layer control mounts after the custom layer exists, so its first
-  // pass finds every layer.
-  const ready = ref(false);
-
-  function onLoaded(map: MaplibreMap): void {
-    if (!map.getLayer(field.layer.id)) map.addLayer(field.layer);
-    ready.value = true;
-  }
-
-  return { layers, outline, ready, codeExample: CODE_EXAMPLE, onLoaded };
+  return {
+    layers,
+    outline,
+    customLayer: field.layer,
+    codeExample: CODE_EXAMPLE,
+  };
 }

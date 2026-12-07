@@ -4,6 +4,7 @@
     VControlNavigation,
     VControlScale,
     VControlLayerGroup,
+    VLayerMaplibreCustom,
     VLayerMaplibreGeojson,
   } from '@geoql/v-maplibre';
 
@@ -22,8 +23,7 @@
 
   const { mapStyle } = useMapStyle();
   const mapId = useId();
-  const { layers, outline, ready, codeExample, onLoaded } =
-    useCustomLayerControl();
+  const { layers, outline, customLayer, codeExample } = useCustomLayerControl();
 
   const mapOptions = computed(() => ({
     container: `custom-layer-control-${mapId}`,
@@ -43,14 +43,10 @@
   >
     <div class="relative size-full min-w-0 overflow-hidden">
       <ClientOnly>
-        <VMap
-          :key="mapStyle"
-          :options="mapOptions"
-          class="size-full"
-          @loaded="onLoaded"
-        >
+        <VMap :key="mapStyle" :options="mapOptions" class="size-full">
           <VControlNavigation position="top-right" />
           <VControlScale position="bottom-left" />
+          <VLayerMaplibreCustom :layer="customLayer" before="field-outline" />
           <VLayerMaplibreGeojson
             source-id="field-outline-source"
             layer-id="field-outline"
@@ -63,7 +59,6 @@
             }"
           />
           <VControlLayerGroup
-            v-if="ready"
             :layers="layers"
             title="Layers"
             position="top-left"

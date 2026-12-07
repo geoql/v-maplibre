@@ -207,6 +207,7 @@ Component-specific TypeScript types (e.g. `MosaicSource`, `WindDataPoint`, `Lida
 - **`VLayerMaplibreImage`** - Image layers
 - **`VLayerMaplibreVideo`** - Video layers
 - **`VLayerMaplibreCanvas`** - Canvas layers
+- **`VLayerMaplibreCustom`** - MapLibre custom layers (`type: 'custom'`, your own WebGL)
 - **`VLayerMaplibreCluster`** - Clustered point layers
 - **`VLayerMaplibrePmtile`** - PMTiles layers
 - **`VLayerMaplibreHillshade`** - Hillshade relief from a raster-dem source
