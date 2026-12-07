@@ -16,8 +16,11 @@ import {
   VControlGeolocate,
   VControlNavigation,
   VControlScale,
+  VMapPanel,
+  useMapPanel,
 } from '../src/index';
 import VMapComponent from '../src/map/VMap.vue';
+import VMapPanelComponent from '../src/panel/VMapPanel.vue';
 
 describe('Package Exports', () => {
   it('exports VMap component', () => {
@@ -31,6 +34,11 @@ describe('Package Exports', () => {
 
   it('exports VPopup component', () => {
     expect(VPopup).toBeDefined();
+  });
+
+  it('exports VMapPanel and useMapPanel', () => {
+    expect(VMapPanel).toBe(VMapPanelComponent);
+    expect(typeof useMapPanel).toBe('function');
   });
 
   describe('Layer Components', () => {
