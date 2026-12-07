@@ -481,7 +481,8 @@
                 type: 'line',
                 source: 'states-choropleth-line',
                 paint: {
-                  'line-color': colorMode === 'dark' ? '#6b7280' : '#374151',
+                  'line-color':
+                    colorMode.value === 'dark' ? '#6b7280' : '#374151',
                   'line-width': 0.5,
                 },
               }"
@@ -512,7 +513,9 @@
               :data="statesGeoJson"
               :get-fill-color="getDeckFillColor"
               :get-line-color="
-                colorMode === 'dark' ? [107, 114, 128, 255] : [55, 65, 81, 255]
+                colorMode.value === 'dark'
+                  ? [107, 114, 128, 255]
+                  : [55, 65, 81, 255]
               "
               :get-line-width="1"
               :line-width-min-pixels="0.5"

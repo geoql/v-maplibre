@@ -43,6 +43,29 @@ updates:
       # vite-plus, to the version vite-plus bundles, never on their own.
       - dependency-name: 'vitest'
       - dependency-name: '@vitest/*'
+      # deck.gl pins the major of luma.gl, loaders.gl and math.gl
+      # (@deck.gl/core 9.4 needs luma ^9, loaders ^4, math.gl ^4). A newer
+      # major gives two copies, and luma.gl refuses to run with two. These
+      # majors move in the same change as the @deck.gl/* major.
+      - dependency-name: '@luma.gl/*'
+        update-types:
+          - 'version-update:semver-major'
+      - dependency-name: '@loaders.gl/*'
+        update-types:
+          - 'version-update:semver-major'
+      - dependency-name: '@math.gl/*'
+        update-types:
+          - 'version-update:semver-major'
+      # TypeScript 7: vue-tsc (3.4.1) loads `typescript/lib/tsc`, which
+      # TypeScript 7.0 does not export, so every typecheck fails. Remove this
+      # entry when vue-tsc runs on TypeScript 7.
+      - dependency-name: 'typescript'
+        update-types:
+          - 'version-update:semver-major'
+      # h3 v2: nitropack 2.14 and @nuxt/content 3.17 need h3 ^1.15.
+      - dependency-name: 'h3'
+        update-types:
+          - 'version-update:semver-major'
     groups:
       # Catch-all minor/patch — keep this FIRST so other matchers can't
       # accidentally split a patch update into its own PR.
