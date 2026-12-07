@@ -32,12 +32,12 @@
     "update:deps": "pnpm dlx taze -I -r"
   },
   "devDependencies": {
-    "@commitlint/cli": "^21.2.4",
-    "@commitlint/config-conventional": "^21.2.4",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@types/pngjs": "catalog:",
     "husky": "^9.1.7",
     "is-ci": "^4.1.0",
-    "lint-staged": "^17.6.2",
+    "lint-staged": "^17.6.3",
     "pixelmatch": "catalog:",
     "playwright": "catalog:",
     "pngjs": "catalog:",
