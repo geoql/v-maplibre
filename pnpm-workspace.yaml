@@ -148,17 +148,17 @@ catalogs:
     '@iconify-json/simple-icons': ^1.2.104
     '@iconify-json/vscode-icons': ^1.2.100
     '@loaders.gl/3d-tiles': ^4.5.5
-    '@loaders.gl/core': ^4.5.5
+    '@loaders.gl/core': ^5.0.4
     '@loaders.gl/gltf': ^4.5.5
     # Worker files for the MVT and terrain examples: served from this app,
     # not from unpkg (the loaders.gl default).
     '@loaders.gl/mvt': ^4.5.5
     '@loaders.gl/terrain': ^4.5.5
-    '@luma.gl/core': ^9.4.2
-    '@luma.gl/engine': ^9.4.2
+    '@luma.gl/core': ^10.0.0
+    '@luma.gl/engine': ^10.0.0
     '@luma.gl/gltf': ^9.4.2
     '@luma.gl/shadertools': ^9.4.2
-    '@math.gl/core': ^4.1.1
+    '@math.gl/core': ^5.0.6
     '@math.gl/types': ^4.1.1
     '@resvg/resvg-js': ^2.6.2
     '@resvg/resvg-wasm': ^2.6.2
