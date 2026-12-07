@@ -30,6 +30,7 @@ describe('useSunPosition', () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
   });
 
   it('gives the first values from the time in the payload, not from the clock', () => {
@@ -53,6 +54,24 @@ describe('useSunPosition', () => {
     expect(payload).toEqual([SERVER_TIME]);
     expect(sunAzimuth.value).toBe(0);
   });
+
+  // The server runs in UTC and the browser in the user's time zone. The day
+  // of the year must come from UTC on both, or the two give a different
+  // declination when their calendar dates differ.
+  //
+  // 7 December 2026, 20:00 UTC is day 341 in UTC:
+  //   23.44 * sin(360 / 365 * (341 - 81) degrees) = -22.79 -> -22.8
+  // In India it is 8 December already (day 342): -22.88 -> -22.9.
+  it.each(['UTC', 'Asia/Kolkata', 'America/Los_Angeles'])(
+    'gives the same declination in the %s time zone',
+    (timeZone) => {
+      vi.stubEnv('TZ', timeZone);
+      vi.stubGlobal('useState', () => ref(Date.UTC(2026, 11, 7, 20, 0, 0)));
+
+      const { sunAltitude } = useSunPosition();
+      expect(sunAltitude.value).toBe(-22.8);
+    },
+  );
 
   it('uses the clock again on refresh()', () => {
     vi.stubGlobal('useState', () => ref(SERVER_TIME));

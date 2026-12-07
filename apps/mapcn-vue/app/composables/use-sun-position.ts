@@ -3,9 +3,13 @@ import type { SkyMode } from '~/types/globe';
 const DEG2RAD = Math.PI / 180;
 const RAD2DEG = 180 / Math.PI;
 
+/**
+ * The day of the year in UTC. The server and the browser must get the same
+ * day, so the time zone of the machine must not change the result.
+ */
 function getDayOfYear(date: Date): number {
-  const start = new Date(date.getFullYear(), 0, 0);
-  return Math.floor((date.getTime() - start.getTime()) / 86_400_000);
+  const start = Date.UTC(date.getUTCFullYear(), 0, 0);
+  return Math.floor((date.getTime() - start) / 86_400_000);
 }
 
 /**
