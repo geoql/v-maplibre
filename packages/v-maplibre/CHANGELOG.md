@@ -1,5 +1,15 @@
 # Changelog
 
+## [4.1.0](https://github.com/geoql/v-maplibre/compare/v4.0.2...v4.1.0) (2026-12-07)
+
+
+### Features
+
+* **controls:** add useLayerControl, layer groups, row actions and inline placement ([#223](https://github.com/geoql/v-maplibre/issues/223)) ([5a79370](https://github.com/geoql/v-maplibre/commit/5a793708e3bdca4aefe82097e7d04ddc3e9f68a8)), closes [#215](https://github.com/geoql/v-maplibre/issues/215) [#217](https://github.com/geoql/v-maplibre/issues/217)
+* **controls:** add VControlTime and useTimeSteps for discrete time steps ([#222](https://github.com/geoql/v-maplibre/issues/222)) ([9b5feed](https://github.com/geoql/v-maplibre/commit/9b5feedebcbd820c5aff70edaa37af0101de0ece)), closes [#216](https://github.com/geoql/v-maplibre/issues/216)
+* **controls:** let VControlLayer and VControlLayerGroup drive MapLibre custom layers ([#219](https://github.com/geoql/v-maplibre/issues/219)) ([61db5d1](https://github.com/geoql/v-maplibre/commit/61db5d104c52704b78c7a367f4ad2fe30238b4e7)), closes [#214](https://github.com/geoql/v-maplibre/issues/214)
+* **v-maplibre:** add VMapPanel, useMapPanel and the map-panel registry item ([#218](https://github.com/geoql/v-maplibre/issues/218)) ([cd5084a](https://github.com/geoql/v-maplibre/commit/cd5084a8e1461d6be1fd41f0081544e9d13650d1)), closes [#213](https://github.com/geoql/v-maplibre/issues/213)
+
 ## [4.0.2](https://github.com/geoql/v-maplibre/compare/v4.0.1...v4.0.2) (2026-11-29)
 
 
