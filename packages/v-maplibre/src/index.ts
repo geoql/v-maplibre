@@ -61,6 +61,7 @@ export {
 
 export type {
   LayerControlOptions,
+  LayerControlAdapter,
   LayerType,
   ControlPosition,
   LayerConfig,
