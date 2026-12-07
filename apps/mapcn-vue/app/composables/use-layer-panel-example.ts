@@ -1,0 +1,109 @@
+import { useLayerControl } from '@geoql/v-maplibre';
+import type {
+  GradientLegendItem,
+  LayerConfig,
+  LayerGroupConfig,
+} from '@geoql/v-maplibre';
+import type { Map as MaplibreMap, LngLatBoundsLike } from 'maplibre-gl';
+import type { FeatureCollection, Point, Polygon } from 'geojson';
+
+const BBOX: [number, number, number, number] = [-125, 24, -66, 50];
+const CITIES: Array<[string, number, number]> = [
+  ['Seattle', -122.33, 47.61],
+  ['Denver', -104.99, 39.74],
+  ['Chicago', -87.63, 41.88],
+  ['Atlanta', -84.39, 33.75],
+  ['New York', -74.01, 40.71],
+];
+
+/**
+ * State for the layer-panel example: one `useLayerControl` drives the layer
+ * list and the legend, both rendered inside a panel outside the map.
+ */
+export function useLayerPanelExample() {
+  const map = shallowRef<MaplibreMap | null>(null);
+  const field = createFieldCustomLayer('temperature-field', BBOX, 0.7);
+
+  const groups: LayerGroupConfig[] = [
+    { id: 'weather', title: 'Weather' },
+    { id: 'reference', title: 'Reference' },
+  ];
+  const layers = ref<LayerConfig[]>([
+    {
+      id: 'temperature-field',
+      title: 'Temperature',
+      group: 'weather',
+      adapter: { getOpacity: field.getOpacity, setOpacity: field.setOpacity },
+    },
+    { id: 'field-outline', title: 'Forecast area', group: 'weather' },
+    { id: 'cities', title: 'Cities', group: 'reference' },
+  ]);
+
+  const control = useLayerControl({ layers, groups, map });
+
+  const outline: FeatureCollection<Polygon> = {
+    type: 'FeatureCollection',
+    features: [
+      {
+        type: 'Feature',
+        properties: {},
+        geometry: {
+          type: 'Polygon',
+          coordinates: [
+            [
+              [BBOX[0], BBOX[1]],
+              [BBOX[2], BBOX[1]],
+              [BBOX[2], BBOX[3]],
+              [BBOX[0], BBOX[3]],
+              [BBOX[0], BBOX[1]],
+            ],
+          ],
+        },
+      },
+    ],
+  };
+  const cities: FeatureCollection<Point> = {
+    type: 'FeatureCollection',
+    features: CITIES.map(([name, lng, lat]) => ({
+      type: 'Feature',
+      properties: { name },
+      geometry: { type: 'Point', coordinates: [lng, lat] },
+    })),
+  };
+
+  const legend: GradientLegendItem[] = [
+    {
+      min: -10,
+      max: 35,
+      minLabel: '-10 °C',
+      maxLabel: '35 °C',
+      colors: ['#3b82bd', '#fee08b', '#d53e4f'],
+    },
+  ];
+
+  const BOUNDS: Record<string, LngLatBoundsLike> = {
+    'temperature-field': [BBOX[0], BBOX[1], BBOX[2], BBOX[3]],
+    'field-outline': [BBOX[0], BBOX[1], BBOX[2], BBOX[3]],
+    cities: [-123, 33, -73, 48],
+  };
+
+  function onLoaded(instance: MaplibreMap): void {
+    if (!instance.getLayer(field.layer.id)) instance.addLayer(field.layer);
+    // The GeoJSON layers are added after this; the control gives each layer
+    // its state when the layer appears on the map.
+    map.value = instance;
+  }
+
+  function zoomTo(layerId: string): void {
+    const bounds = BOUNDS[layerId];
+    if (bounds) map.value?.fitBounds(bounds, { padding: 40 });
+  }
+
+  /** Remove a row from the list and hide the layer on the map. */
+  function remove(layerId: string): void {
+    control.setVisible(layerId, false);
+    layers.value = layers.value.filter((l) => l.id !== layerId);
+  }
+
+  return { control, groups, outline, cities, legend, onLoaded, zoomTo, remove };
+}

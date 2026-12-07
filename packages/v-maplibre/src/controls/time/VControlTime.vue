@@ -6,9 +6,9 @@
    */
   import { computed, inject, onMounted, ref, toRef, watch } from 'vue';
   import { MapKey } from '../../utils';
-  import { useMapControl } from '../_shared';
+  import { useMapControl, type ControlPlacement } from '../_shared';
   import { timeStepLabel, useTimeSteps } from './useTimeSteps';
-  import type { TimeControlPosition, TimeStep, TimeStepChange } from './types';
+  import type { TimeStep, TimeStepChange } from './types';
 
   const props = withDefaults(
     defineProps<{
@@ -20,7 +20,7 @@
       /** Start playing on mount, unless the user asked for reduced motion. */
       autoplay?: boolean;
       /** A map corner, or `'inline'` to render in place (no map needed). */
-      position?: TimeControlPosition;
+      position?: ControlPlacement;
       /** Header text and the slider's accessible name. */
       title?: string;
       /** Show every step label up to this many steps, else first and last. */
@@ -60,9 +60,8 @@
 
   const rootRef = ref<HTMLElement | null>(null);
   const map = inject(MapKey, null);
-  if (props.position !== 'inline' && map) {
-    useMapControl(map, rootRef, props.position);
-  }
+  // `useMapControl` does nothing for `'inline'`.
+  if (map) useMapControl(map, rootRef, props.position);
 
   // Steps reached by playback are announced; a slider move is already read
   // out through aria-valuetext.

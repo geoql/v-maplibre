@@ -3,7 +3,6 @@ export { useTimeSteps, timeStepLabel } from './useTimeSteps';
 export type {
   TimeStep,
   TimeStepChange,
-  TimeControlPosition,
   UseTimeStepsOptions,
   UseTimeStepsReturn,
 } from './types';

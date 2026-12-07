@@ -5,20 +5,23 @@ import {
   type Ref,
   type ShallowRef,
 } from 'vue';
-import type { Map, IControl, ControlPosition } from 'maplibre-gl';
+import type { Map, IControl } from 'maplibre-gl';
+import type { ControlPlacement } from './types';
 
 /**
  * Register a Vue component as a MapLibre IControl for proper control stacking.
  *
  * @param map - Ref to the MapLibre map instance
  * @param containerRef - Ref to the component's root HTMLElement
- * @param position - Control position ('top-left' | 'top-right' | 'bottom-left' | 'bottom-right')
+ * @param position - Control position ('top-left' | 'top-right' | 'bottom-left' | 'bottom-right'),
+ *   or `'inline'`: the element stays where Vue renders it and no control is added.
  */
 export function useMapControl(
   map: ShallowRef<Map | null> | Ref<Map | null>,
   containerRef: Ref<HTMLElement | null>,
-  position: ControlPosition,
+  position: ControlPlacement,
 ): void {
+  if (position === 'inline') return;
   let control: IControl | null = null;
   let isAdded = false;
 

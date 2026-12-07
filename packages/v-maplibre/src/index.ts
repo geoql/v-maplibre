@@ -40,6 +40,11 @@ export type {
   UseMapPanelReturn,
 } from './panel';
 export { useTimeSteps, timeStepLabel } from './controls';
+export {
+  useLayerControl,
+  provideLayerControl,
+  LayerControlKey,
+} from './controls';
 export type { PaintPropertyName } from './utils';
 
 export {
@@ -73,6 +78,13 @@ export {
 export type {
   LayerControlOptions,
   LayerControlAdapter,
+  ControlPlacement,
+  LayerGroupConfig,
+  LayerControl,
+  LayerControlLayerState,
+  LayerControlGroupState,
+  LayerControlDeckRegistry,
+  UseLayerControlOptions,
   LayerType,
   ControlPosition,
   LayerConfig,
@@ -85,7 +97,6 @@ export type {
   FilterState,
   TimeStep,
   TimeStepChange,
-  TimeControlPosition,
   UseTimeStepsOptions,
   UseTimeStepsReturn,
 } from './controls';

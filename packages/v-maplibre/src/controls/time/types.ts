@@ -4,13 +4,9 @@ import type {
   Ref,
   WritableComputedRef,
 } from 'vue';
-import type { ControlPosition } from 'maplibre-gl';
 
 /** One step of a time series: a label, or a label with any value you need. */
 export type TimeStep = string | { label: string; value?: unknown };
-
-/** A map corner, or `'inline'` to render where the component is placed. */
-export type TimeControlPosition = ControlPosition | 'inline';
 
 export interface TimeStepChange {
   index: number;

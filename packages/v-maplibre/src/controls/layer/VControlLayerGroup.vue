@@ -1,36 +1,42 @@
 <script setup lang="ts">
-  import { ref, watch, inject, onMounted } from 'vue';
-  import { MapKey, injectStrict } from '../../utils';
-  import type { PaintPropertyName } from '../../utils';
+  import { computed, inject, onMounted, ref, watch } from 'vue';
+  import { MapKey } from '../../utils';
   import { DeckLayersKey } from '../../layers/deckgl/_shared/deckOverlayContext';
   import { useMapControl } from '../_shared';
-  import { createCustomOpacityWarning, isCustomLayer } from './custom-layer';
+  import EyeIcon from './EyeIcon.vue';
+  import { LayerControlKey, useLayerControl } from './useLayerControl';
   import type {
-    ControlPosition,
-    LayerControlAdapter,
-    LayerType,
+    ControlPlacement,
+    LayerConfig,
+    LayerControl,
+    LayerControlGroupState,
+    LayerControlLayerState,
+    LayerGroupConfig,
   } from './types';
 
-  export interface LayerConfig {
-    id: string;
-    title: string;
-    visible?: boolean;
-    /** 0-1. When unset: `adapter.getOpacity()`, else 1. */
-    opacity?: number;
-    type?: LayerType;
-    /** Drives layers the control cannot reach itself (custom layers). */
-    adapter?: LayerControlAdapter;
-  }
+  export type { LayerConfig } from './types';
+
+  const NO_LAYERS: LayerConfig[] = [];
+  const NO_GROUPS: LayerGroupConfig[] = [];
 
   const props = withDefaults(
     defineProps<{
-      layers: LayerConfig[];
-      position?: ControlPosition;
+      /** Layer rows. Optional when `control` (or a provided control) is used. */
+      layers?: LayerConfig[];
+      /** Named, collapsible groups; a layer joins one with `LayerConfig.group`. */
+      groups?: LayerGroupConfig[];
+      /** Shared state from `useLayerControl()`; replaces `layers` / `groups`. */
+      control?: LayerControl;
+      /** A map corner, or `'inline'` to render in place (inside a panel). */
+      position?: ControlPlacement;
       title?: string;
       collapsible?: boolean;
       collapsed?: boolean;
     }>(),
     {
+      layers: undefined,
+      groups: undefined,
+      control: undefined,
       position: 'top-right',
       title: 'Layers',
       collapsible: true,
@@ -41,262 +47,151 @@
   const emit = defineEmits<{
     'visibility-change': [data: { layerId: string; visible: boolean }];
     'opacity-change': [data: { layerId: string; opacity: number }];
+    'group-visibility-change': [data: { groupId: string; visible: boolean }];
     'update:layers': [layers: LayerConfig[]];
   }>();
 
-  const map = injectStrict(MapKey);
+  const map = inject(MapKey, null);
   const deckLayers = inject(DeckLayersKey, null);
+  const provided = inject(LayerControlKey, null);
+
+  // The `control` prop wins. Without it, own `layers` make own state; with
+  // neither, a provided control is used.
+  const sharedControl = props.control ?? (props.layers ? null : provided);
+  const ownsControl = sharedControl === null;
+  const control: LayerControl =
+    sharedControl ??
+    useLayerControl({
+      layers: () => props.layers ?? NO_LAYERS,
+      groups: () => props.groups ?? NO_GROUPS,
+    });
+  control.connect(map, deckLayers);
+
   const containerRef = ref<HTMLElement | null>(null);
   const isCollapsed = ref(props.collapsed);
-  const warnCustomOpacity = createCustomOpacityWarning('VControlLayerGroup');
 
-  const adapterFor = (layerId: string): LayerControlAdapter | undefined =>
-    props.layers.find((l) => l.id === layerId)?.adapter;
+  // `useMapControl` does nothing for `'inline'`.
+  if (map) {
+    useMapControl(map, containerRef, props.position);
+  } else if (props.position !== 'inline') {
+    console.warn(
+      `[VControlLayerGroup] position="${props.position}" needs a VMap parent. Outside a map, use position="inline".`,
+    );
+  }
 
-  const layerStates = ref<Map<string, { visible: boolean; opacity: number }>>(
-    new Map(),
-  );
+  const rootClass = computed(() => ({
+    'maplibregl-ctrl': props.position !== 'inline' && map !== null,
+    'is-collapsed': isCollapsed.value,
+    'is-inline': props.position === 'inline',
+  }));
 
-  useMapControl(map, containerRef, props.position);
+  // Class objects for the rows come from functions: one object per call and
+  // no object literal in the list template.
+  const collapsedClass = (collapsed: boolean) => ({
+    'is-collapsed': collapsed,
+  });
+  const hiddenClass = (visible: boolean) => ({ 'is-hidden': !visible });
+  const sectionClass = (group: LayerControlGroupState | null) => ({
+    'v-layer-group-section': group !== null,
+  });
+  const rowClass = (layer: LayerControlLayerState) => ({
+    'is-group-hidden': layer.visible && !layer.effectiveVisible,
+  });
 
-  const initLayerStates = () => {
-    for (const layer of props.layers) {
-      layerStates.value.set(layer.id, {
-        visible: layer.visible ?? true,
-        opacity: layer.opacity ?? layer.adapter?.getOpacity?.() ?? 1,
-      });
+  /** Groups first, then layers without a known group. */
+  const sections = computed(() => {
+    const list: Array<{
+      group: LayerControlGroupState | null;
+      rows: LayerControlLayerState[];
+    }> = control.groups.value.map((group) => ({ group, rows: group.layers }));
+    if (control.ungrouped.value.length > 0) {
+      list.push({ group: null, rows: control.ungrouped.value });
     }
+    return list;
+  });
+
+  const toggleVisibility = (layer: LayerControlLayerState) => {
+    const visible = !layer.visible;
+    control.setVisible(layer.id, visible);
+    emit('visibility-change', { layerId: layer.id, visible });
   };
 
-  const getLayerType = (
-    layerId: string,
-    configType?: LayerType,
-  ): LayerType | null => {
-    if (configType) return configType;
-    if (!map.value) return null;
-
-    const maplibreLayer = map.value.getLayer(layerId);
-    if (maplibreLayer) {
-      return isCustomLayer(map.value, layerId) ? 'custom' : 'maplibre';
-    }
-
-    if (deckLayers) {
-      const layers = deckLayers.getLayers();
-      const deckLayer = (layers as Array<{ id: string }>).find(
-        (l) => l.id === layerId,
-      );
-      if (deckLayer) return 'deckgl';
-    }
-    return null;
+  const handleOpacityInput = (layer: LayerControlLayerState, event: Event) => {
+    const opacity = Number((event.target as HTMLInputElement).value) / 100;
+    control.setOpacity(layer.id, opacity);
+    emit('opacity-change', { layerId: layer.id, opacity });
   };
 
-  const getOpacityProperty = (layerId: string): PaintPropertyName | null => {
-    if (!map.value) return null;
-    const layer = map.value.getLayer(layerId);
-    if (!layer) return null;
-
-    const layerType = layer.type;
-    switch (layerType) {
-      case 'fill':
-        return 'fill-opacity';
-      case 'line':
-        return 'line-opacity';
-      case 'circle':
-        return 'circle-opacity';
-      case 'symbol':
-        return 'icon-opacity';
-      case 'raster':
-        return 'raster-opacity';
-      default:
-        return null;
-    }
+  const toggleGroup = (group: LayerControlGroupState) => {
+    const visible = !group.visible;
+    control.setGroupVisible(group.id, visible);
+    emit('group-visibility-change', { groupId: group.id, visible });
   };
 
-  const updateVisibility = (
-    layerId: string,
-    visible: boolean,
-    configType?: LayerType,
-  ) => {
-    const layerType = getLayerType(layerId, configType);
-    const adapter = adapterFor(layerId);
+  const rowSlotProps = (layer: LayerControlLayerState) => ({
+    layer: layer.config,
+    state: layer,
+    setVisible: (visible: boolean) => control.setVisible(layer.id, visible),
+    setOpacity: (opacity: number) => control.setOpacity(layer.id, opacity),
+    showOnly: () => control.showOnly(layer.id),
+    control,
+  });
 
-    if (adapter?.setVisible) {
-      adapter.setVisible(visible);
-    } else if (layerType === 'maplibre' || layerType === 'custom') {
-      if (!map.value) return;
-      const layer = map.value.getLayer(layerId);
-      if (!layer) {
-        console.warn(
-          `[VControlLayerGroup] MapLibre layer not found: ${layerId}`,
-        );
-        return;
-      }
-      map.value.setLayoutProperty(
-        layerId,
-        'visibility',
-        visible ? 'visible' : 'none',
-      );
-    } else if (layerType === 'deckgl') {
-      if (!deckLayers) {
-        console.warn(
-          `[VControlLayerGroup] deck.gl overlay not available for layer: ${layerId}`,
-        );
-        return;
-      }
-      const layers = deckLayers.getLayers();
-      const existingLayer = (
-        layers as Array<{ id: string; clone?: (props: object) => unknown }>
-      ).find((l) => l.id === layerId);
-      if (!existingLayer) {
-        console.warn(
-          `[VControlLayerGroup] deck.gl layer not found: ${layerId}`,
-        );
-        return;
-      }
-      if (typeof existingLayer.clone === 'function') {
-        const updatedLayer = existingLayer.clone({ visible });
-        deckLayers.updateLayer(layerId, updatedLayer);
-      }
-    } else {
-      console.warn(`[VControlLayerGroup] Layer not found: ${layerId}`);
-      return;
-    }
-
-    emit('visibility-change', { layerId, visible });
-  };
-
-  const updateOpacity = (
-    layerId: string,
-    opacity: number,
-    configType?: LayerType,
-  ) => {
-    const layerType = getLayerType(layerId, configType);
-    const adapter = adapterFor(layerId);
-
-    if (adapter?.setOpacity) {
-      adapter.setOpacity(opacity);
-    } else if (layerType === 'custom') {
-      warnCustomOpacity(layerId);
-    } else if (layerType === 'maplibre') {
-      const opacityProp = getOpacityProperty(layerId);
-      if (!map.value || !opacityProp) return;
-      const layer = map.value.getLayer(layerId);
-      if (!layer) {
-        console.warn(
-          `[VControlLayerGroup] MapLibre layer not found: ${layerId}`,
-        );
-        return;
-      }
-      map.value.setPaintProperty(layerId, opacityProp, opacity);
-    } else if (layerType === 'deckgl') {
-      if (!deckLayers) {
-        console.warn(
-          `[VControlLayerGroup] deck.gl overlay not available for layer: ${layerId}`,
-        );
-        return;
-      }
-      const layers = deckLayers.getLayers();
-      const existingLayer = (
-        layers as Array<{ id: string; clone?: (props: object) => unknown }>
-      ).find((l) => l.id === layerId);
-      if (!existingLayer) {
-        console.warn(
-          `[VControlLayerGroup] deck.gl layer not found: ${layerId}`,
-        );
-        return;
-      }
-      if (typeof existingLayer.clone === 'function') {
-        const updatedLayer = existingLayer.clone({ opacity });
-        deckLayers.updateLayer(layerId, updatedLayer);
-      }
-    } else {
-      console.warn(`[VControlLayerGroup] Layer not found: ${layerId}`);
-      return;
-    }
-
-    emit('opacity-change', { layerId, opacity });
-  };
-
-  const toggleVisibility = (layer: LayerConfig) => {
-    const state = layerStates.value.get(layer.id);
-    if (!state) return;
-
-    const newVisible = !state.visible;
-    state.visible = newVisible;
-    updateVisibility(layer.id, newVisible, layer.type);
-  };
-
-  const handleOpacityInput = (layer: LayerConfig, event: Event) => {
-    const target = event.target as HTMLInputElement;
-    const opacity = Number(target.value) / 100;
-
-    const state = layerStates.value.get(layer.id);
-    if (!state) return;
-
-    state.opacity = opacity;
-    updateOpacity(layer.id, opacity, layer.type);
-  };
-
-  const getState = (layerId: string) => {
-    return layerStates.value.get(layerId) ?? { visible: true, opacity: 1 };
-  };
-
-  const toggleClass = (layerId: string) => ({
-    'is-hidden': !getState(layerId).visible,
+  const groupSlotProps = (group: LayerControlGroupState) => ({
+    group: group.config,
+    state: group,
+    setVisible: (visible: boolean) =>
+      control.setGroupVisible(group.id, visible),
+    control,
   });
 
   const toggleCollapse = () => {
-    if (props.collapsible) {
-      isCollapsed.value = !isCollapsed.value;
-    }
+    if (props.collapsible) isCollapsed.value = !isCollapsed.value;
   };
 
   watch(
-    () => props.layers,
-    () => {
-      initLayerStates();
-    },
-    { deep: true },
-  );
-
-  watch(
     () => props.collapsed,
-    (newValue) => {
-      isCollapsed.value = newValue;
+    (value) => {
+      isCollapsed.value = value;
     },
   );
 
   onMounted(() => {
-    initLayerStates();
-    // Apply initial states
-    for (const layer of props.layers) {
-      const state = getState(layer.id);
-      updateVisibility(layer.id, state.visible, layer.type);
-      updateOpacity(layer.id, state.opacity, layer.type);
+    const result = control.apply();
+    if (!ownsControl) return;
+    // As before: the first pass reports each layer it reached.
+    for (const layer of control.layers.value) {
+      if (result[layer.id]?.visible) {
+        emit('visibility-change', {
+          layerId: layer.id,
+          visible: layer.visible,
+        });
+      }
+      if (result[layer.id]?.opacity) {
+        emit('opacity-change', { layerId: layer.id, opacity: layer.opacity });
+      }
     }
   });
 </script>
 
 <template>
-  <div
-    ref="containerRef"
-    class="v-layer-group maplibregl-ctrl"
-    :class="{ 'is-collapsed': isCollapsed }"
-  >
+  <div ref="containerRef" class="v-layer-group" :class="rootClass">
     <button
       v-if="collapsible"
       type="button"
       class="v-layer-group-header"
+      :aria-expanded="!isCollapsed"
       @click="toggleCollapse"
     >
       <span class="v-layer-group-title">{{ title }}</span>
       <svg
         class="v-layer-group-chevron"
-        :class="{ 'is-collapsed': isCollapsed }"
+        :class="collapsedClass(isCollapsed)"
         width="14"
         height="14"
         viewBox="0 0 14 14"
         fill="none"
+        aria-hidden="true"
       >
         <path
           d="M3 5L7 9L11 5"
@@ -312,64 +207,97 @@
     </div>
 
     <div v-if="!isCollapsed" class="v-layer-group-content">
-      <div v-for="layer in layers" :key="layer.id" class="v-layer-group-item">
-        <div class="v-layer-group-item-header">
-          <span class="v-layer-group-item-title">{{ layer.title }}</span>
+      <div
+        v-for="section in sections"
+        :key="section.group?.id ?? '__ungrouped__'"
+        :class="sectionClass(section.group)"
+        :role="section.group ? 'group' : undefined"
+        :aria-label="section.group?.config.title"
+      >
+        <div v-if="section.group" class="v-layer-group-section-header">
+          <button
+            type="button"
+            class="v-layer-group-section-toggle"
+            :aria-expanded="!section.group.collapsed"
+            @click="control.toggleGroupCollapsed(section.group.id)"
+          >
+            <svg
+              class="v-layer-group-chevron"
+              :class="collapsedClass(section.group.collapsed)"
+              width="12"
+              height="12"
+              viewBox="0 0 14 14"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M3 5L7 9L11 5"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <span class="v-layer-group-section-title">{{
+              section.group.config.title
+            }}</span>
+          </button>
+          <slot
+            name="group-actions"
+            v-bind="groupSlotProps(section.group)"
+          ></slot>
           <button
             type="button"
             class="v-layer-group-toggle"
-            :class="toggleClass(layer.id)"
-            :aria-pressed="getState(layer.id).visible"
-            :title="getState(layer.id).visible ? 'Hide layer' : 'Show layer'"
-            @click="toggleVisibility(layer)"
+            :class="hiddenClass(section.group.visible)"
+            :aria-pressed="section.group.visible"
+            :aria-label="`${section.group.visible ? 'Hide' : 'Show'} ${section.group.config.title}`"
+            @click="toggleGroup(section.group)"
           >
-            <svg
-              v-if="getState(layer.id).visible"
-              width="16"
-              height="16"
-              viewBox="0 0 16 16"
-              fill="none"
-            >
-              <path
-                d="M8 3C4.5 3 1.5 5.5 0.5 8C1.5 10.5 4.5 13 8 13C11.5 13 14.5 10.5 15.5 8C14.5 5.5 11.5 3 8 3Z"
-                stroke="currentColor"
-                stroke-width="1.25"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-              <circle
-                cx="8"
-                cy="8"
-                r="2.5"
-                stroke="currentColor"
-                stroke-width="1.25"
-              />
-            </svg>
-            <svg v-else width="16" height="16" viewBox="0 0 16 16" fill="none">
-              <path
-                d="M2 2L14 14M6.5 6.5C5.9 7.1 5.5 7.9 5.5 8.8C5.5 10.4 6.9 11.5 8 11.5C8.9 11.5 9.7 11.1 10.3 10.5M8 3C4.5 3 1.5 5.5 0.5 8C1 9.2 1.8 10.3 2.8 11.2M13.2 11.2C14.2 10.3 15 9.2 15.5 8C14.5 5.5 11.5 3 8 3"
-                stroke="currentColor"
-                stroke-width="1.25"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            </svg>
+            <EyeIcon :open="section.group.visible" />
           </button>
         </div>
-        <div class="v-layer-group-slider-row">
-          <input
-            type="range"
-            min="0"
-            max="100"
-            :value="Math.round(getState(layer.id).opacity * 100)"
-            class="v-layer-group-slider"
-            :disabled="!getState(layer.id).visible"
-            @input="handleOpacityInput(layer, $event)"
-          />
-          <span class="v-layer-group-value"
-            >{{ Math.round(getState(layer.id).opacity * 100) }}%</span
+
+        <template v-if="!section.group || !section.group.collapsed">
+          <div
+            v-for="layer in section.rows"
+            :key="layer.id"
+            class="v-layer-group-item"
+            :class="rowClass(layer)"
           >
-        </div>
+            <div class="v-layer-group-item-header">
+              <span class="v-layer-group-item-title">{{
+                layer.config.title
+              }}</span>
+              <slot name="layer-actions" v-bind="rowSlotProps(layer)"></slot>
+              <button
+                type="button"
+                class="v-layer-group-toggle"
+                :class="hiddenClass(layer.visible)"
+                :aria-pressed="layer.visible"
+                :title="layer.visible ? 'Hide layer' : 'Show layer'"
+                @click="toggleVisibility(layer)"
+              >
+                <EyeIcon :open="layer.visible" />
+              </button>
+            </div>
+            <div class="v-layer-group-slider-row">
+              <input
+                type="range"
+                min="0"
+                max="100"
+                :value="Math.round(layer.opacity * 100)"
+                class="v-layer-group-slider"
+                :aria-label="`${layer.config.title} opacity`"
+                :disabled="!layer.effectiveVisible"
+                @input="handleOpacityInput(layer, $event)"
+              />
+              <span class="v-layer-group-value"
+                >{{ Math.round(layer.opacity * 100) }}%</span
+              >
+            </div>
+          </div>
+        </template>
       </div>
     </div>
 
@@ -591,5 +519,66 @@
     font-variant-numeric: tabular-nums;
     min-width: 28px;
     text-align: right;
+  }
+
+  .v-layer-group.is-inline {
+    min-width: 0;
+    max-width: none;
+    margin: 0;
+  }
+
+  .v-layer-group-section + .v-layer-group-section,
+  .v-layer-group-section + div {
+    border-top: 1px solid var(--color-border, #e5e7eb);
+  }
+
+  .v-layer-group-section-header {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 10px 2px 6px;
+  }
+
+  .v-layer-group-section-toggle {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    padding: 2px 4px;
+    border: none;
+    border-radius: calc(var(--radius, 0.5rem) - 2px);
+    background: transparent;
+    color: var(--color-muted-foreground, #6b7280);
+    font: inherit;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .v-layer-group-section-toggle:hover {
+    color: var(--color-foreground, #111827);
+  }
+
+  .v-layer-group-section-toggle:focus-visible {
+    outline: 2px solid var(--color-primary, #3b82f6);
+    outline-offset: -2px;
+  }
+
+  .v-layer-group-section-title {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .v-layer-group-item.is-group-hidden .v-layer-group-item-title {
+    color: var(--color-muted-foreground, #6b7280);
+  }
+
+  .v-layer-group-item-header > .v-layer-group-item-title {
+    flex: 1;
   }
 </style>

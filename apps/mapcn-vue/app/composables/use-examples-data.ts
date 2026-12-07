@@ -455,6 +455,14 @@ export function useExamplesData() {
           badge: 'New',
         },
         {
+          title: 'Layer Panel',
+          description:
+            'Grouped layer list with per-layer actions and a legend that follows group visibility, inside a panel.',
+          href: '/examples/maplibre-layer-panel',
+          icon: 'lucide:list-tree',
+          badge: 'New',
+        },
+        {
           title: 'Interactive Legend',
           description: 'Click legend items to filter map features by category.',
           href: '/examples/maplibre-legend',
