@@ -1,13 +1,11 @@
 <script setup lang="ts">
-  import type {
-    InterpolateHeatmapMapContainerEmits,
-    InterpolateHeatmapMapContainerProps,
-  } from '~/types/interpolate-heatmap';
+  import type { InterpolateHeatmapMapContainerProps } from '~/types/interpolate-heatmap';
   import {
     VMap,
     VControlNavigation,
     VControlScale,
     VControlLegend,
+    VLayerMaplibreCustom,
   } from '@geoql/v-maplibre';
   import type { GradientLegendItem } from '@geoql/v-maplibre';
 
@@ -22,8 +20,6 @@
     minLabel: '-30°C',
     maxLabel: '40°C',
   };
-
-  const emit = defineEmits<InterpolateHeatmapMapContainerEmits>();
 
   const mapId = useId();
   const { mapStyle } = useMapStyle();
@@ -64,14 +60,10 @@
     </div>
 
     <ClientOnly>
-      <VMap
-        :key="mapStyle"
-        :options="mapOptions"
-        class="size-full"
-        @loaded="emit('loaded', $event)"
-      >
+      <VMap :key="mapStyle" :options="mapOptions" class="size-full">
         <VControlNavigation position="top-right" />
         <VControlScale position="bottom-left" />
+        <VLayerMaplibreCustom :layer="layer" />
         <VControlLegend
           :layer-ids="['interpolate-temperature']"
           type="gradient"

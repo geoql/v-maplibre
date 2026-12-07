@@ -1,8 +1,12 @@
 <script setup lang="ts">
-  import { VMap, VControlScale } from '@geoql/v-maplibre';
+  import { VMap, VControlScale, VLayerMaplibreRaster } from '@geoql/v-maplibre';
   import { Compare } from '@geoql/maplibre-gl-compare';
   import '@geoql/maplibre-gl-compare/style.css';
-  import type { Map } from 'maplibre-gl';
+  import type {
+    Map,
+    RasterLayerSpecification,
+    RasterSourceSpecification,
+  } from 'maplibre-gl';
   import type {
     Orientation,
     SpectralBand,
@@ -66,32 +70,30 @@
     zoom: 10,
   }));
 
-  function addSatelliteLayer(map: Map, band: SpectralBand): void {
-    const sourceId = 'satellite-src';
-    const layerId = 'satellite-layer';
+  const SATELLITE: RasterSourceSpecification = {
+    type: 'raster',
+    tiles: [SATELLITE_SOURCE],
+    tileSize: 256,
+    attribution: SATELLITE_ATTRIBUTION,
+    maxzoom: 18,
+  };
 
-    if (map.getSource(sourceId)) {
-      map.removeLayer(layerId);
-      map.removeSource(sourceId);
-    }
-
-    map.addSource(sourceId, {
+  function satelliteLayer(band: SpectralBand): RasterLayerSpecification {
+    return {
+      id: 'satellite-layer',
       type: 'raster',
-      tiles: [SATELLITE_SOURCE],
-      tileSize: 256,
-      attribution: SATELLITE_ATTRIBUTION,
-      maxzoom: 18,
-    });
+      source: 'satellite-src',
+      paint: BAND_PAINT[band],
+    };
+  }
+  const beforeLayer = computed(() => satelliteLayer(props.beforeBand));
+  const afterLayer = computed(() => satelliteLayer(props.afterBand));
 
-    map.addLayer(
-      {
-        id: layerId,
-        type: 'raster',
-        source: sourceId,
-        paint: BAND_PAINT[band],
-      },
-      map.getStyle().layers?.find((l) => l.type === 'symbol')?.id,
-    );
+  // The imagery goes under the first label layer of each basemap.
+  const beforeLabels = ref('');
+  const afterLabels = ref('');
+  function firstLabelLayer(map: Map): string {
+    return map.getStyle().layers.find((l) => l.type === 'symbol')?.id ?? '';
   }
 
   function initCompare(): void {
@@ -105,13 +107,13 @@
 
   function onBeforeMapLoaded(map: Map): void {
     beforeMap = map;
-    addSatelliteLayer(map, props.beforeBand);
+    beforeLabels.value = firstLabelLayer(map);
     if (afterMap) initCompare();
   }
 
   function onAfterMapLoaded(map: Map): void {
     afterMap = map;
-    addSatelliteLayer(map, props.afterBand);
+    afterLabels.value = firstLabelLayer(map);
     if (beforeMap) initCompare();
   }
 
@@ -120,20 +122,6 @@
     () => initCompare(),
   );
   watch(compareTheme, (theme) => compare?.setTheme(theme));
-
-  watch(
-    () => props.beforeBand,
-    (band) => {
-      if (beforeMap) addSatelliteLayer(beforeMap, band);
-    },
-  );
-
-  watch(
-    () => props.afterBand,
-    (band) => {
-      if (afterMap) addSatelliteLayer(afterMap, band);
-    },
-  );
 
   onUnmounted(() => {
     compare?.remove();
@@ -149,13 +137,28 @@
       :options="beforeMapOptions"
       class="absolute inset-0"
       @loaded="onBeforeMapLoaded"
-    />
+    >
+      <VLayerMaplibreRaster
+        source-id="satellite-src"
+        layer-id="satellite-layer"
+        :source="SATELLITE"
+        :layer="beforeLayer"
+        :before="beforeLabels"
+      />
+    </VMap>
     <VMap
       :options="afterMapOptions"
       class="absolute inset-0"
       @loaded="onAfterMapLoaded"
     >
       <VControlScale position="bottom-left" />
+      <VLayerMaplibreRaster
+        source-id="satellite-src"
+        layer-id="satellite-layer"
+        :source="SATELLITE"
+        :layer="afterLayer"
+        :before="afterLabels"
+      />
     </VMap>
   </div>
 </template>

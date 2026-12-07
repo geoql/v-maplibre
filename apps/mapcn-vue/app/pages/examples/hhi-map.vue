@@ -3,11 +3,18 @@
     VControlLegend,
     VControlNavigation,
     VControlScale,
+    VLayerMaplibreVector,
     VMap,
     VPopup,
   } from '@geoql/v-maplibre';
   import type { GradientLegendItem } from '@geoql/v-maplibre';
-  import type { Map, LngLatLike, ExpressionSpecification } from 'maplibre-gl';
+  import type {
+    ExpressionSpecification,
+    FillLayerSpecification,
+    LngLatLike,
+    MapLayerMouseEvent,
+    VectorSourceSpecification,
+  } from 'maplibre-gl';
   import {
     Select,
     SelectContent,
@@ -38,7 +45,6 @@
   const { mapStyle } = useMapStyle();
 
   const mapId = useId();
-  const mapInstance = shallowRef<Map | null>(null);
   // Hover popup state
   const popupVisible = ref(false);
   const popupLngLat = ref<LngLatLike>([0, 0]);
@@ -157,7 +163,7 @@
       `${selectedGroup.value}_${selectedLevel.value}_${selectedHhi.value}_${selectedYear.value[0]}`,
   );
 
-  // Shared fill-color expression (avoids duplication between addLayer and setPaintProperty)
+  // The fill colour for one data column.
   const buildFillColor = (col: string): ExpressionSpecification => [
     'case',
     ['has', col],
@@ -181,64 +187,40 @@
     '#e0e0e0',
   ];
 
-  const onMapLoad = (map: Map) => {
-    // Prevent double initialization
-    if (mapInstance.value) return;
-    mapInstance.value = map;
-
-    // Add PMTiles vector source
-    map.addSource('hhi-tracts', {
-      type: 'vector',
-      url: `pmtiles://${pmtilesUrl}`,
-    });
-
-    // Add fill layer
-    map.addLayer({
-      id: 'hhi-fill',
-      type: 'fill',
-      source: 'hhi-tracts',
-      'source-layer': 'tracts',
-      paint: {
-        'fill-color': buildFillColor(columnName.value),
-        'fill-opacity': 0.7,
-      },
-    });
-
-    // Hover: show popup with HHI value
-    map.on('mousemove', 'hhi-fill', (e) => {
-      const feature = e.features?.[0];
-      if (!feature) return;
-      const raw = feature.properties?.[columnName.value];
-      const value =
-        typeof raw === 'number' ? raw : Number.parseFloat(String(raw));
-      if (!Number.isNaN(value)) {
-        popupLngLat.value = [e.lngLat.lng, e.lngLat.lat];
-        hoveredHhi.value = value;
-        popupVisible.value = true;
-      }
-      map.getCanvas().style.cursor = 'pointer';
-    });
-
-    map.on('mouseleave', 'hhi-fill', () => {
-      popupVisible.value = false;
-      hoveredHhi.value = null;
-      map.getCanvas().style.cursor = '';
-    });
+  const hhiSource: VectorSourceSpecification = {
+    type: 'vector',
+    url: `pmtiles://${pmtilesUrl}`,
   };
 
-  // Update layer paint when selection changes
-  watch(
-    [selectedGroup, selectedLevel, selectedHhi, () => selectedYear.value[0]],
-    () => {
-      if (mapInstance.value && mapInstance.value.getLayer('hhi-fill')) {
-        mapInstance.value.setPaintProperty(
-          'hhi-fill',
-          'fill-color',
-          buildFillColor(columnName.value),
-        );
-      }
+  // A new selection changes the paint; the layer component applies it.
+  const hhiLayer = computed<FillLayerSpecification>(() => ({
+    id: 'hhi-fill',
+    type: 'fill',
+    source: 'hhi-tracts',
+    'source-layer': 'tracts',
+    paint: {
+      'fill-color': buildFillColor(columnName.value),
+      'fill-opacity': 0.7,
     },
-  );
+  }));
+
+  // Hover: show a popup with the HHI value.
+  function onTractHover(event: MapLayerMouseEvent): void {
+    const feature = event.features?.[0];
+    if (!feature) return;
+    const raw = feature.properties?.[columnName.value];
+    const value =
+      typeof raw === 'number' ? raw : Number.parseFloat(String(raw));
+    if (Number.isNaN(value)) return;
+    popupLngLat.value = [event.lngLat.lng, event.lngLat.lat];
+    hoveredHhi.value = value;
+    popupVisible.value = true;
+  }
+
+  function onTractLeave(): void {
+    popupVisible.value = false;
+    hoveredHhi.value = null;
+  }
 
   // Reset level when group changes
   watch(selectedGroup, () => {
@@ -256,18 +238,35 @@
   const SCRIPT_START = '<' + 'script setup lang="ts">';
 
   const codeExample = `${SCRIPT_START}
-                import { VMap, VControlNavigation } from '@geoql/v-maplibre';
+                import { VMap, VControlNavigation, VLayerMaplibreVector } from '@geoql/v-maplibre';
 
                 const mapOptions = {
                   style: 'https://maps.guru/api/v1/styles/standard/light/style.json?key=...',
                   center: [-98.5, 39.8],
                   zoom: 3.5,
                 };
+
+                const source = { type: 'vector', url: 'pmtiles://https://example.com/hhi_tracts.pmtiles' };
+                const layer = computed(() => ({
+                  id: 'hhi-fill',
+                  type: 'fill',
+                  source: 'hhi-tracts',
+                  'source-layer': 'tracts',
+                  paint: { 'fill-color': buildFillColor(column.value), 'fill-opacity': 0.7 },
+                }));
                 ${SCRIPT_END}
 
                 <template>
-                  <VMap :options="mapOptions">
+                  <VMap :options="mapOptions" :support-pmtiles="true">
                     <VControlNavigation position="top-right" />
+                    <VLayerMaplibreVector
+                      source-id="hhi-tracts"
+                      layer-id="hhi-fill"
+                      :source="source"
+                      :layer="layer"
+                      @mousemove="onTractHover"
+                      @mouseleave="onTractLeave"
+                    />
                   </VMap>
                 </template>`;
 </script>
@@ -288,10 +287,17 @@
           :options="mapOptions"
           :support-pmtiles="true"
           class="size-full"
-          @loaded="onMapLoad"
         >
           <VControlNavigation position="top-right" />
           <VControlScale position="bottom-left" />
+          <VLayerMaplibreVector
+            source-id="hhi-tracts"
+            layer-id="hhi-fill"
+            :source="hhiSource"
+            :layer="hhiLayer"
+            @mousemove="onTractHover"
+            @mouseleave="onTractLeave"
+          />
           <VControlLegend
             :layer-ids="['hhi-fill']"
             type="gradient"

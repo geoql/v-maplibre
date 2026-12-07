@@ -1,12 +1,16 @@
-import type { Map, CustomLayerInterface } from 'maplibre-gl';
+import type { CustomLayerInterface } from 'maplibre-gl';
 import { MaplibreInterpolateHeatmapLayer } from 'maplibre-gl-interpolate-heatmap';
 import type { WeatherPoint } from '~/types/interpolate-heatmap';
 
 /** The code sample that the example page shows. */
 const CODE_EXAMPLE = `<script setup lang="ts">
-                  import { VMap, VControlNavigation, VControlLegend } from '@geoql/v-maplibre';
+                  import { VMap, VControlNavigation, VControlLegend, VLayerMaplibreCustom } from '@geoql/v-maplibre';
                   import { MaplibreInterpolateHeatmapLayer } from 'maplibre-gl-interpolate-heatmap';
-                  import type { Map } from 'maplibre-gl';
+                  import type { CustomLayerInterface } from 'maplibre-gl';
+
+                  // A MapLibre custom layer; null until the data loads.
+                  // shallowRef: MapLibre uses the object itself.
+                  const layer = shallowRef<CustomLayerInterface | null>(null);
 
                   const mapOptions = {
                   style: 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json',
@@ -39,7 +43,7 @@ const CODE_EXAMPLE = `<script setup lang="ts">
                   return points;
                   };
 
-                  const onMapLoaded = async (map: Map) => {
+                  const loadWeather = async () => {
                   const points = generatePoints();
 
                   const baseUrl = 'https://api.openweathermap.org/data/2.5/weather?units=metric';
@@ -55,18 +59,19 @@ const CODE_EXAMPLE = `<script setup lang="ts">
                     point.val = weathers[i]?.main?.temp ?? 0;
                   });
 
-                  const layer = new MaplibreInterpolateHeatmapLayer({
+                  layer.value = new MaplibreInterpolateHeatmapLayer({
                     id: 'temperature',
                     data: points,
                   });
-
-                  map.addLayer(layer);
                   };
+
+                  onMounted(loadWeather);
                 </script>
 
                 <template>
-                  <VMap :options="mapOptions" class="h-125 w-full" @loaded="onMapLoaded">
+                  <VMap :options="mapOptions" class="h-125 w-full">
                     <VControlNavigation position="top-right" />
+                    <VLayerMaplibreCustom :layer="layer" />
                     <VControlLegend
                       :layer-ids="['temperature']"
                       type="gradient"
@@ -82,6 +87,8 @@ export function useInterpolateHeatmap() {
   const config = useRuntimeConfig();
   const isLoading = ref(true);
   const error = ref<string | null>(null);
+  // shallowRef: MapLibre uses the layer object itself, so no deep proxy.
+  const layer = shallowRef<CustomLayerInterface | null>(null);
 
   function generatePoints(): WeatherPoint[] {
     const startingLatitude = -80;
@@ -104,7 +111,7 @@ export function useInterpolateHeatmap() {
     return points;
   }
 
-  async function onMapLoaded(map: Map): Promise<void> {
+  async function loadWeather(): Promise<void> {
     try {
       const points = generatePoints();
 
@@ -128,12 +135,10 @@ export function useInterpolateHeatmap() {
         point.val = weather?.main?.temp ?? 0;
       });
 
-      const layer = new MaplibreInterpolateHeatmapLayer({
+      layer.value = new MaplibreInterpolateHeatmapLayer({
         id: 'interpolate-temperature',
         data: points,
       });
-
-      map.addLayer(layer as unknown as CustomLayerInterface);
       isLoading.value = false;
     } catch (err) {
       error.value = err instanceof Error ? err.message : 'Failed to load data';
@@ -141,10 +146,7 @@ export function useInterpolateHeatmap() {
     }
   }
 
-  return {
-    isLoading,
-    error,
-    codeExample: CODE_EXAMPLE,
-    onMapLoaded,
-  };
+  onMounted(loadWeather);
+
+  return { isLoading, error, layer, codeExample: CODE_EXAMPLE };
 }
