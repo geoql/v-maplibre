@@ -6,7 +6,6 @@
     VControlScale,
     VControlLegend,
   } from '@geoql/v-maplibre';
-  import type { CategoryLegendItem } from '@geoql/v-maplibre';
 
   usePageGeo({
     title: 'GeoJSON Layer - mapcn-vue Examples',
@@ -29,79 +28,7 @@
     zoom: 11,
   }));
 
-  const geojsonData: GeoJSON.FeatureCollection = {
-    type: 'FeatureCollection',
-    features: [
-      {
-        type: 'Feature',
-        properties: { name: 'Central Park' },
-        geometry: {
-          type: 'Polygon',
-          coordinates: [
-            [
-              [-73.9819, 40.7681],
-              [-73.958, 40.8006],
-              [-73.9498, 40.7969],
-              [-73.9737, 40.7644],
-              [-73.9819, 40.7681],
-            ],
-          ],
-        },
-      },
-      {
-        type: 'Feature',
-        properties: { name: 'Manhattan' },
-        geometry: {
-          type: 'LineString',
-          coordinates: [
-            [-74.0179, 40.7029],
-            [-73.9712, 40.7831],
-            [-73.9339, 40.8506],
-          ],
-        },
-      },
-    ],
-  };
-
-  const legendItems: CategoryLegendItem[] = [
-    { value: 'fill', label: 'Polygon Fill', color: '#10b981' },
-    { value: 'line', label: 'Line Feature', color: '#10b981' },
-  ];
-
-  const SCRIPT_END = '</' + 'script>';
-  const SCRIPT_START = '<' + 'script setup lang="ts">';
-
-  const codeExample = `${SCRIPT_START}
-                    import { VMap, VLayerMaplibreGeojson, VControlNavigation } from '@geoql/v-maplibre';
-
-                    const mapOptions = {
-                    style: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
-                    center: [-74.006, 40.7128],
-                    zoom: 11,
-                    };
-
-                    const geojsonData = { type: 'FeatureCollection', features: [...] };
-
-                    const source = { type: 'geojson', data: geojsonData };
-                    const fillLayer = {
-                    id: 'geojson-fill',
-                    type: 'fill',
-                    source: 'geojson-source',
-                    paint: { 'fill-color': '#10b981', 'fill-opacity': 0.5 },
-                    };
-                  ${SCRIPT_END}
-
-                  <template>
-                    <VMap :options="mapOptions" class="h-125 w-full">
-                      <VControlNavigation position="top-right" />
-                      <VLayerMaplibreGeojson
-                        source-id="geojson-source"
-                        layer-id="geojson-fill"
-                        :source="source"
-                        :layer="fillLayer"
-                      />
-                    </VMap>
-                  </template>`;
+  const { geojsonData, legendItems, codeExample } = useGeojsonExample();
 </script>
 
 <template>

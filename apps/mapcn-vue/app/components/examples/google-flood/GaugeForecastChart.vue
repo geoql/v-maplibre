@@ -1,11 +1,10 @@
 <script setup lang="ts">
-  import type { GoogleFloodSeverity, GoogleGaugeForecast } from '~/types/flood';
+  import type {
+    GoogleFloodGaugeForecastChartProps,
+    GoogleFloodSeverity,
+  } from '~/types/flood';
 
-  const props = defineProps<{
-    forecast: GoogleGaugeForecast | undefined;
-    loading: boolean;
-    selected: boolean;
-  }>();
+  const props = defineProps<GoogleFloodGaugeForecastChartProps>();
 
   const SEVERITY_BAR_COLORS: Record<GoogleFloodSeverity, string> = {
     FLOOD_SEVERITY_UNSPECIFIED: '#64748b',

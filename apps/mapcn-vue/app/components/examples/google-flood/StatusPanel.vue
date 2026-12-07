@@ -1,16 +1,14 @@
 <script setup lang="ts">
-  import type { FloodMarker, GoogleFloodSeverity } from '~/types/flood';
+  import type {
+    FloodMarker,
+    GoogleFloodSeverity,
+    GoogleFloodStatusPanelEmits,
+    GoogleFloodStatusPanelProps,
+  } from '~/types/flood';
 
-  const props = defineProps<{
-    markers: FloodMarker[];
-    loading: boolean;
-    error: string | null;
-    lastFetch: Date | null;
-  }>();
+  const props = defineProps<GoogleFloodStatusPanelProps>();
 
-  const emit = defineEmits<{
-    refresh: [];
-  }>();
+  const emit = defineEmits<GoogleFloodStatusPanelEmits>();
 
   const SEVERITY_ORDER: GoogleFloodSeverity[] = [
     'EXTREME',

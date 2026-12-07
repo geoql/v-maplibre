@@ -4,23 +4,15 @@
     C2PatrolPath,
     C2UnitPosition,
     C2Waypoint,
+    DroneC2MapContainerEmits,
+    DroneC2MapContainerProps,
   } from '~/types/defense-drone-c2';
   import type { Map as MaplibreMap } from 'maplibre-gl';
   import { VMap, VControlNavigation, VControlScale } from '@geoql/v-maplibre';
 
-  const props = defineProps<{
-    units: C2Unit[];
-    patrolPaths: C2PatrolPath[];
-    positions: Record<string, C2UnitPosition>;
-    waypoints: C2Waypoint[];
-    loopedTime: number;
-    selectedUnitId: string | null;
-    isPlaying: boolean;
-  }>();
+  const props = defineProps<DroneC2MapContainerProps>();
 
-  const emit = defineEmits<{
-    mapLoaded: [map: MaplibreMap];
-  }>();
+  const emit = defineEmits<DroneC2MapContainerEmits>();
 
   const mapId = useId();
   const { mapStyle } = useMapStyle();

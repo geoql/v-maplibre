@@ -11,27 +11,16 @@
   import type { CategoryLegendItem } from '@geoql/v-maplibre';
   import type {
     FloodMarker,
+    GoogleFloodMapEmits,
+    GoogleFloodMapProps,
     GoogleFloodSeverity,
     ParsedFloodPolygon,
     SelectedGauge,
   } from '~/types/flood';
 
-  const props = defineProps<{
-    markers: FloodMarker[];
-    polygons: ParsedFloodPolygon[];
-    selectedGauge: SelectedGauge | null;
-    center: [number, number];
-    zoom: number;
-    getSeverityColor: (
-      s: GoogleFloodSeverity,
-    ) => [number, number, number, number];
-    getSeverityRadius: (s: GoogleFloodSeverity) => number;
-  }>();
+  const props = defineProps<GoogleFloodMapProps>();
 
-  const emit = defineEmits<{
-    'select-gauge': [marker: FloodMarker];
-    'close-popup': [];
-  }>();
+  const emit = defineEmits<GoogleFloodMapEmits>();
 
   const { mapStyle } = useMapStyle();
   const mapId = useId();

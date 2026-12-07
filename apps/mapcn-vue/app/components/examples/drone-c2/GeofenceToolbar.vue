@@ -1,15 +1,12 @@
 <script setup lang="ts">
-  import type { GeofenceDrawMode } from '~/types/defense-drone-c2';
+  import type {
+    DroneC2GeofenceToolbarEmits,
+    DroneC2GeofenceToolbarProps,
+  } from '~/types/defense-drone-c2';
 
-  defineProps<{
-    drawMode: GeofenceDrawMode;
-    breachCount: number;
-  }>();
+  defineProps<DroneC2GeofenceToolbarProps>();
 
-  const emit = defineEmits<{
-    setMode: [mode: GeofenceDrawMode];
-    clear: [];
-  }>();
+  const emit = defineEmits<DroneC2GeofenceToolbarEmits>();
 
   function handleSetPolygon(): void {
     emit('setMode', 'polygon');

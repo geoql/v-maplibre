@@ -1,13 +1,12 @@
 <script setup lang="ts">
-  import type { GoogleFloodSeverity } from '~/types/flood';
+  import type {
+    GoogleFloodSeverity,
+    GoogleFloodSeverityBadgeProps,
+  } from '~/types/flood';
 
-  const props = withDefaults(
-    defineProps<{
-      severity: GoogleFloodSeverity;
-      size?: 'sm' | 'md';
-    }>(),
-    { size: 'sm' },
-  );
+  const props = withDefaults(defineProps<GoogleFloodSeverityBadgeProps>(), {
+    size: 'sm',
+  });
 
   const LABELS: Record<GoogleFloodSeverity, string> = {
     FLOOD_SEVERITY_UNSPECIFIED: 'Unknown',
