@@ -9,6 +9,30 @@ import type {
   OpenMeteoAirQualityResponse,
 } from '~/types/weather';
 
+/** The code sample that the example page shows. */
+const CODE_EXAMPLE = `<script setup lang="ts">
+                import { VMap, VMarker, VControlNavigation, VControlScale } from '@geoql/v-maplibre';
+
+                // Fetch weather for 25 major cities using Open-Meteo (free, no API key)
+                const lats = cities.map(c => c.lat).join(',');
+                const lons = cities.map(c => c.lon).join(',');
+                const url = \`https://api.open-meteo.com/v1/forecast?latitude=${'$'}{lats}&longitude=${'$'}{lons}&current=temperature_2m,weather_code&timezone=auto\`;
+
+                const data = await fetch(url).then(r => r.json());
+              </script>
+
+              <template>
+                <VMap :options="mapOptions" class="h-125 w-full">
+                  <VMarker v-for="city in citiesWeather" :key="city.name" :coordinates="[city.lon, city.lat]">
+                    <div class="rounded-full bg-background/90 px-2 py-1 text-xs font-bold shadow">
+                      {{ Math.round(city.current.temperature_2m) }}°
+                    </div>
+                  </VMarker>
+                  <VControlNavigation position="top-right" />
+                  <VControlScale position="bottom-left" />
+                </VMap>
+              </template>`;
+
 const MAJOR_CITIES: CityInfo[] = [
   { name: 'New York', lat: 40.71, lon: -74.01, country: 'US' },
   { name: 'London', lat: 51.51, lon: -0.12, country: 'GB' },
@@ -307,5 +331,6 @@ export function useWeatherData() {
     getWeatherDescription,
     getAqiLevel,
     getAqiColor,
+    codeExample: CODE_EXAMPLE,
   };
 }

@@ -58,3 +58,43 @@ export interface GeoParquetView {
   bbox: GeoParquetBbox;
   zoom: number;
 }
+
+/** Props of `examples/geoparquet/BuildingsMap.vue`. */
+export interface GeoParquetBuildingsMapProps {
+  rowGroups: GeoParquetRowGroup[];
+  loaded: LoadedRowGroup[];
+  /** `[lng, lat, zoom]` to fly to; a new array starts a new flight. */
+  place: [number, number, number];
+}
+
+/** Events of `examples/geoparquet/BuildingsMap.vue`. */
+export interface GeoParquetBuildingsMapEmits {
+  view: [view: GeoParquetView];
+}
+
+/** A place that `examples/geoparquet/FilePanel.vue` can fly to. */
+export interface GeoParquetPlace {
+  name: string;
+  place: [number, number, number];
+}
+
+/** State of one row-group cell in `examples/geoparquet/FilePanel.vue`. */
+export type GeoParquetCellState = 'loaded' | 'loading' | 'pending';
+
+/** Props of `examples/geoparquet/FilePanel.vue`. */
+export interface GeoParquetFilePanelProps {
+  file: GeoParquetFile | null;
+  loaded: LoadedRowGroup[];
+  loadingIndexes: number[];
+  rowsLoaded: number;
+  bytesRead: number;
+  requests: number;
+  zoomedOut: boolean;
+  minZoom: number;
+  error: string | null;
+}
+
+/** Events of `examples/geoparquet/FilePanel.vue`. */
+export interface GeoParquetFilePanelEmits {
+  place: [place: [number, number, number]];
+}
