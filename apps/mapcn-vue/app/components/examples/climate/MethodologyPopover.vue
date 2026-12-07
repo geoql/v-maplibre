@@ -1,11 +1,12 @@
 <script setup lang="ts">
-  const props = defineProps<{
-    open: boolean;
-  }>();
+  import type {
+    ClimateMethodologyPopoverEmits,
+    ClimateMethodologyPopoverProps,
+  } from '~/types/climate';
 
-  const emit = defineEmits<{
-    close: [];
-  }>();
+  defineProps<ClimateMethodologyPopoverProps>();
+
+  const emit = defineEmits<ClimateMethodologyPopoverEmits>();
 
   function handleClose(): void {
     emit('close');

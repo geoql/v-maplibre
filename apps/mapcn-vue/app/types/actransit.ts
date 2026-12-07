@@ -8,6 +8,10 @@
  * - /route_stop_predictions - Stop locations and route info
  */
 
+import type { PickingInfo } from '@deck.gl/core';
+import type { CategoryLegendItem } from '@geoql/v-maplibre';
+import type { Map as MapLibreMap, MapOptions } from 'maplibre-gl';
+
 /**
  * Raw bus vehicle data from the GTFS-realtime API
  */
@@ -100,4 +104,89 @@ export interface TripAverageSpeeds {
 export interface ActiveStopFilter {
   stpid: string;
   routeNames: string[];
+}
+
+/** One entry of a deck.gl icon atlas mapping. */
+export interface BusIconMappingEntry {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  mask: boolean;
+}
+
+export type BusIconMapping = Record<string, BusIconMappingEntry>;
+
+// ---------------------------------------------------------------------------
+// Example component contracts
+// ---------------------------------------------------------------------------
+
+/** Props of `examples/actransit/ControlPanel.vue`. */
+export interface ActransitControlPanelProps {
+  busCount: number;
+  totalBuses: number;
+  loading: boolean;
+  error: string | null;
+  routeFilter: string;
+  selectedBus: BusFeature | null;
+  tripAverageSpeeds: TripAverageSpeeds;
+}
+
+/** Events of `examples/actransit/ControlPanel.vue`. */
+export interface ActransitControlPanelEmits {
+  'update:routeFilter': [value: string];
+  refresh: [];
+  clearFilters: [];
+}
+
+/** Props of `examples/actransit/MapContainer.vue`. */
+export interface ActransitMapContainerProps {
+  mapOptions: MapOptions;
+  mapKey: string;
+  selectedTrail: BusTrail | null;
+  trails: BusTrail[];
+  buses: BusFeature[];
+  stops: StopFeature[];
+  showStops: boolean;
+  busIconAtlas: string | null;
+  busIconMapping: BusIconMapping;
+  transitLegendItems: CategoryLegendItem[];
+  getTrailPath: (d: unknown) => [number, number][];
+  getTrailColor: (d: unknown) => [number, number, number, number];
+  getTrailWidth: (d: unknown) => number;
+  getBusPosition: (d: unknown) => [number, number];
+  getBusSize: (d: unknown) => number;
+  getBusAngle: (d: unknown) => number;
+  getStopPosition: (d: unknown) => [number, number];
+  getStopColor: () => [number, number, number, number];
+}
+
+/** Events of `examples/actransit/MapContainer.vue`. */
+export interface ActransitMapContainerEmits {
+  loaded: [map: MapLibreMap];
+  busClick: [info: PickingInfo];
+  stopClick: [info: PickingInfo];
+}
+
+/** Props of `examples/actransit/BusPopup.vue`. */
+export interface ActransitBusPopupProps {
+  bus: BusFeature | null;
+  avgSpeed: number | null;
+  msToMph: (ms: number) => number;
+}
+
+/** Events of `examples/actransit/BusPopup.vue`. */
+export interface ActransitBusPopupEmits {
+  close: [];
+}
+
+/** Props of `examples/actransit/StopPopup.vue`. */
+export interface ActransitStopPopupProps {
+  stop: StopFeature | null;
+  busSelected: boolean;
+}
+
+/** Events of `examples/actransit/StopPopup.vue`. */
+export interface ActransitStopPopupEmits {
+  close: [];
 }

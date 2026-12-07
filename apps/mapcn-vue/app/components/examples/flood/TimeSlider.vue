@@ -1,17 +1,13 @@
 <script setup lang="ts">
   import { Slider } from '#shell/components/ui/slider';
+  import type {
+    FloodTimeSliderEmits,
+    FloodTimeSliderProps,
+  } from '~/types/flood';
 
-  const props = defineProps<{
-    modelValue: number[];
-    min: number;
-    max: number;
-    loading: boolean;
-    yearCounts: number[];
-  }>();
+  const props = defineProps<FloodTimeSliderProps>();
 
-  const emit = defineEmits<{
-    'update:modelValue': [value: number[]];
-  }>();
+  const emit = defineEmits<FloodTimeSliderEmits>();
 
   const TICK_BASE_MS = 500;
   const SPEED_OPTIONS = [0.5, 1, 2, 4];

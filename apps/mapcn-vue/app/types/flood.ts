@@ -1,3 +1,7 @@
+import type { PickingInfo } from '@deck.gl/core';
+import type { CategoryLegendItem, GradientLegendItem } from '@geoql/v-maplibre';
+import type { Map as MaplibreMap, MapOptions, PopupOptions } from 'maplibre-gl';
+
 export interface GdacsFloodSeverity {
   severity: number;
   severitytext: string;
@@ -316,4 +320,103 @@ export interface GoogleFloodStatusPanelProps {
 /** Events of `examples/google-flood/StatusPanel.vue`. */
 export interface GoogleFloodStatusPanelEmits {
   refresh: [];
+}
+
+// ---------------------------------------------------------------------------
+// Flood forecasting example contracts
+// ---------------------------------------------------------------------------
+
+/** Props of `examples/flood/TimeSlider.vue`. */
+export interface FloodTimeSliderProps {
+  modelValue: number[];
+  min: number;
+  max: number;
+  loading: boolean;
+  yearCounts: number[];
+}
+
+/** Events of `examples/flood/TimeSlider.vue`. */
+export interface FloodTimeSliderEmits {
+  'update:modelValue': [value: number[]];
+}
+
+/** Props of `examples/flood/MapContainer.vue`. */
+export interface FloodMapContainerProps {
+  mapOptions: MapOptions;
+  mapKey: string;
+  showHeatmap: boolean;
+  showScatterplot: boolean;
+  gradientLegendItems: GradientLegendItem[];
+  categoryLegendItems: CategoryLegendItem[];
+  hasData: boolean;
+  rawFloodPoints: FloodPoint[];
+  getPosition: (d: unknown) => number[];
+  getHeatmapWeight: (d: unknown) => number;
+  getRadius: (d: unknown) => number;
+  getFillColor: (d: unknown) => [number, number, number, number];
+  dotStrokeColor: [number, number, number, number];
+  heatmapColorRange: [number, number, number][];
+  selectedPoint: SelectedFloodPoint | null;
+  popupOptions: PopupOptions;
+  severityLabel: string;
+  severityColorClass: string;
+  formattedArea: string;
+}
+
+/** Events of `examples/flood/MapContainer.vue`. */
+export interface FloodMapContainerEmits {
+  loaded: [map: MaplibreMap];
+  layerClick: [info: PickingInfo];
+  closePopup: [];
+}
+
+/** Props of `examples/flood/Layers.vue`. */
+export interface FloodLayersProps {
+  hasData: boolean;
+  rawFloodPoints: FloodPoint[];
+  showHeatmap: boolean;
+  showScatterplot: boolean;
+  getPosition: (d: unknown) => number[];
+  getHeatmapWeight: (d: unknown) => number;
+  getRadius: (d: unknown) => number;
+  getFillColor: (d: unknown) => [number, number, number, number];
+  dotStrokeColor: [number, number, number, number];
+  heatmapColorRange: [number, number, number][];
+}
+
+/** Events of `examples/flood/Layers.vue`. */
+export interface FloodLayersEmits {
+  layerClick: [info: PickingInfo];
+}
+
+/** Props of `examples/flood/Legends.vue`. */
+export interface FloodLegendsProps {
+  showHeatmap: boolean;
+  showScatterplot: boolean;
+  gradientLegendItems: GradientLegendItem[];
+  categoryLegendItems: CategoryLegendItem[];
+}
+
+/** Props of `examples/flood/Popup.vue`. */
+export interface FloodPopupProps {
+  selectedPoint: SelectedFloodPoint | null;
+  popupOptions: PopupOptions;
+  severityLabel: string;
+  severityColorClass: string;
+  formattedArea: string;
+}
+
+/** Events of `examples/flood/Popup.vue`. */
+export interface FloodPopupEmits {
+  close: [];
+}
+
+/** Props of `examples/flood/EventCounter.vue`. */
+export interface FloodEventCounterProps {
+  total: number;
+  loading: boolean;
+  loaded: number;
+  progress: number;
+  pointCount: number;
+  layerModeLabel: string;
 }

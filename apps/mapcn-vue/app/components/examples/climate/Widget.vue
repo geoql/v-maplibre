@@ -1,30 +1,15 @@
 <script setup lang="ts">
-  import type {
-    ClassContext,
-    KoppenClassId,
-    TreemapCell,
-  } from '~/types/climate';
+  import type { KoppenClassId } from '~/types/climate';
+  import type { ClimateWidgetEmits, ClimateWidgetProps } from '~/types/climate';
   import {
     KOPPEN_CLASSES,
     pickTextColor,
     formatPct,
   } from '~/composables/use-koppen-classes';
 
-  const props = defineProps<{
-    countryName: string;
-    treemapCells: TreemapCell[];
-    detailView: { klass: KoppenClassId } | null;
-    detailContext: ClassContext | null;
-    containerW: number;
-    containerH: number;
-  }>();
+  const props = defineProps<ClimateWidgetProps>();
 
-  const emit = defineEmits<{
-    openDetail: [klass: KoppenClassId];
-    closeDetail: [];
-    shuffleOne: [klass: KoppenClassId];
-    hoverKlass: [klass: KoppenClassId | null];
-  }>();
+  const emit = defineEmits<ClimateWidgetEmits>();
 
   function handleCellClick(klass: KoppenClassId): void {
     emit('openDetail', klass);

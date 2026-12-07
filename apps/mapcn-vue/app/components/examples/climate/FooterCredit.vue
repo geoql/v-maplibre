@@ -1,7 +1,7 @@
 <script setup lang="ts">
-  const emit = defineEmits<{
-    openMethodology: [];
-  }>();
+  import type { ClimateFooterCreditEmits } from '~/types/climate';
+
+  const emit = defineEmits<ClimateFooterCreditEmits>();
 </script>
 
 <template>
