@@ -1,8 +1,12 @@
 <script setup lang="ts">
-  import { VControlNavigation, VControlScale, VMap } from '@geoql/v-maplibre';
+  import {
+    VControlNavigation,
+    VControlScale,
+    VMap,
+    VSky,
+  } from '@geoql/v-maplibre';
   import { VLayerStarfield } from '@geoql/v-maplibre/starfield';
-  import type { Map as MaplibreMap } from 'maplibre-gl';
-  import type { SkyMode } from '~/types/globe';
+  import type { SkySpecification } from 'maplibre-gl';
 
   usePageGeo({
     title: 'Globe Atmosphere - mapcn-vue Examples',
@@ -26,8 +30,6 @@
     setMode,
     modes,
   } = useGlobeAtmosphere('night');
-
-  const mapRef = ref<MaplibreMap | null>(null);
 
   const mapOptions = computed(() => ({
     container: `globe-atmosphere-${mapId}`,
@@ -55,24 +57,11 @@
     zoom: 1.5,
   }));
 
-  function onMapLoaded(map: MaplibreMap) {
-    mapRef.value = map;
-  }
-
-  function handleModeChange(mode: SkyMode) {
-    setMode(mode);
-    mapRef.value?.setSky({
-      'atmosphere-blend': currentPreset.value.atmosphereBlend,
-      'sky-color': currentPreset.value.skyColor,
-    });
-  }
-
-  watch(currentPreset, (preset) => {
-    mapRef.value?.setSky({
-      'atmosphere-blend': preset.atmosphereBlend,
-      'sky-color': preset.skyColor,
-    });
-  });
+  // The sky of the current mode; VSky applies each change to the map.
+  const sky = computed<SkySpecification>(() => ({
+    'atmosphere-blend': currentPreset.value.atmosphereBlend,
+    'sky-color': currentPreset.value.skyColor,
+  }));
 
   const SCRIPT_END = '</' + 'script>';
   const SCRIPT_START = '<' + 'script setup lang="ts">';
@@ -126,14 +115,15 @@
               ? 'bg-white/20 text-white shadow-sm'
               : 'text-white/50 hover:text-white/80'
           "
-          @click="handleModeChange(mode)"
+          @click="setMode(mode)"
         >
           {{ mode }}
         </button>
       </div>
 
       <ClientOnly>
-        <VMap :options="mapOptions" class="size-full" @loaded="onMapLoaded">
+        <VMap :options="mapOptions" class="size-full">
+          <VSky :sky="sky" />
           <VLayerStarfield
             galaxy-texture-url="/milkyway.jpg"
             :star-count="5000"

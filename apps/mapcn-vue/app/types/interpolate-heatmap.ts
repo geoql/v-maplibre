@@ -1,4 +1,4 @@
-import type { Map } from 'maplibre-gl';
+import type { CustomLayerInterface } from 'maplibre-gl';
 
 export interface WeatherPoint {
   lat: number;
@@ -10,9 +10,6 @@ export interface WeatherPoint {
 export interface InterpolateHeatmapMapContainerProps {
   isLoading: boolean;
   error: string | null;
-}
-
-/** Events of `examples/interpolate-heatmap/MapContainer.vue`. */
-export interface InterpolateHeatmapMapContainerEmits {
-  loaded: [map: Map];
+  /** The heatmap, a MapLibre custom layer. `null` while the data loads. */
+  layer: CustomLayerInterface | null;
 }

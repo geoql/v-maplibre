@@ -12,8 +12,7 @@
     category: 'MapLibre',
   });
 
-  const { isLoading, error, codeExample, onMapLoaded } =
-    useInterpolateHeatmap();
+  const { isLoading, error, layer, codeExample } = useInterpolateHeatmap();
 </script>
 
 <template>
@@ -28,7 +27,7 @@
     <ExamplesInterpolateHeatmapMapContainer
       :is-loading="isLoading"
       :error="error"
-      @loaded="onMapLoaded"
+      :layer="layer"
     />
   </ComponentDemo>
 </template>

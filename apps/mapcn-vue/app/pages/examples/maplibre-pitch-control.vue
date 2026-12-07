@@ -1,6 +1,11 @@
 <script setup lang="ts">
-  import type { Map as MaplibreMap } from 'maplibre-gl';
-  import { VControlNavigation, VControlScale, VMap } from '@geoql/v-maplibre';
+  import type { Map as MaplibreMap, SkySpecification } from 'maplibre-gl';
+  import {
+    VControlNavigation,
+    VControlScale,
+    VMap,
+    VSky,
+  } from '@geoql/v-maplibre';
 
   usePageGeo({
     title: 'Pitch & Bearing Control - mapcn-vue Examples',
@@ -33,33 +38,23 @@
   const bearing = ref(0);
   const zoom = ref(15);
 
+  // The sky fills the area above the horizon when the map is tilted.
+  const sky = computed<SkySpecification>(() =>
+    colorMode.value === 'dark'
+      ? {
+          'sky-color': '#1a1a2e',
+          'horizon-color': '#16213e',
+          'fog-color': '#0f0f1a',
+        }
+      : {
+          'sky-color': '#87ceeb',
+          'horizon-color': '#b4d7e8',
+          'fog-color': '#e0f0ff',
+        },
+  );
+
   function handleMapLoad(map: MaplibreMap): void {
     mapRef.value = map;
-
-    // Add sky layer to fill the horizon area when tilted
-    // Sky layer type is valid in MapLibre GL but not in TS types yet
-    if (!map.getLayer('sky')) {
-      map.addLayer({
-        id: 'sky',
-        type: 'sky' as unknown as 'background',
-        paint: {
-          'sky-type': 'gradient',
-          'sky-gradient': [
-            'interpolate',
-            ['linear'],
-            ['sky-radial-progress'],
-            0.0,
-            colorMode.value === 'dark' ? '#1a1a2e' : '#87ceeb',
-            0.5,
-            colorMode.value === 'dark' ? '#16213e' : '#b4d7e8',
-            1.0,
-            colorMode.value === 'dark' ? '#0f0f1a' : '#e0f0ff',
-          ],
-          'sky-gradient-center': [0, 0],
-          'sky-gradient-radius': 90,
-        } as Record<string, unknown>,
-      });
-    }
 
     // Sync map state with our controls on map events
     map.on('pitchend', () => {
@@ -216,6 +211,7 @@
           >
             <VControlNavigation position="top-right" />
             <VControlScale position="bottom-left" />
+            <VSky :sky="sky" />
           </VMap>
           <template #fallback>
             <div class="flex h-full items-center justify-center bg-muted">
