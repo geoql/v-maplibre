@@ -1,23 +1,12 @@
 <script setup lang="ts">
-  import type { BusFeature, TripAverageSpeeds } from '~/types/actransit';
+  import type {
+    ActransitControlPanelEmits,
+    ActransitControlPanelProps,
+  } from '~/types/actransit';
 
-  interface Props {
-    busCount: number;
-    totalBuses: number;
-    loading: boolean;
-    error: string | null;
-    routeFilter: string;
-    selectedBus: BusFeature | null;
-    tripAverageSpeeds: TripAverageSpeeds;
-  }
+  const props = defineProps<ActransitControlPanelProps>();
 
-  const props = defineProps<Props>();
-
-  const emit = defineEmits<{
-    'update:routeFilter': [value: string];
-    refresh: [];
-    clearFilters: [];
-  }>();
+  const emit = defineEmits<ActransitControlPanelEmits>();
 
   const filterValue = computed({
     get: () => props.routeFilter,

@@ -1,16 +1,6 @@
 <script setup lang="ts">
-  import type { ComponentPublicInstance, DeepReadonly } from 'vue';
-  import type {
-    ExpressionSpecification,
-    MapOptions,
-    Map as MaplibreMap,
-  } from 'maplibre-gl';
-  import type {
-    HoverState,
-    RegionLabel,
-    SelectedCountry,
-    ZoneFeatureCollection,
-  } from '~/types/climate';
+  import type { ComponentPublicInstance } from 'vue';
+  import type { Map as MaplibreMap } from 'maplibre-gl';
   import {
     VControlNavigation,
     VControlScale,
@@ -19,26 +9,16 @@
     VMarker,
     VPopup,
   } from '@geoql/v-maplibre';
+  import type {
+    ClimateMapContainerEmits,
+    ClimateMapContainerProps,
+    ClimateMarkerRefSetter,
+  } from '~/types/climate';
 
-  const props = defineProps<{
-    mapOptions: MapOptions;
-    zones: ZoneFeatureCollection | null;
-    fillColorExpression: ExpressionSpecification;
-    fillOpacityExpression: ExpressionSpecification | number;
-    selectedIso: string | null;
-    countryOutlineSource: GeoJSON.FeatureCollection | null;
-    regionLabels: RegionLabel[];
-    selectedCountry: DeepReadonly<SelectedCountry> | null;
-    hoverState: HoverState | null;
-    hoverPopupHtml: string | null;
-    hoverPopupLngLat: { lng: number; lat: number } | null;
-    isMobile: boolean;
-  }>();
-
-  type MarkerRefSetter = (el: Element | null) => void;
+  const props = defineProps<ClimateMapContainerProps>();
 
   function wrapMarkerRef(
-    setRef: MarkerRefSetter,
+    setRef: ClimateMarkerRefSetter,
   ): (el: Element | ComponentPublicInstance | null) => void {
     return (el) => {
       if (el instanceof Element) {
@@ -47,23 +27,7 @@
     };
   }
 
-  const emit = defineEmits<{
-    mapLoad: [map: MaplibreMap];
-    mapUnload: [];
-    mapClick: [
-      iso: string,
-      klass: number,
-      lngLat: { lng: number; lat: number },
-    ];
-    mapMouseMove: [
-      iso: string,
-      klass: number,
-      lngLat: { lng: number; lat: number },
-    ];
-    mapMouseLeave: [];
-    labelClick: [klass: number];
-    labelShuffle: [klass: number];
-  }>();
+  const emit = defineEmits<ClimateMapContainerEmits>();
 
   // Stable source/layer specs — memoized so the library's deep source watcher
   // (which runs JSON.stringify on the 11MB FeatureCollection) does NOT fire on

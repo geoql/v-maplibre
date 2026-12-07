@@ -1,19 +1,13 @@
 <script setup lang="ts">
-  import type { ClassContext, KoppenClassId } from '~/types/climate';
+  import type {
+    ClimateBottomSheetEmits,
+    ClimateBottomSheetProps,
+  } from '~/types/climate';
   import { KOPPEN_CLASSES, formatPct } from '~/composables/use-koppen-classes';
 
-  const props = defineProps<{
-    open: boolean;
-    countryName: string;
-    detailKlass: KoppenClassId | null;
-    detailContext: ClassContext | null;
-    html: string | null;
-  }>();
+  const props = defineProps<ClimateBottomSheetProps>();
 
-  const emit = defineEmits<{
-    close: [];
-    shuffleOne: [klass: KoppenClassId];
-  }>();
+  const emit = defineEmits<ClimateBottomSheetEmits>();
 
   function handleClose(): void {
     emit('close');

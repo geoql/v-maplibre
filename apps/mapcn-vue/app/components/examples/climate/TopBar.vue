@@ -1,16 +1,9 @@
 <script setup lang="ts">
-  const props = defineProps<{
-    countryOptions: { iso: string; name: string }[];
-    selectedIso: string | null;
-    hasSelection: boolean;
-  }>();
+  import type { ClimateTopBarEmits, ClimateTopBarProps } from '~/types/climate';
 
-  const emit = defineEmits<{
-    selectCountry: [iso: string];
-    randomCountry: [];
-    shuffleAll: [];
-    clearSelection: [];
-  }>();
+  const props = defineProps<ClimateTopBarProps>();
+
+  const emit = defineEmits<ClimateTopBarEmits>();
 
   const selectValue = computed(() => props.selectedIso ?? '');
 

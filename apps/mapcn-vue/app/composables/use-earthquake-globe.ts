@@ -1,9 +1,112 @@
+import type { CategoryLegendItem } from '@geoql/v-maplibre';
+import type { PickingInfo } from '@deck.gl/core';
+import type { MapOptions } from 'maplibre-gl';
 import type { EarthquakeData, EarthquakeGeoJSON } from '~/types/earthquake';
 
 const USGS_FEED_URL =
   'https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_week.geojson';
 
+const LEGEND_ITEMS: CategoryLegendItem[] = [
+  { value: 'minor', label: 'Minor (< 3.0)', color: '#00c864' },
+  { value: 'moderate', label: 'Moderate (3.0–4.9)', color: '#ffc800' },
+  { value: 'strong', label: 'Strong (5.0–5.9)', color: '#ff7800' },
+  { value: 'major', label: 'Major (≥ 6.0)', color: '#ff1e1e' },
+];
+
+/** The code sample that the example page shows. */
+const CODE_EXAMPLE = `<script setup lang="ts">
+                import { VMap, VControlNavigation } from '@geoql/v-maplibre';
+                import { VLayerDeckglScatterplot } from '@geoql/v-maplibre/deck.gl';
+                import { VLayerStarfield } from '@geoql/v-maplibre/starfield';
+
+                // Geocentric sun position + local altitude for star fading
+                const { sunAzimuth, sunAltitude, localSunAltitude } = useSunPosition();
+
+                const mapOptions = {
+                style: {
+                  version: 8,
+                  projection: { type: 'globe' },
+                  sources: {
+                    satellite: {
+                      type: 'raster',
+                      tiles: ['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/g/{z}/{y}/{x}.jpg'],
+                      tileSize: 256,
+                    },
+                  },
+                  layers: [{ id: 'satellite', type: 'raster', source: 'satellite' }],
+                  sky: { 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5, 1, 7, 0] },
+                },
+                center: [0, 20],
+                zoom: 1.5,
+                };
+              </script>
+
+              <template>
+                <VMap :options="mapOptions" class="h-125 w-full">
+                  <VLayerStarfield
+                    galaxy-texture-url="/milkyway.jpg"
+                    :star-count="5000"
+                    :star-size="2.5"
+                    :sun-enabled="true"
+                    :sun-azimuth="sunAzimuth"
+                    :sun-altitude="sunAltitude"
+                    :fade-altitude="localSunAltitude"
+                    before="satellite"
+                  />
+                  <VControlNavigation position="top-right" />
+                  <VLayerDeckglScatterplot
+                    id="earthquakes"
+                    :data="earthquakeData"
+                    :get-position="getPosition"
+                    :get-radius="getRadius"
+                    :get-fill-color="getFillColor"
+                    :radius-min-pixels="4"
+                    :radius-max-pixels="45"
+                    :opacity="0.9"
+                    :pickable="true"
+                  />
+                </VMap>
+              </template>`;
+
 export function useEarthquakeGlobe() {
+  const mapId = useId();
+  const { sunAzimuth, sunAltitude, localSunAltitude } = useSunPosition();
+
+  const mapOptions = computed<MapOptions>(() => ({
+    container: `earthquake-globe-${mapId}`,
+    style: {
+      version: 8 as const,
+      projection: { type: 'globe' as const },
+      sources: {
+        satellite: {
+          type: 'raster' as const,
+          tiles: [
+            'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/g/{z}/{y}/{x}.jpg',
+          ],
+          tileSize: 256,
+        },
+      },
+      layers: [
+        { id: 'satellite', type: 'raster' as const, source: 'satellite' },
+      ],
+      sky: {
+        'atmosphere-blend': [
+          'interpolate',
+          ['linear'],
+          ['zoom'],
+          0,
+          1,
+          5,
+          1,
+          7,
+          0,
+        ],
+      },
+    },
+    center: [0, 20] as [number, number],
+    zoom: 1.5,
+  }));
+
   const earthquakeData = ref<EarthquakeData[]>([]);
   const selectedQuake = ref<EarthquakeData | null>(null);
   const loading = ref(true);
@@ -47,17 +150,66 @@ export function useEarthquakeGlobe() {
     return [255, 30, 30, 255];
   }
 
+  function getPosition(d: unknown) {
+    return (d as EarthquakeData).coordinates;
+  }
+
+  function getRadius(d: unknown) {
+    return Math.pow(2, (d as EarthquakeData).magnitude) * 1000;
+  }
+
+  function getFillColor(d: unknown) {
+    return getQuakeColor((d as EarthquakeData).magnitude);
+  }
+
+  function handleClick(info: PickingInfo) {
+    if (info.object) selectQuake(info.object as EarthquakeData);
+  }
+
+  function formatTime(timestamp: number) {
+    return new Date(timestamp).toLocaleString();
+  }
+
+  const magnitudeBarWidth = computed(() =>
+    selectedQuake.value
+      ? `${Math.min((selectedQuake.value.magnitude / 10) * 100, 100)}%`
+      : '0%',
+  );
+
+  const depthBarWidth = computed(() =>
+    selectedQuake.value
+      ? `${Math.min((selectedQuake.value.depth / 700) * 100, 100)}%`
+      : '0%',
+  );
+
+  const formattedTime = computed(() =>
+    selectedQuake.value ? formatTime(selectedQuake.value.time) : '',
+  );
+
   onMounted(() => {
     fetchEarthquakes();
   });
 
   return {
+    mapOptions,
     earthquakeData,
     selectedQuake,
     loading,
     error,
+    legendItems: LEGEND_ITEMS,
+    magnitudeBarWidth,
+    depthBarWidth,
+    formattedTime,
+    sunAzimuth,
+    sunAltitude,
+    localSunAltitude,
+    getPosition,
+    getRadius,
+    getFillColor,
+    handleClick,
     selectQuake,
     clearSelection,
     getQuakeColor,
+    codeExample: CODE_EXAMPLE,
   };
 }

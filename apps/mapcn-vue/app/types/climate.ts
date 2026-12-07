@@ -1,3 +1,9 @@
+import type { DeepReadonly } from 'vue';
+import type {
+  ExpressionSpecification,
+  Map as MaplibreMap,
+  MapOptions,
+} from 'maplibre-gl';
 import type { Feature, FeatureCollection, MultiPolygon } from 'geojson';
 
 // ---------------------------------------------------------------------------
@@ -163,4 +169,157 @@ export interface HoverState {
 
 export interface DetailView {
   klass: KoppenClassId;
+}
+
+// ---------------------------------------------------------------------------
+// Example component contracts
+// ---------------------------------------------------------------------------
+
+export interface CountryOption {
+  iso: string;
+  name: string;
+}
+
+/** Props of `examples/climate/TopBar.vue`. */
+export interface ClimateTopBarProps {
+  countryOptions: CountryOption[];
+  selectedIso: string | null;
+  hasSelection: boolean;
+}
+
+/** Events of `examples/climate/TopBar.vue`. */
+export interface ClimateTopBarEmits {
+  selectCountry: [iso: string];
+  randomCountry: [];
+  shuffleAll: [];
+  clearSelection: [];
+}
+
+/** Props of `examples/climate/Widget.vue`. */
+export interface ClimateWidgetProps {
+  countryName: string;
+  treemapCells: TreemapCell[];
+  detailView: DetailView | null;
+  detailContext: ClassContext | null;
+  containerW: number;
+  containerH: number;
+}
+
+/** Events of `examples/climate/Widget.vue`. */
+export interface ClimateWidgetEmits {
+  openDetail: [klass: KoppenClassId];
+  closeDetail: [];
+  shuffleOne: [klass: KoppenClassId];
+  hoverKlass: [klass: KoppenClassId | null];
+}
+
+/** Props of `examples/climate/BottomSheet.vue`. */
+export interface ClimateBottomSheetProps {
+  open: boolean;
+  countryName: string;
+  detailKlass: KoppenClassId | null;
+  detailContext: ClassContext | null;
+  html: string | null;
+}
+
+/** Events of `examples/climate/BottomSheet.vue`. */
+export interface ClimateBottomSheetEmits {
+  close: [];
+  shuffleOne: [klass: KoppenClassId];
+}
+
+/** Props of `examples/climate/MethodologyPopover.vue`. */
+export interface ClimateMethodologyPopoverProps {
+  open: boolean;
+}
+
+/** Events of `examples/climate/MethodologyPopover.vue`. */
+export interface ClimateMethodologyPopoverEmits {
+  close: [];
+}
+
+/** Events of `examples/climate/FooterCredit.vue`. */
+export interface ClimateFooterCreditEmits {
+  openMethodology: [];
+}
+
+/** Props of `examples/climate/MapContainer.vue`. */
+export interface ClimateMapContainerProps {
+  mapOptions: MapOptions;
+  zones: ZoneFeatureCollection | null;
+  fillColorExpression: ExpressionSpecification;
+  fillOpacityExpression: ExpressionSpecification | number;
+  selectedIso: string | null;
+  countryOutlineSource: FeatureCollection | null;
+  regionLabels: RegionLabel[];
+  selectedCountry: DeepReadonly<SelectedCountry> | null;
+  hoverState: HoverState | null;
+  hoverPopupHtml: string | null;
+  hoverPopupLngLat: HoverState['lngLat'] | null;
+  isMobile: boolean;
+}
+
+/** Events of `examples/climate/MapContainer.vue`. */
+export interface ClimateMapContainerEmits {
+  mapLoad: [map: MaplibreMap];
+  mapUnload: [];
+  mapClick: [iso: string, klass: number, lngLat: HoverState['lngLat']];
+  mapMouseMove: [iso: string, klass: number, lngLat: HoverState['lngLat']];
+  mapMouseLeave: [];
+  labelClick: [klass: number];
+  labelShuffle: [klass: number];
+}
+
+/** Marker ref setter from a `VMarker` slot. */
+export type ClimateMarkerRefSetter = (el: Element | null) => void;
+
+/** Props of `examples/climate/LoadState.vue`. */
+export interface ClimateLoadStateProps {
+  isLoading: boolean;
+  error: string | null;
+}
+
+/** Props of `examples/climate/SidePanel.vue`. */
+export interface ClimateSidePanelProps {
+  countryOptions: CountryOption[];
+  selectedIso: string | null;
+  hasSelection: boolean;
+  opacityModel: number[];
+  opacityPct: number;
+  selectedCountryName: string | null;
+  treemapCells: TreemapCell[];
+  detailView: DetailView | null;
+  detailContext: ClassContext | null;
+  treemapContainerW: number;
+  treemapContainerH: number;
+}
+
+/** Events of `examples/climate/SidePanel.vue`. */
+export interface ClimateSidePanelEmits {
+  selectCountry: [iso: string];
+  randomCountry: [];
+  shuffleAll: [];
+  clearSelection: [];
+  openDetail: [klass: KoppenClassId];
+  closeDetail: [];
+  shuffleOne: [klass: KoppenClassId];
+}
+
+/** Props of `examples/climate/Overlays.vue`. */
+export interface ClimateOverlaysProps {
+  isSmallScreen: boolean;
+  methodologyOpen: boolean;
+  sheetOpen: boolean;
+  countryName: string;
+  detailKlass: KoppenClassId | null;
+  detailContext: ClassContext | null;
+  html: string | null;
+}
+
+/** Events of `examples/climate/Overlays.vue`. */
+export interface ClimateOverlaysEmits {
+  openMethodology: [];
+  closeMethodology: [];
+  closeSheet: [];
+  shuffleOne: [klass: KoppenClassId];
 }
