@@ -1,5 +1,9 @@
 <script setup lang="ts">
-  import type { NYCBorough } from '~/types/nyc-snow';
+  import type {
+    NYCBorough,
+    NycSnowControlPanelEmits,
+    NycSnowControlPanelProps,
+  } from '~/types/nyc-snow';
   import { BOROUGH_MAP } from '~/types/nyc-snow';
   import {
     Select,
@@ -10,19 +14,9 @@
   } from '#shell/components/ui/select';
   import { Slider } from '#shell/components/ui/slider';
 
-  const props = defineProps<{
-    borough: NYCBorough;
-    snowfallRate: number;
-    streetCount: number;
-    totalSnow24h: string;
-    loading: boolean;
-    error: string | null;
-  }>();
+  const props = defineProps<NycSnowControlPanelProps>();
 
-  const emit = defineEmits<{
-    'update:borough': [value: NYCBorough];
-    'update:snowfallRate': [value: number];
-  }>();
+  const emit = defineEmits<NycSnowControlPanelEmits>();
 
   const boroughEntries = Object.entries(BOROUGH_MAP) as [
     NYCBorough,
