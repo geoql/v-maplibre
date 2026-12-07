@@ -9,7 +9,7 @@ Answers to the questions developers ask most often about mapcn-vue, installation
 
 ## What is mapcn-vue?
 
-mapcn-vue is a copy-and-paste component registry for Vue 3 map UI, built on top of [@geoql/v-maplibre](https://www.npmjs.com/package/@geoql/v-maplibre) and styled with Tailwind CSS. Instead of installing a single black-box package, you use the [shadcn-vue](https://shadcn-vue.com) CLI to copy individual components (Map, Markers, Popups, Controls, deck.gl layers) directly into your project, where you can edit them like any other source file. mapcn-vue is published as a registry at [`https://mapcn-vue.geoql.in`](https://mapcn-vue.geoql.in) and the core library is on npm as [`@geoql/v-maplibre`](https://www.npmjs.com/package/@geoql/v-maplibre).
+mapcn-vue is a copy-and-paste component registry for Vue 3 map UI, built on top of [@geoql/v-maplibre](https://www.npmjs.com/package/@geoql/v-maplibre) and styled with Tailwind CSS. Instead of installing a single black-box package, you use the [shadcn-vue](https://shadcn-vue.com) CLI to copy individual components (Map, Markers, Popups, Controls, deck.gl layers) directly into your project, where you can edit them like any other source file. mapcn-vue is published as a registry at [`https://mapcn-vue.geoql.in`](/) and the core library is on npm as [`@geoql/v-maplibre`](https://www.npmjs.com/package/@geoql/v-maplibre).
 
 ## What are the peer dependencies?
 
@@ -43,7 +43,7 @@ Use the shadcn-vue CLI and point it at the mapcn-vue registry URL:
 npx shadcn-vue@latest add https://mapcn-vue.geoql.in/r/map
 ```
 
-Replace `map` with any component name (`marker`, `popup`, `control-navigation`, `layer-heatmap`, etc.). The CLI copies the component source into your `components/ui/` directory, installs missing peer dependencies, and merges any required Tailwind config. You can browse the full component catalog on the [registry index](https://mapcn-vue.geoql.in/r).
+Replace `map` with any component name (`marker`, `popup`, `control-navigation`, `layer-heatmap`, etc.). The CLI copies the component source into your `components/ui/` directory, installs missing peer dependencies, and merges any required Tailwind config. You can browse the full component catalog on the [components page](/docs/components).
 
 ## Is mapcn-vue free to use?
 
@@ -51,7 +51,7 @@ Yes. mapcn-vue and the underlying [@geoql/v-maplibre](https://www.npmjs.com/pack
 
 ## Does it work on Cloudflare Pages / Edge?
 
-Yes. The showcase site at [mapcn-vue.geoql.in](https://mapcn-vue.geoql.in) is itself a Nuxt 4 application deployed to Cloudflare Pages using the `cloudflare-pages` Nitro preset, with every example route prerendered to static HTML. Component code is SSR-safe: MapLibre and deck.gl initialization is gated to the client via `onMounted`, so no `window` or `document` access leaks into the server bundle. mapcn-vue runs identically on Vercel, Netlify, Cloudflare Workers, and any Node.js host.
+Yes. The showcase site at [mapcn-vue.geoql.in](/) is itself a Nuxt 4 application deployed to Cloudflare Pages using the `cloudflare-pages` Nitro preset, with every example route prerendered to static HTML. Component code is SSR-safe: MapLibre and deck.gl initialization is gated to the client via `onMounted`, so no `window` or `document` access leaks into the server bundle. mapcn-vue runs identically on Vercel, Netlify, Cloudflare Workers, and any Node.js host.
 
 ## What is the registry URL for shadcn-vue CLI?
 
@@ -61,7 +61,7 @@ Every mapcn-vue component is exposed as a JSON manifest at:
 https://mapcn-vue.geoql.in/r/[name].json
 ```
 
-For example, the map component manifest lives at [`https://mapcn-vue.geoql.in/r/map.json`](https://mapcn-vue.geoql.in/r/map.json). The shadcn-vue CLI fetches this URL, resolves dependencies, and copies the listed files into your project. You can also configure the registry once in your `components.json` so that `npx shadcn-vue@latest add map` resolves against mapcn-vue by default.
+For example, the map component manifest lives at [`https://mapcn-vue.geoql.in/r/map.json`](https://mapcn-vue.geoql.in/r/map.json){target="_blank"}. The shadcn-vue CLI fetches this URL, resolves dependencies, and copies the listed files into your project. You can also configure the registry once in your `components.json` so that `npx shadcn-vue@latest add map` resolves against mapcn-vue by default.
 
 ## How do I contribute?
 
