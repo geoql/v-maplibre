@@ -16,6 +16,42 @@ const CITIES: Array<[string, number, number]> = [
   ['New York', -74.01, 40.71],
 ];
 
+/** Where "Zoom to layer" goes, per layer id. */
+const BOUNDS: Record<string, LngLatBoundsLike> = {
+  'temperature-field': [BBOX[0], BBOX[1], BBOX[2], BBOX[3]],
+  'field-outline': [BBOX[0], BBOX[1], BBOX[2], BBOX[3]],
+  cities: [-123, 33, -73, 48],
+};
+
+/** The code sample that the example page shows. */
+const CODE_EXAMPLE = `<script setup lang="ts">
+    import { VMap, VMapPanel, VControlLayerGroup, VControlLegend, useLayerControl } from '@geoql/v-maplibre';
+
+    const map = shallowRef(null); // set from @loaded
+    const groups = [{ id: 'weather', title: 'Weather' }, { id: 'reference', title: 'Reference' }];
+    const layers = ref([
+      { id: 'temperature-field', title: 'Temperature', group: 'weather', adapter },
+      { id: 'field-outline', title: 'Forecast area', group: 'weather' },
+      { id: 'cities', title: 'Cities', group: 'reference' },
+    ]);
+    // One state for the list, the legend and your own buttons.
+    const control = useLayerControl({ layers, groups, map });
+  </script>
+
+  <template>
+    <VMap :options="mapOptions" @loaded="map = $event">…</VMap>
+    <VMapPanel title="Layers">
+      <VControlLayerGroup :control="control" position="inline">
+        <template #layer-actions="{ layer, showOnly }">
+          <MyMenu @zoom="zoomTo(layer.id)" @only="showOnly" />
+        </template>
+      </VControlLayerGroup>
+      <!-- dims when the Weather group is hidden -->
+      <VControlLegend :control="control" :layer-ids="['temperature-field']"
+        type="gradient" :items="legend" position="inline" />
+    </VMapPanel>
+  </template>`;
+
 /**
  * State for the layer-panel example: one `useLayerControl` drives the layer
  * list and the legend, both rendered inside a panel outside the map.
@@ -81,12 +117,6 @@ export function useLayerPanelExample() {
     },
   ];
 
-  const BOUNDS: Record<string, LngLatBoundsLike> = {
-    'temperature-field': [BBOX[0], BBOX[1], BBOX[2], BBOX[3]],
-    'field-outline': [BBOX[0], BBOX[1], BBOX[2], BBOX[3]],
-    cities: [-123, 33, -73, 48],
-  };
-
   function onLoaded(instance: MaplibreMap): void {
     if (!instance.getLayer(field.layer.id)) instance.addLayer(field.layer);
     // The GeoJSON layers are added after this; the control gives each layer
@@ -105,5 +135,15 @@ export function useLayerPanelExample() {
     layers.value = layers.value.filter((l) => l.id !== layerId);
   }
 
-  return { control, groups, outline, cities, legend, onLoaded, zoomTo, remove };
+  return {
+    control,
+    groups,
+    outline,
+    cities,
+    legend,
+    codeExample: CODE_EXAMPLE,
+    onLoaded,
+    zoomTo,
+    remove,
+  };
 }

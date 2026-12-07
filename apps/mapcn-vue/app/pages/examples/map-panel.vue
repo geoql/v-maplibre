@@ -21,12 +21,13 @@
 
   const { mapStyle } = useMapStyle();
   const mapId = useId();
-  const { cities, selected, onLoaded, select } = useMapPanelExample();
+  const { cities, initialCenter, selected, onLoaded, select } =
+    useMapPanelExample();
 
   const mapOptions = computed(() => ({
     container: `map-panel-${mapId}`,
     style: mapStyle.value,
-    center: cities[0]!.coordinates,
+    center: initialCenter,
     zoom: 2,
   }));
 

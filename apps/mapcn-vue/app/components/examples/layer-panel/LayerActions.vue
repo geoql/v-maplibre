@@ -1,19 +1,17 @@
 <script setup lang="ts">
-  const props = defineProps<{
-    layerId: string;
-    title: string;
-  }>();
+  import type {
+    LayerPanelAction,
+    LayerPanelActionsEmits,
+    LayerPanelActionsProps,
+  } from '~/types/layer-panel';
 
-  const emit = defineEmits<{
-    zoom: [layerId: string];
-    only: [];
-    remove: [layerId: string];
-  }>();
+  const props = defineProps<LayerPanelActionsProps>();
+  const emit = defineEmits<LayerPanelActionsEmits>();
 
   const open = ref(false);
   const menuId = `layer-actions-${useId()}`;
 
-  function run(action: 'zoom' | 'only' | 'remove'): void {
+  function run(action: LayerPanelAction): void {
     open.value = false;
     if (action === 'zoom') emit('zoom', props.layerId);
     else if (action === 'only') emit('only');

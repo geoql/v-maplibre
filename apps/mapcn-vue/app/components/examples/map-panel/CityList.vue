@@ -1,14 +1,11 @@
 <script setup lang="ts">
-  import type { MapPanelCity } from '~/types/map-panel';
+  import type {
+    MapPanelCityListEmits,
+    MapPanelCityListProps,
+  } from '~/types/map-panel';
 
-  defineProps<{
-    cities: MapPanelCity[];
-    selected: MapPanelCity;
-  }>();
-
-  const emit = defineEmits<{
-    select: [city: MapPanelCity];
-  }>();
+  defineProps<MapPanelCityListProps>();
+  const emit = defineEmits<MapPanelCityListEmits>();
 </script>
 
 <template>
