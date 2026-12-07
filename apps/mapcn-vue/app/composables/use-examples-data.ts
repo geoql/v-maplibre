@@ -447,6 +447,14 @@ export function useExamplesData() {
           icon: 'lucide:sliders-horizontal',
         },
         {
+          title: 'Custom Layer Control',
+          description:
+            'Opacity and visibility for a MapLibre custom WebGL layer through a layer adapter.',
+          href: '/examples/maplibre-custom-layer-control',
+          icon: 'lucide:blend',
+          badge: 'New',
+        },
+        {
           title: 'Interactive Legend',
           description: 'Click legend items to filter map features by category.',
           href: '/examples/maplibre-legend',

@@ -4,23 +4,32 @@
   import type { PaintPropertyName } from '../../utils';
   import { DeckLayersKey } from '../../layers/deckgl/_shared/deckOverlayContext';
   import { useMapControl } from '../_shared';
-  import type { ControlPosition, LayerType } from './types';
+  import { createCustomOpacityWarning, isCustomLayer } from './custom-layer';
+  import type {
+    ControlPosition,
+    LayerControlAdapter,
+    LayerType,
+  } from './types';
 
   const props = withDefaults(
     defineProps<{
       layerId: string;
       position?: ControlPosition;
       visible?: boolean;
+      /** 0-1. When unset: `adapter.getOpacity()`, else 1. */
       opacity?: number;
       title?: string;
       layerType?: LayerType;
+      /** Drives layers the control cannot reach itself (custom layers). */
+      adapter?: LayerControlAdapter;
     }>(),
     {
       position: 'top-right',
       visible: true,
-      opacity: 1,
+      opacity: undefined,
       title: 'Layer Control',
       layerType: undefined,
+      adapter: undefined,
     },
   );
 
@@ -35,7 +44,10 @@
   const deckLayers = inject(DeckLayersKey, null);
   const containerRef = ref<HTMLElement | null>(null);
   const isVisible = ref(props.visible);
-  const currentOpacity = ref(props.opacity);
+  const currentOpacity = ref(
+    props.opacity ?? props.adapter?.getOpacity?.() ?? 1,
+  );
+  const warnCustomOpacity = createCustomOpacityWarning('VControlLayer');
   const toggleClass = computed(() => ({ 'is-hidden': !isVisible.value }));
 
   useMapControl(map, containerRef, props.position);
@@ -45,7 +57,9 @@
     if (props.layerType) return props.layerType;
     if (!map.value) return null;
     const maplibreLayer = map.value.getLayer(props.layerId);
-    if (maplibreLayer) return 'maplibre';
+    if (maplibreLayer) {
+      return isCustomLayer(map.value, props.layerId) ? 'custom' : 'maplibre';
+    }
     if (deckLayers) {
       const layers = deckLayers.getLayers();
       const deckLayer = (layers as Array<{ id: string }>).find(
@@ -71,6 +85,8 @@
         return 'circle-opacity';
       case 'symbol':
         return 'icon-opacity';
+      case 'raster':
+        return 'raster-opacity';
       default:
         return null;
     }
@@ -79,7 +95,9 @@
   const updateVisibility = (visible: boolean) => {
     const layerType = getLayerType();
 
-    if (layerType === 'maplibre') {
+    if (props.adapter?.setVisible) {
+      props.adapter.setVisible(visible);
+    } else if (layerType === 'maplibre' || layerType === 'custom') {
       if (!map.value) return;
       const layer = map.value.getLayer(props.layerId);
       if (!layer) {
@@ -122,7 +140,11 @@
   const updateOpacity = (opacity: number) => {
     const layerType = getLayerType();
 
-    if (layerType === 'maplibre') {
+    if (props.adapter?.setOpacity) {
+      props.adapter.setOpacity(opacity);
+    } else if (layerType === 'custom') {
+      warnCustomOpacity(props.layerId);
+    } else if (layerType === 'maplibre') {
       const opacityProp = getOpacityProperty();
       if (!map.value || !opacityProp) return;
       const layer = map.value.getLayer(props.layerId);
@@ -186,7 +208,7 @@
   watch(
     () => props.opacity,
     (newValue) => {
-      currentOpacity.value = newValue;
+      if (newValue !== undefined) currentOpacity.value = newValue;
     },
   );
 
@@ -198,7 +220,7 @@
       if (applied) return true;
       // Use function directly to get fresh result (not cached computed)
       const layerType = getLayerType();
-      if (layerType) {
+      if (layerType || props.adapter) {
         applied = true;
         updateVisibility(isVisible.value);
         updateOpacity(currentOpacity.value);

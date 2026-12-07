@@ -4,14 +4,22 @@
   import type { PaintPropertyName } from '../../utils';
   import { DeckLayersKey } from '../../layers/deckgl/_shared/deckOverlayContext';
   import { useMapControl } from '../_shared';
-  import type { ControlPosition, LayerType } from './types';
+  import { createCustomOpacityWarning, isCustomLayer } from './custom-layer';
+  import type {
+    ControlPosition,
+    LayerControlAdapter,
+    LayerType,
+  } from './types';
 
   export interface LayerConfig {
     id: string;
     title: string;
     visible?: boolean;
+    /** 0-1. When unset: `adapter.getOpacity()`, else 1. */
     opacity?: number;
     type?: LayerType;
+    /** Drives layers the control cannot reach itself (custom layers). */
+    adapter?: LayerControlAdapter;
   }
 
   const props = withDefaults(
@@ -40,6 +48,10 @@
   const deckLayers = inject(DeckLayersKey, null);
   const containerRef = ref<HTMLElement | null>(null);
   const isCollapsed = ref(props.collapsed);
+  const warnCustomOpacity = createCustomOpacityWarning('VControlLayerGroup');
+
+  const adapterFor = (layerId: string): LayerControlAdapter | undefined =>
+    props.layers.find((l) => l.id === layerId)?.adapter;
 
   const layerStates = ref<Map<string, { visible: boolean; opacity: number }>>(
     new Map(),
@@ -51,7 +63,7 @@
     for (const layer of props.layers) {
       layerStates.value.set(layer.id, {
         visible: layer.visible ?? true,
-        opacity: layer.opacity ?? 1,
+        opacity: layer.opacity ?? layer.adapter?.getOpacity?.() ?? 1,
       });
     }
   };
@@ -64,7 +76,9 @@
     if (!map.value) return null;
 
     const maplibreLayer = map.value.getLayer(layerId);
-    if (maplibreLayer) return 'maplibre';
+    if (maplibreLayer) {
+      return isCustomLayer(map.value, layerId) ? 'custom' : 'maplibre';
+    }
 
     if (deckLayers) {
       const layers = deckLayers.getLayers();
@@ -104,8 +118,11 @@
     configType?: LayerType,
   ) => {
     const layerType = getLayerType(layerId, configType);
+    const adapter = adapterFor(layerId);
 
-    if (layerType === 'maplibre') {
+    if (adapter?.setVisible) {
+      adapter.setVisible(visible);
+    } else if (layerType === 'maplibre' || layerType === 'custom') {
       if (!map.value) return;
       const layer = map.value.getLayer(layerId);
       if (!layer) {
@@ -154,8 +171,13 @@
     configType?: LayerType,
   ) => {
     const layerType = getLayerType(layerId, configType);
+    const adapter = adapterFor(layerId);
 
-    if (layerType === 'maplibre') {
+    if (adapter?.setOpacity) {
+      adapter.setOpacity(opacity);
+    } else if (layerType === 'custom') {
+      warnCustomOpacity(layerId);
+    } else if (layerType === 'maplibre') {
       const opacityProp = getOpacityProperty(layerId);
       if (!map.value || !opacityProp) return;
       const layer = map.value.getLayer(layerId);

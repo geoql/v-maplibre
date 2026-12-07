@@ -6,6 +6,7 @@ export { ScaleControl as VControlScale } from './scale';
 export { VControlLayer, VControlLayerGroup } from './layer';
 export type {
   LayerControlOptions,
+  LayerControlAdapter,
   LayerType,
   ControlPosition,
   LayerConfig,
