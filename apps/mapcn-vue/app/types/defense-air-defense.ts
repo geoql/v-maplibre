@@ -52,3 +52,37 @@ export interface AirDefenseStats {
   coverageAreaKm2: number;
   gapCount: number;
 }
+
+/** Props of `examples/air-defense/MapContainer.vue`. */
+export interface AirDefenseMapContainerProps {
+  coveragePolygons: CoveragePolygon[];
+  sweepLines: SweepLineDatum[];
+  siteData: SiteDatum[];
+  labelData: SiteLabelDatum[];
+  sweepAngle: number;
+}
+
+/** Props of `examples/air-defense/Layers.vue`. */
+export interface AirDefenseLayersProps {
+  coveragePolygons: CoveragePolygon[];
+  sweepLines: SweepLineDatum[];
+  siteData: SiteDatum[];
+  labelData: SiteLabelDatum[];
+  sweepAngle: number;
+}
+
+/** Props of `examples/air-defense/ControlPanel.vue`. */
+export interface AirDefenseControlPanelProps {
+  activeAltitude: AltitudeLayer | 'all';
+  activeTiers: Set<RadarTier>;
+  tierConfigs: RadarTierConfig[];
+  stats: AirDefenseStats;
+  sweepSpeed: number[];
+}
+
+/** Events of `examples/air-defense/ControlPanel.vue`. */
+export interface AirDefenseControlPanelEmits {
+  setAltitude: [altitude: AltitudeLayer | 'all'];
+  toggleTier: [tier: RadarTier];
+  'update:sweepSpeed': [speed: number[]];
+}

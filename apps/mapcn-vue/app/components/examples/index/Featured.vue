@@ -1,7 +1,7 @@
 <script setup lang="ts">
-  import type { Example } from '~/types/examples';
+  import type { ExampleFeaturedProps } from '~/types/examples';
 
-  defineProps<{ examples: Example[] }>();
+  defineProps<ExampleFeaturedProps>();
 
   // 3-column bento: a 2×2 anchor tile beside two stacked tiles, then mirrored.
   const LARGE = new Set([0, 4]);

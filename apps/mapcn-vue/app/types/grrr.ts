@@ -29,3 +29,50 @@ export interface GrrrDailyValue {
   day: number;
   value: number;
 }
+
+/** Props of `examples/grrr/AnnualPeaksChart.vue`. */
+export interface GrrrAnnualPeaksChartProps {
+  basin: GrrrBasin;
+  peaks: GrrrAnnualPeak[];
+}
+
+/** Props of `examples/grrr/BasinPanel.vue`. */
+export interface GrrrBasinPanelProps {
+  basin: GrrrBasin | null;
+  record: GrrrAnnualPeak | null;
+  peaks: GrrrAnnualPeak[];
+  yearValues: GrrrDailyValue[];
+  loading: boolean;
+  error: string | null;
+}
+
+/** Props of `examples/grrr/BasinMap.vue`. */
+export interface GrrrBasinMapProps {
+  basins: GrrrBasin[];
+  selected: GrrrBasin | null;
+}
+
+/** Events of `examples/grrr/BasinMap.vue`. */
+export interface GrrrBasinMapEmits {
+  select: [basin: GrrrBasin];
+}
+
+/** Props of `examples/grrr/LevelLine.vue`. */
+export interface GrrrLevelLineProps {
+  y: number;
+  width: number;
+  label: string;
+}
+
+/** Props of `examples/grrr/HydrographChart.vue`. */
+export interface GrrrHydrographChartProps {
+  basin: GrrrBasin;
+  year: number;
+  values: GrrrDailyValue[];
+}
+
+/** Props of `examples/grrr/BasinSummary.vue`. */
+export interface GrrrBasinSummaryProps {
+  basin: GrrrBasin;
+  record: GrrrAnnualPeak | null;
+}

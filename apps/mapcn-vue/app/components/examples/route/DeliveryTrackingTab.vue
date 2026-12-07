@@ -11,7 +11,11 @@
     VControlLegend,
   } from '@geoql/v-maplibre';
   import type { CategoryLegendItem } from '@geoql/v-maplibre';
-  import type { DeliveryRouteInfo, ValhallaResponse } from '~/types/route';
+  import type {
+    DeliveryRouteInfo,
+    ValhallaResponse,
+    RouteMarkerRefSetter,
+  } from '~/types/route';
   import {
     useRouteUtils,
     decodePolyline,
@@ -20,10 +24,8 @@
     fitMapToBounds,
   } from '~/composables/use-route-utils';
 
-  type MarkerRefSetter = (el: Element | null) => void;
-
   function wrapMarkerRef(
-    setRef: MarkerRefSetter,
+    setRef: RouteMarkerRefSetter,
   ): (el: Element | ComponentPublicInstance | null) => void {
     return (el) => {
       if (el instanceof Element) {

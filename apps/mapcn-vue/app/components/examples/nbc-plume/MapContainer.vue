@@ -1,16 +1,14 @@
 <script setup lang="ts">
-  import type { HazardSource, PlumeZone } from '~/types/defense-nbc';
+  import type {
+    NbcPlumeMapContainerProps,
+    NbcPlumeMapContainerEmits,
+  } from '~/types/defense-nbc';
   import type { MapMouseEvent } from 'maplibre-gl';
   import { VMap, VControlNavigation, VControlScale } from '@geoql/v-maplibre';
 
-  defineProps<{
-    source: HazardSource | null;
-    plumeZones: PlumeZone[];
-  }>();
+  defineProps<NbcPlumeMapContainerProps>();
 
-  const emit = defineEmits<{
-    mapClick: [position: [number, number]];
-  }>();
+  const emit = defineEmits<NbcPlumeMapContainerEmits>();
 
   const mapId = useId();
   const { mapStyle } = useMapStyle();

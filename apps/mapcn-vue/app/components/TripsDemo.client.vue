@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { VMap, VControlScale } from '@geoql/v-maplibre';
   import { VLayerDeckglTrips } from '@geoql/v-maplibre/deck.gl';
+  import type { TripsDemoTrip, TripsDemoTripData } from '~/types/components';
 
   const { mapStyle } = useMapStyle();
   const { isHeadlessScanner } = useIsHeadlessScanner();
@@ -14,16 +15,10 @@
     bearing: 0,
   }));
 
-  interface Trip {
-    path: [number, number][];
-    timestamps: number[];
-    vendor: number;
-  }
-
   const DATA_URL =
     'https://raw.githubusercontent.com/visgl/deck.gl-data/master/examples/trips/trips-v7.json';
 
-  const tripsData = ref<Trip[]>([]);
+  const tripsData = ref<TripsDemoTrip[]>([]);
   const currentTime = ref(0);
   const loopLength = 1800; // Based on the data's time range
   const animationSpeed = 30; // Units per second
@@ -61,16 +56,10 @@
     }
   });
 
-  interface TripData {
-    path: [number, number][];
-    timestamps: number[];
-    vendor: number;
-  }
-
-  const getPath = (d: unknown) => (d as TripData).path;
-  const getTimestamps = (d: unknown) => (d as TripData).timestamps;
+  const getPath = (d: unknown) => (d as TripsDemoTripData).path;
+  const getTimestamps = (d: unknown) => (d as TripsDemoTripData).timestamps;
   const getColor = (d: unknown): [number, number, number] =>
-    (d as TripData).vendor === 0 ? [253, 128, 93] : [23, 184, 190];
+    (d as TripsDemoTripData).vendor === 0 ? [253, 128, 93] : [23, 184, 190];
 </script>
 
 <template>

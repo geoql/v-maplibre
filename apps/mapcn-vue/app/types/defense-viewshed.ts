@@ -28,3 +28,36 @@ export interface ObserverLabelDatum {
   position: [number, number];
   text: string;
 }
+
+/** Props of `examples/viewshed/MapContainer.vue`. */
+export interface ViewshedMapContainerProps {
+  observers: Observer[];
+  viewshedPolygons: ViewshedPolygon[];
+}
+
+/** Events of `examples/viewshed/MapContainer.vue`. */
+export interface ViewshedMapContainerEmits {
+  mapClick: [position: [number, number]];
+}
+
+/** Props of `examples/viewshed/Layers.vue`. */
+export interface ViewshedLayersProps {
+  observers: Observer[];
+  viewshedPolygons: ViewshedPolygon[];
+}
+
+/** Props of `examples/viewshed/ControlPanel.vue`. */
+export interface ViewshedControlPanelProps {
+  observers: Observer[];
+  observerHeight: number;
+  heightOptions: number[];
+  maxObservers: number;
+  totalVisibleAreaKm2: number;
+}
+
+/** Events of `examples/viewshed/ControlPanel.vue`. */
+export interface ViewshedControlPanelEmits {
+  setHeight: [heightM: number];
+  removeObserver: [id: string];
+  clearAll: [];
+}

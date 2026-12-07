@@ -1,14 +1,7 @@
 <script setup lang="ts">
-  import type { Example } from '~/types/examples';
+  import type { ExampleCardProps } from '~/types/examples';
 
-  withDefaults(
-    defineProps<{
-      example: Example;
-      /** Bento tiles span 2×2 grid cells and use a taller preview. */
-      size?: 'sm' | 'lg';
-    }>(),
-    { size: 'sm' },
-  );
+  withDefaults(defineProps<ExampleCardProps>(), { size: 'sm' });
 </script>
 
 <template>

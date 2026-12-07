@@ -1,16 +1,14 @@
 <script setup lang="ts">
-  import type { Observer, ViewshedPolygon } from '~/types/defense-viewshed';
+  import type {
+    ViewshedMapContainerProps,
+    ViewshedMapContainerEmits,
+  } from '~/types/defense-viewshed';
   import type { MapMouseEvent } from 'maplibre-gl';
   import { VMap, VControlNavigation, VControlScale } from '@geoql/v-maplibre';
 
-  defineProps<{
-    observers: Observer[];
-    viewshedPolygons: ViewshedPolygon[];
-  }>();
+  defineProps<ViewshedMapContainerProps>();
 
-  const emit = defineEmits<{
-    mapClick: [position: [number, number]];
-  }>();
+  const emit = defineEmits<ViewshedMapContainerEmits>();
 
   const mapId = useId();
   const { mapStyle } = useMapStyle();

@@ -4,16 +4,11 @@
     SweepLineDatum,
     SiteDatum,
     SiteLabelDatum,
+    AirDefenseLayersProps,
   } from '~/types/defense-air-defense';
   import { useDeckLayers } from '@geoql/v-maplibre/deck.gl';
 
-  const props = defineProps<{
-    coveragePolygons: CoveragePolygon[];
-    sweepLines: SweepLineDatum[];
-    siteData: SiteDatum[];
-    labelData: SiteLabelDatum[];
-    sweepAngle: number;
-  }>();
+  const props = defineProps<AirDefenseLayersProps>();
 
   let polygonLayerClass: typeof import('@deck.gl/layers').PolygonLayer | null =
     null;

@@ -1,27 +1,19 @@
 <script setup lang="ts">
   import type {
     SarSector,
-    SarHelicopter,
-    SarHelicopterPosition,
     SarTripDatum,
     SarSectorDatum,
     SarLabelDatum,
     SarPositionDatum,
+    SarLayersProps,
+    SarLayersEmits,
   } from '~/types/defense-sar';
   import type { PickingInfo } from '@deck.gl/core';
   import { useDeckLayers } from '@geoql/v-maplibre/deck.gl';
 
-  const props = defineProps<{
-    sectors: SarSector[];
-    helicopters: SarHelicopter[];
-    positions: Record<string, SarHelicopterPosition>;
-    tripData: SarTripDatum[];
-    loopedTime: number;
-  }>();
+  const props = defineProps<SarLayersProps>();
 
-  const emit = defineEmits<{
-    sectorClick: [sectorId: string];
-  }>();
+  const emit = defineEmits<SarLayersEmits>();
 
   let polygonLayerClass: typeof import('@deck.gl/layers').PolygonLayer | null =
     null;

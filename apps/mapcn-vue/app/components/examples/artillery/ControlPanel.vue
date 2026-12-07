@@ -1,25 +1,14 @@
 <script setup lang="ts">
   import type {
-    ArtilleryPosition,
     WeaponType,
-    WeaponConfig,
+    ArtilleryControlPanelProps,
+    ArtilleryControlPanelEmits,
   } from '~/types/defense-artillery';
   import { Slider } from '#shell/components/ui/slider';
 
-  const props = defineProps<{
-    positions: ArtilleryPosition[];
-    selectedPositionId: string | null;
-    activeWeaponType: WeaponType;
-    weaponConfigs: WeaponConfig[];
-  }>();
+  const props = defineProps<ArtilleryControlPanelProps>();
 
-  const emit = defineEmits<{
-    selectPosition: [id: string | null];
-    setWeaponType: [type: WeaponType];
-    updateBearing: [bearing: number];
-    removePosition: [id: string];
-    clearAll: [];
-  }>();
+  const emit = defineEmits<ArtilleryControlPanelEmits>();
 
   const selectedPos = computed(
     () =>

@@ -55,3 +55,46 @@ export interface SarTripDatum {
   path: [number, number][];
   timestamps: number[];
 }
+
+/** Props of `examples/sar/MapContainer.vue`. */
+export interface SarMapContainerProps {
+  sectors: SarSector[];
+  helicopters: SarHelicopter[];
+  positions: Record<string, SarHelicopterPosition>;
+  tripData: SarTripDatum[];
+  loopedTime: number;
+}
+
+/** Events of `examples/sar/MapContainer.vue`. */
+export interface SarMapContainerEmits {
+  sectorClick: [sectorId: string];
+}
+
+/** Props of `examples/sar/Layers.vue`. */
+export interface SarLayersProps {
+  sectors: SarSector[];
+  helicopters: SarHelicopter[];
+  positions: Record<string, SarHelicopterPosition>;
+  tripData: SarTripDatum[];
+  loopedTime: number;
+}
+
+/** Events of `examples/sar/Layers.vue`. */
+export interface SarLayersEmits {
+  sectorClick: [sectorId: string];
+}
+
+/** Props of `examples/sar/ControlPanel.vue`. */
+export interface SarControlPanelProps {
+  isPlaying: boolean;
+  speed: number;
+  stats: SarStats;
+}
+
+/** Events of `examples/sar/ControlPanel.vue`. */
+export interface SarControlPanelEmits {
+  play: [];
+  pause: [];
+  reset: [];
+  setSpeed: [speed: number];
+}

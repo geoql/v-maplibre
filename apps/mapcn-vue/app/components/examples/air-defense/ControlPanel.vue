@@ -2,24 +2,14 @@
   import type {
     RadarTier,
     AltitudeLayer,
-    RadarTierConfig,
-    AirDefenseStats,
+    AirDefenseControlPanelProps,
+    AirDefenseControlPanelEmits,
   } from '~/types/defense-air-defense';
   import { Slider } from '#shell/components/ui/slider';
 
-  const props = defineProps<{
-    activeAltitude: AltitudeLayer | 'all';
-    activeTiers: Set<RadarTier>;
-    tierConfigs: RadarTierConfig[];
-    stats: AirDefenseStats;
-    sweepSpeed: number[];
-  }>();
+  const props = defineProps<AirDefenseControlPanelProps>();
 
-  const emit = defineEmits<{
-    setAltitude: [altitude: AltitudeLayer | 'all'];
-    toggleTier: [tier: RadarTier];
-    'update:sweepSpeed': [speed: number[]];
-  }>();
+  const emit = defineEmits<AirDefenseControlPanelEmits>();
 
   const ALTITUDE_OPTIONS: { value: AltitudeLayer | 'all'; label: string }[] = [
     { value: 'all', label: 'All' },

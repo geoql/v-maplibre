@@ -1,6 +1,7 @@
 <script setup lang="ts">
+  import type { GrrrLevelLineProps } from '~/types/grrr';
   /** A dashed flood-level line with its label, inside a chart's SVG. */
-  defineProps<{ y: number; width: number; label: string }>();
+  defineProps<GrrrLevelLineProps>();
 </script>
 
 <template>

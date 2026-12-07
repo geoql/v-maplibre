@@ -1,23 +1,15 @@
 <script setup lang="ts">
-  import type { NbcStats, HazardType, DangerLevel } from '~/types/defense-nbc';
+  import type {
+    HazardType,
+    DangerLevel,
+    NbcPlumeControlPanelProps,
+    NbcPlumeControlPanelEmits,
+  } from '~/types/defense-nbc';
   import { Slider } from '#shell/components/ui/slider';
 
-  const props = defineProps<{
-    windDirection: number;
-    windSpeed: number;
-    stats: NbcStats;
-    isSimulating: boolean;
-    hasSource: boolean;
-    hazardType: HazardType;
-    expansion: number;
-  }>();
+  const props = defineProps<NbcPlumeControlPanelProps>();
 
-  const emit = defineEmits<{
-    'update:windDirection': [value: number];
-    'update:windSpeed': [value: number];
-    'update:hazardType': [value: HazardType];
-    reset: [];
-  }>();
+  const emit = defineEmits<NbcPlumeControlPanelEmits>();
 
   const windDirValue = computed({
     get: () => [props.windDirection],

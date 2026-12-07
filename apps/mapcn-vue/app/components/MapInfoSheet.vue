@@ -18,12 +18,9 @@
     SheetTitle,
     SheetTrigger,
   } from '#shell/components/ui/sheet';
+  import type { MapInfoSheetProps } from '~/types/components';
 
-  interface Props {
-    title?: string;
-  }
-
-  defineProps<Props>();
+  defineProps<MapInfoSheetProps>();
 </script>
 
 <template>

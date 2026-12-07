@@ -1,17 +1,13 @@
 <script setup lang="ts">
   import type {
-    HazardSource,
-    PlumeZone,
     PlumeZoneDatum,
     PlumeLabelDatum,
     SourcePointDatum,
+    NbcPlumeLayersProps,
   } from '~/types/defense-nbc';
   import { useDeckLayers } from '@geoql/v-maplibre/deck.gl';
 
-  const props = defineProps<{
-    source: HazardSource | null;
-    plumeZones: PlumeZone[];
-  }>();
+  const props = defineProps<NbcPlumeLayersProps>();
 
   let polygonLayerClass: typeof import('@deck.gl/layers').PolygonLayer | null =
     null;

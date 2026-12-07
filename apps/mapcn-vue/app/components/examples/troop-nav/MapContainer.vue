@@ -1,17 +1,14 @@
 <script setup lang="ts">
-  import type { TroopWaypoint } from '~/types/defense-troop-nav';
+  import type {
+    TroopNavMapContainerProps,
+    TroopNavMapContainerEmits,
+  } from '~/types/defense-troop-nav';
   import type { MapMouseEvent } from 'maplibre-gl';
   import { VMap, VControlNavigation, VControlScale } from '@geoql/v-maplibre';
 
-  defineProps<{
-    waypoints: TroopWaypoint[];
-    routeCoords: [number, number][];
-    isLoading: boolean;
-  }>();
+  defineProps<TroopNavMapContainerProps>();
 
-  const emit = defineEmits<{
-    mapClick: [position: [number, number]];
-  }>();
+  const emit = defineEmits<TroopNavMapContainerEmits>();
 
   const mapId = useId();
   const { mapStyle } = useMapStyle();

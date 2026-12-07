@@ -1,16 +1,13 @@
 <script setup lang="ts">
   import type {
-    Observer,
     ViewshedPolygon,
     ObserverDatum,
     ObserverLabelDatum,
+    ViewshedLayersProps,
   } from '~/types/defense-viewshed';
   import { useDeckLayers } from '@geoql/v-maplibre/deck.gl';
 
-  const props = defineProps<{
-    observers: Observer[];
-    viewshedPolygons: ViewshedPolygon[];
-  }>();
+  const props = defineProps<ViewshedLayersProps>();
 
   let polygonLayerClass: typeof import('@deck.gl/layers').PolygonLayer | null =
     null;

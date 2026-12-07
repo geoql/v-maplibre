@@ -1,17 +1,11 @@
 <script setup lang="ts">
   import { cn } from '#shell/lib/utils';
+  import type { ComponentDemoProps } from '~/types/components';
 
-  const props = withDefaults(
-    defineProps<{
-      class?: string;
-      fullWidth?: boolean;
-      code?: string;
-      title?: string;
-      description?: string;
-      registry?: string;
-    }>(),
-    { class: '', fullWidth: false },
-  );
+  const props = withDefaults(defineProps<ComponentDemoProps>(), {
+    class: '',
+    fullWidth: false,
+  });
 
   // Strip the common leading whitespace from a template-literal code block.
   // Example pages embed `codeExample` inside `<script setup>` template literals,

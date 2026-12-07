@@ -1,20 +1,14 @@
 <script setup lang="ts">
   import type {
-    ArtilleryPosition,
-    RangeFanPolygon,
+    ArtilleryMapContainerProps,
+    ArtilleryMapContainerEmits,
   } from '~/types/defense-artillery';
   import type { MapMouseEvent } from 'maplibre-gl';
   import { VMap, VControlNavigation, VControlScale } from '@geoql/v-maplibre';
 
-  defineProps<{
-    positions: ArtilleryPosition[];
-    rangeFans: RangeFanPolygon[];
-    selectedPositionId: string | null;
-  }>();
+  defineProps<ArtilleryMapContainerProps>();
 
-  const emit = defineEmits<{
-    mapClick: [position: [number, number]];
-  }>();
+  const emit = defineEmits<ArtilleryMapContainerEmits>();
 
   const mapId = useId();
   const { mapStyle } = useMapStyle();

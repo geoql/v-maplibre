@@ -1,15 +1,13 @@
 <script setup lang="ts">
   import type {
     Example,
-    ExampleCategory,
     ExampleSubsection,
+    ExampleSectionProps,
   } from '~/types/examples';
   import { useClipboard } from '@vueuse/core';
   import { slugify } from '#shell/lib/utils';
 
-  const props = defineProps<{
-    category: ExampleCategory;
-  }>();
+  const props = defineProps<ExampleSectionProps>();
 
   const router = useRouter();
   const requestUrl = useRequestURL();

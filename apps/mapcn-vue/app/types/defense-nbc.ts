@@ -42,3 +42,39 @@ export interface SourcePointDatum {
   position: [number, number];
   color: [number, number, number];
 }
+
+/** Props of `examples/nbc-plume/MapContainer.vue`. */
+export interface NbcPlumeMapContainerProps {
+  source: HazardSource | null;
+  plumeZones: PlumeZone[];
+}
+
+/** Events of `examples/nbc-plume/MapContainer.vue`. */
+export interface NbcPlumeMapContainerEmits {
+  mapClick: [position: [number, number]];
+}
+
+/** Props of `examples/nbc-plume/Layers.vue`. */
+export interface NbcPlumeLayersProps {
+  source: HazardSource | null;
+  plumeZones: PlumeZone[];
+}
+
+/** Props of `examples/nbc-plume/ControlPanel.vue`. */
+export interface NbcPlumeControlPanelProps {
+  windDirection: number;
+  windSpeed: number;
+  stats: NbcStats;
+  isSimulating: boolean;
+  hasSource: boolean;
+  hazardType: HazardType;
+  expansion: number;
+}
+
+/** Events of `examples/nbc-plume/ControlPanel.vue`. */
+export interface NbcPlumeControlPanelEmits {
+  'update:windDirection': [value: number];
+  'update:windSpeed': [value: number];
+  'update:hazardType': [value: HazardType];
+  reset: [];
+}

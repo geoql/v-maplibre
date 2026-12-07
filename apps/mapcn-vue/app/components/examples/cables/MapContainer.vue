@@ -1,17 +1,8 @@
 <script setup lang="ts">
-  import type {
-    CableSegment,
-    EezZone,
-    LandingPoint,
-  } from '~/types/maritime-cables';
+  import type { CablesMapContainerProps } from '~/types/maritime-cables';
   import { VMap, VControlNavigation, VControlScale } from '@geoql/v-maplibre';
 
-  defineProps<{
-    filteredSegments: CableSegment[];
-    landingPoints: LandingPoint[];
-    eezZones: EezZone[];
-    showEez: boolean;
-  }>();
+  defineProps<CablesMapContainerProps>();
 
   const mapId = useId();
   const { mapStyle } = useMapStyle();

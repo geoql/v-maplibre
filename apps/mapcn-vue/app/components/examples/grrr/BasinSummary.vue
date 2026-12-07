@@ -1,14 +1,7 @@
 <script setup lang="ts">
-  import type {
-    GrrrAnnualPeak,
-    GrrrBasin,
-    GrrrReturnPeriod,
-  } from '~/types/grrr';
+  import type { GrrrReturnPeriod, GrrrBasinSummaryProps } from '~/types/grrr';
 
-  const props = defineProps<{
-    basin: GrrrBasin;
-    record: GrrrAnnualPeak | null;
-  }>();
+  const props = defineProps<GrrrBasinSummaryProps>();
 
   const PERIOD_LABELS: Record<GrrrReturnPeriod, string> = {
     rp2: '2-yr',

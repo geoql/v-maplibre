@@ -112,3 +112,6 @@ export interface ValhallaResponse {
   trip: ValhallaTrip;
   alternates?: ValhallaAlternate[];
 }
+
+/** Marker ref setter shared by the route example tabs. */
+export type RouteMarkerRefSetter = (el: Element | null) => void;

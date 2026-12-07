@@ -36,3 +36,33 @@ export interface CableStats {
   highRiskSegments: number;
   totalCapacityTbps: number;
 }
+
+/** Props of `examples/cables/MapContainer.vue`. */
+export interface CablesMapContainerProps {
+  filteredSegments: CableSegment[];
+  landingPoints: LandingPoint[];
+  eezZones: EezZone[];
+  showEez: boolean;
+}
+
+/** Props of `examples/cables/Layers.vue`. */
+export interface CablesLayersProps {
+  filteredSegments: CableSegment[];
+  landingPoints: LandingPoint[];
+  eezZones: EezZone[];
+  showEez: boolean;
+}
+
+/** Props of `examples/cables/ControlPanel.vue`. */
+export interface CablesControlPanelProps {
+  cables: Cable[];
+  selectedCableId: string | null;
+  showEez: boolean;
+  stats: CableStats;
+}
+
+/** Events of `examples/cables/ControlPanel.vue`. */
+export interface CablesControlPanelEmits {
+  selectCable: [id: string | null];
+  toggleEez: [];
+}

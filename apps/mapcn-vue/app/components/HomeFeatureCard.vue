@@ -1,9 +1,7 @@
 <script setup lang="ts">
-  defineProps<{
-    icon: string;
-    title: string;
-    description: string;
-  }>();
+  import type { HomeFeatureCardProps } from '~/types/components';
+
+  defineProps<HomeFeatureCardProps>();
 </script>
 
 <template>
