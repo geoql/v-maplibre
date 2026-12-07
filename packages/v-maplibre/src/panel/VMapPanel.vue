@@ -4,9 +4,13 @@
    * with a drag handle on phones, and (with `peek`) a one-row bar when the
    * sheet is closed so the map keeps most of the screen.
    *
-   * Place it after the map, inside the element that holds the map; that
-   * element must be `position: relative`. The panel does not need a `VMap`
-   * parent.
+   * Place it in the element that holds the map, as a sibling of the map; that
+   * element must be `position: relative` and have a height. The panel does
+   * not need a `VMap` parent.
+   *
+   * On phones the bar and the sheet are in the normal flow, under the map:
+   * the element that holds them becomes a column and the map takes the
+   * height that is left. So the sheet never covers the map or its controls.
    *
    * On wide screens the panel stays open and has no close button, unless it
    * can be closed there: `default-open` is `false`, or `v-model:open` is used.
@@ -72,6 +76,7 @@
   const openerRef = ref<HTMLElement | null>(null);
 
   const sideStyle = computed(() => ({ '--v-map-panel-width': props.width }));
+  const rootClass = computed(() => ({ 'is-sheet-layout': isMobile.value }));
   const panelClass = computed(() => [
     isMobile.value ? 'is-sheet' : 'is-side',
     { 'is-right': !isMobile.value && props.side === 'right' },
@@ -107,7 +112,7 @@
 </script>
 
 <template>
-  <div class="v-map-panel-root">
+  <div class="v-map-panel-root" :class="rootClass">
     <button
       v-if="state === 'closed'"
       ref="openerRef"
@@ -148,16 +153,9 @@
       </span>
     </button>
 
-    <Transition name="v-map-panel-fade">
-      <div
-        v-if="state === 'open' && isMobile"
-        class="v-map-panel-backdrop"
-        aria-hidden="true"
-        @click="panel.close"
-      ></div>
-    </Transition>
-
-    <Transition :name="isMobile ? 'v-map-panel-sheet' : 'v-map-panel-side'">
+    <!-- The sheet is in the page flow: an animation would resize the map on
+      each frame, so only the side panel has one. -->
+    <Transition name="v-map-panel-side" :css="!isMobile">
       <section
         v-if="state === 'open'"
         :id="panelId"
@@ -227,14 +225,31 @@
     border: 1px solid var(--color-border, #e5e7eb);
   }
 
+  /*
+   * Phones: the peek bar and the sheet are in the normal flow, under the map,
+   * so they never cover the map or its controls. The element that holds the
+   * map and the panel becomes a column, and the map takes the height that is
+   * left. `:where()` keeps the specificity at zero: your own CSS wins.
+   */
+  :where(:has(> .v-map-panel-root.is-sheet-layout)) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  :where(:has(> .v-map-panel-root.is-sheet-layout))
+    > :where(.maplibregl-map, .v-map-container) {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
   .v-map-panel {
-    position: absolute;
-    z-index: 30;
     overflow-y: auto;
     outline: none;
   }
 
   .v-map-panel.is-side {
+    position: absolute;
+    z-index: 30;
     top: var(--v-map-panel-top, 1rem);
     left: 1rem;
     width: var(--v-map-panel-width, 18rem);
@@ -250,9 +265,7 @@
   }
 
   .v-map-panel.is-sheet {
-    left: 0;
-    right: 0;
-    bottom: 0;
+    flex: none;
     max-height: 70%;
     border-width: 1px 0 0;
     border-radius: var(--radius, 0.5rem) var(--radius, 0.5rem) 0 0;
@@ -319,11 +332,7 @@
   }
 
   .v-map-panel-peek {
-    position: absolute;
-    z-index: 30;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    flex: none;
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
@@ -377,19 +386,6 @@
     background: var(--color-border, #e5e7eb);
   }
 
-  /*
-   * The peek bar sits on the bottom edge of the map. Lift the bottom map
-   * controls (scale, attribution) above it, so that they stay in view. This
-   * needs the panel to follow the map element in the same parent.
-   */
-  .maplibregl-map:has(~ .v-map-panel-root > .v-map-panel-peek)
-    :is(.maplibregl-ctrl-bottom-left, .maplibregl-ctrl-bottom-right) {
-    bottom: calc(
-      var(--v-map-panel-peek-height, 2.875rem) +
-        env(safe-area-inset-bottom, 0px)
-    );
-  }
-
   .v-map-panel-close {
     display: flex;
     align-items: center;
@@ -419,13 +415,6 @@
     outline-offset: -2px;
   }
 
-  .v-map-panel-backdrop {
-    position: absolute;
-    inset: 0;
-    z-index: 20;
-    background: rgb(0 0 0 / 0.4);
-  }
-
   .v-map-panel-sr-only {
     position: absolute;
     width: 1px;
@@ -438,20 +427,8 @@
     border: 0;
   }
 
-  .v-map-panel-sheet-enter-active,
-  .v-map-panel-sheet-leave-active {
-    transition: transform 0.22s ease;
-  }
-
-  .v-map-panel-sheet-enter-from,
-  .v-map-panel-sheet-leave-to {
-    transform: translateY(100%);
-  }
-
   .v-map-panel-side-enter-active,
-  .v-map-panel-side-leave-active,
-  .v-map-panel-fade-enter-active,
-  .v-map-panel-fade-leave-active {
+  .v-map-panel-side-leave-active {
     transition:
       opacity 0.15s ease,
       transform 0.15s ease;
@@ -463,18 +440,9 @@
     transform: translateX(-0.5rem);
   }
 
-  .v-map-panel-fade-enter-from,
-  .v-map-panel-fade-leave-to {
-    opacity: 0;
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    .v-map-panel-sheet-enter-active,
-    .v-map-panel-sheet-leave-active,
     .v-map-panel-side-enter-active,
-    .v-map-panel-side-leave-active,
-    .v-map-panel-fade-enter-active,
-    .v-map-panel-fade-leave-active {
+    .v-map-panel-side-leave-active {
       transition: none;
     }
   }

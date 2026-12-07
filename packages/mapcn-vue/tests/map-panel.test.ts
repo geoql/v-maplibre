@@ -74,6 +74,34 @@ describe('registry MapPanel', () => {
     );
   });
 
+  // AGENTS.md: a bottom sheet is a flex sibling below the map, not an
+  // overlay. The stylesheet lays out the parent from `data-map-panel-flow`.
+  it('puts the peek bar and the sheet in the page flow on a 393px phone', async () => {
+    setViewportWidth(393);
+    const wrapper = mount(MapPanel, {
+      props: { title: 'Layers', peek: true },
+      slots: { default: '<p class="content">Body</p>' },
+    });
+    const bar = wrapper.get('button[aria-expanded="false"]');
+    expect(bar.attributes('data-map-panel-flow')).toBe('');
+    expect(bar.classes()).not.toContain('absolute');
+
+    await bar.trigger('click');
+    const sheet = wrapper.get('section');
+    expect(sheet.attributes('data-map-panel-flow')).toBe('');
+    expect(sheet.classes()).not.toContain('absolute');
+    // Nothing dims the map: the sheet is under it.
+    expect(wrapper.find('[aria-hidden="true"].absolute').exists()).toBe(false);
+  });
+
+  it('keeps the side panel out of the page flow on a 1440px screen', () => {
+    setViewportWidth(1440);
+    const wrapper = mount(MapPanel, { props: { title: 'Layers' } });
+    const panel = wrapper.get('section');
+    expect(panel.attributes('data-map-panel-flow')).toBeUndefined();
+    expect(panel.classes()).toContain('absolute');
+  });
+
   it('closes on Escape back to the peek bar', async () => {
     setViewportWidth(393);
     const wrapper = mount(MapPanel, {

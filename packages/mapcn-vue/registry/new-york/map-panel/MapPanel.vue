@@ -4,8 +4,12 @@
    * drag handle on phones. With `peek`, the closed sheet is a one-row bar so
    * the map keeps most of the screen.
    *
-   * Place it after the map, inside the element that holds the map
-   * (`relative`).
+   * Place it in the element that holds the map (`relative`, with a height),
+   * as a sibling of the map.
+   *
+   * On phones the bar and the sheet are in the normal flow, under the map:
+   * the element that holds them becomes a column and the map takes the
+   * height that is left. So the sheet never covers the map or its controls.
    *
    * On wide screens the panel stays open and has no close button, unless it
    * can be closed there: `default-open` is `false`, or `v-model:open` is used.
@@ -123,8 +127,8 @@
     v-if="state === 'peek'"
     ref="openerRef"
     type="button"
-    data-map-panel-peek
-    class="absolute inset-x-0 bottom-0 z-30 flex min-h-[calc(2.875rem+env(safe-area-inset-bottom,0px))] w-full touch-none flex-col gap-1 rounded-t-md border-t border-border bg-background px-4 pt-1.5 pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))] text-left focus-visible:outline-2 focus-visible:outline-ring"
+    data-map-panel-flow
+    class="flex shrink-0 min-h-[calc(2.875rem+env(safe-area-inset-bottom,0px))] w-full touch-none flex-col gap-1 rounded-t-md border-t border-border bg-background px-4 pt-1.5 pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))] text-left focus-visible:outline-2 focus-visible:outline-ring"
     :aria-expanded="false"
     :aria-controls="panelId"
     v-bind="handleListeners"
@@ -146,27 +150,14 @@
     </span>
   </button>
 
+  <!-- The sheet is in the page flow: an animation would resize the map on
+    each frame, so only the side panel has one. -->
   <Transition
-    enter-active-class="transition-opacity duration-150 motion-reduce:transition-none"
-    leave-active-class="transition-opacity duration-150 motion-reduce:transition-none"
-    enter-from-class="opacity-0"
-    leave-to-class="opacity-0"
-  >
-    <div
-      v-if="state === 'open' && isMobile"
-      class="absolute inset-0 z-20 bg-black/40"
-      aria-hidden="true"
-      @click="panel.close"
-    ></div>
-  </Transition>
-
-  <Transition
-    :enter-active-class="'transition duration-200 ease-out motion-reduce:transition-none'"
-    :leave-active-class="'transition duration-150 ease-in motion-reduce:transition-none'"
-    :enter-from-class="
-      isMobile ? 'translate-y-full' : 'opacity-0 -translate-x-2'
-    "
-    :leave-to-class="isMobile ? 'translate-y-full' : 'opacity-0 -translate-x-2'"
+    :css="!isMobile"
+    enter-active-class="transition duration-200 ease-out motion-reduce:transition-none"
+    leave-active-class="transition duration-150 ease-in motion-reduce:transition-none"
+    enter-from-class="opacity-0 -translate-x-2"
+    leave-to-class="opacity-0 -translate-x-2"
   >
     <section
       v-if="state === 'open'"
@@ -174,9 +165,10 @@
       ref="sheetRef"
       tabindex="-1"
       :aria-label="title || undefined"
+      :data-map-panel-flow="isMobile ? '' : undefined"
       :class="
         isMobile
-          ? 'absolute inset-x-0 bottom-0 z-30 max-h-[70%] overflow-y-auto rounded-t-md border-t border-border bg-background pb-[env(safe-area-inset-bottom)] text-foreground outline-none'
+          ? 'max-h-[70%] shrink-0 overflow-y-auto rounded-t-md border-t border-border bg-background pb-[env(safe-area-inset-bottom)] text-foreground outline-none'
           : [
               'absolute top-4 z-30 max-h-[calc(100%-2rem)] overflow-y-auto rounded-md border border-border bg-background p-4 text-foreground outline-none',
               side === 'right' ? 'right-4' : 'left-4',
@@ -277,12 +269,19 @@
 
 <style>
   /*
-   * The peek bar sits on the bottom edge of the map. Lift the bottom map
-   * controls (scale, attribution) above it, so that they stay in view. This
-   * needs the panel to follow the map element in the same parent.
+   * Phones: the peek bar and the sheet are in the normal flow, under the map,
+   * so they never cover the map or its controls. The element that holds the
+   * map and the panel becomes a column, and the map takes the height that is
+   * left. `:where()` keeps the specificity at zero: your own CSS wins.
    */
-  .maplibregl-map:has(~ [data-map-panel-peek])
-    :is(.maplibregl-ctrl-bottom-left, .maplibregl-ctrl-bottom-right) {
-    bottom: calc(2.875rem + env(safe-area-inset-bottom, 0px));
+  :where(:has(> [data-map-panel-flow])) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  :where(:has(> [data-map-panel-flow]))
+    > :where(.maplibregl-map, .v-map-container) {
+    flex: 1 1 0;
+    min-height: 0;
   }
 </style>
