@@ -1,24 +1,17 @@
 <script setup lang="ts">
-  import type { BorderLayerName, IntrusionZone } from '~/types/defense-border';
+  import type {
+    BorderLayerItem,
+    BorderSurveillanceControlPanelEmits,
+    BorderSurveillanceControlPanelProps,
+  } from '~/types/defense-border';
 
-  defineProps<{
-    visibleLayers: Set<BorderLayerName>;
-    isPlaying: boolean;
-    speed: number;
-    intrusionZones: IntrusionZone[];
-    cameraCount: number;
-  }>();
+  defineProps<BorderSurveillanceControlPanelProps>();
 
-  const emit = defineEmits<{
-    toggleLayer: [layer: BorderLayerName];
-    play: [];
-    pause: [];
-    setSpeed: [speed: number];
-  }>();
+  const emit = defineEmits<BorderSurveillanceControlPanelEmits>();
 
   const speedOptions = [0.5, 1, 2, 4];
 
-  const layerItems: { key: BorderLayerName; label: string; icon: string }[] = [
+  const layerItems: BorderLayerItem[] = [
     { key: 'border', label: 'LAC Border', icon: 'lucide:map-pin' },
     { key: 'cameras', label: 'Cameras', icon: 'lucide:camera' },
     { key: 'patrols', label: 'Patrols', icon: 'lucide:truck' },

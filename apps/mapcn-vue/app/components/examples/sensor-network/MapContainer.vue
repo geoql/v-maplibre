@@ -1,18 +1,8 @@
 <script setup lang="ts">
-  import type {
-    Sensor,
-    ThreatEvent,
-    CoverageZone,
-  } from '~/types/defense-sensor';
+  import type { SensorNetworkMapContainerProps } from '~/types/defense-sensor';
   import { VMap, VControlNavigation, VControlScale } from '@geoql/v-maplibre';
 
-  defineProps<{
-    sensors: Sensor[];
-    threats: ThreatEvent[];
-    coverageZones: CoverageZone[];
-    radiusMultiplier: number;
-    pulseTime: number;
-  }>();
+  defineProps<SensorNetworkMapContainerProps>();
 
   const mapId = useId();
   const { mapStyle } = useMapStyle();

@@ -86,7 +86,30 @@ function polygonCentroid(polygon: [number, number][]): [number, number] {
   return [cx / pts.length, cy / pts.length];
 }
 
+/** The code sample that the example page shows. */
+function buildCodeExample(darkStyle: string, lightStyle: string): string {
+  return `<script setup lang="ts">
+  import { VMap, VControlNavigation } from '@geoql/v-maplibre';
+
+  const colorMode = useColorMode();
+  const mapStyle = computed(() =>
+    colorMode.value === 'dark'
+      ? '${darkStyle}'
+      : '${lightStyle}',
+  );
+  </script>
+
+  <template>
+    <VMap :options="{ style: mapStyle, center: [71.5, 26.5], zoom: 11 }">
+      <VControlNavigation position="top-right" />
+    </VMap>
+  </template>`;
+}
+
 export function useZonePlanner() {
+  const { cartoDarkStyle, cartoLightStyle } = useMapStyle();
+  const codeExample = buildCodeExample(cartoDarkStyle, cartoLightStyle);
+
   const zones = ref<DangerZone[]>(
     PRESET_ZONES.map((z) => ({ ...z, areaKm2: computeAreaKm2(z.polygon) })),
   );
@@ -219,5 +242,6 @@ export function useZonePlanner() {
     clearZones,
     cleanup,
     polygonCentroid,
+    codeExample,
   };
 }

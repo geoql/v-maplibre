@@ -275,6 +275,24 @@ function buildIntrusionZones(): IntrusionZone[] {
 const ARC_POINTS = 300;
 const BASE_LOOP_SECONDS = 80;
 
+/** The code sample that the example page shows. */
+const CODE_EXAMPLE = `<script setup lang="ts">
+  import { VMap, VControlNavigation } from '@geoql/v-maplibre';
+
+  const colorMode = useColorMode();
+  const mapStyle = computed(() =>
+    colorMode.value === 'dark'
+      ? 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json'
+      : 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json',
+  );
+  </script>
+
+  <template>
+    <VMap :options="{ style: mapStyle, center: [77.5, 34.2], zoom: 10 }">
+      <VControlNavigation position="top-right" />
+    </VMap>
+  </template>`;
+
 export function useBorderSurveillance() {
   const borderLine = ref<[number, number][]>([...LAC_BORDER_COORDS]);
   const cameras = ref<BorderCamera[]>(buildCameras());
@@ -385,5 +403,6 @@ export function useBorderSurveillance() {
     pauseAnimation,
     setSpeed,
     cleanup,
+    codeExample: CODE_EXAMPLE,
   };
 }

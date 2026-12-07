@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import type {
+    ConvoyLayersProps,
     ConvoyUnit,
     ConvoyRoute,
     ConvoyCheckpoint,
@@ -9,14 +10,7 @@
   } from '~/types/defense-convoy';
   import { useDeckLayers } from '@geoql/v-maplibre/deck.gl';
 
-  const props = defineProps<{
-    convoys: ConvoyUnit[];
-    routes: ConvoyRoute[];
-    positions: Record<string, { lng: number; lat: number }>;
-    activeCheckpoints: ConvoyCheckpoint[];
-    loopedTime: number;
-    selectedConvoyId: string | null;
-  }>();
+  const props = defineProps<ConvoyLayersProps>();
 
   let tripsLayerClass: typeof import('@deck.gl/geo-layers').TripsLayer | null =
     null;

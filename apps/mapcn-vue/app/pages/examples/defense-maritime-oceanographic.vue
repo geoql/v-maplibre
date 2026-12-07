@@ -28,6 +28,7 @@
     pause,
     reset,
     cleanup,
+    codeExample,
   } = useMaritimeOcean();
 
   onMounted(() => {
@@ -37,26 +38,6 @@
   onUnmounted(() => {
     cleanup();
   });
-
-  const SCRIPT_END = '</' + 'script>';
-  const SCRIPT_START = '<' + 'script setup lang="ts">';
-
-  const codeExample = `${SCRIPT_START}
-  import { VMap } from '@geoql/v-maplibre';
-
-  const colorMode = useColorMode();
-  const mapStyle = computed(() =>
-    colorMode.value === 'dark'
-      ? 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json'
-      : 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json',
-  );
-  ${SCRIPT_END}
-
-  <template>
-    <VMap :options="{ style: mapStyle, center: [69, 14], zoom: 5 }">
-      <!-- SST + Current layers via useMaritimeOcean composable -->
-    </VMap>
-  </template>`;
 </script>
 
 <template>

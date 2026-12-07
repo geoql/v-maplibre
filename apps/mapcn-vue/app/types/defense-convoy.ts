@@ -63,3 +63,44 @@ export interface ConvoyRouteResponse {
     pathIndex: number;
   }[];
 }
+
+/** A convoy position on the map, without its convoy id. */
+export interface ConvoyPosition {
+  lng: number;
+  lat: number;
+}
+
+/** Props of `examples/convoy/ControlPanel.vue`. */
+export interface ConvoyControlPanelProps {
+  convoys: ConvoyUnit[];
+  isPlaying: boolean;
+  speed: number;
+  selectedConvoyId: string | null;
+}
+
+/** Events of `examples/convoy/ControlPanel.vue`. */
+export interface ConvoyControlPanelEmits {
+  play: [];
+  pause: [];
+  reset: [];
+  setSpeed: [speed: number];
+  selectConvoy: [convoyId: string];
+}
+
+/** Props of `examples/convoy/StatusPanel.vue`. */
+export interface ConvoyStatusPanelProps {
+  details: ConvoyDetails;
+}
+
+/** Props of `examples/convoy/MapContainer.vue`. */
+export interface ConvoyMapContainerProps {
+  convoys: ConvoyUnit[];
+  routes: ConvoyRoute[];
+  positions: Record<string, ConvoyPosition>;
+  activeCheckpoints: ConvoyCheckpoint[];
+  loopedTime: number;
+  selectedConvoyId: string | null;
+}
+
+/** Props of `examples/convoy/Layers.vue`. */
+export type ConvoyLayersProps = ConvoyMapContainerProps;

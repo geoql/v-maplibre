@@ -42,6 +42,24 @@ function formatEta(minutesRemaining: number): string {
   return h > 0 ? `${h}h ${m}m` : `${m}m`;
 }
 
+/** The code sample that the example page shows. */
+const CODE_EXAMPLE = `<script setup lang="ts">
+  import { VMap, VControlNavigation } from '@geoql/v-maplibre';
+
+  const colorMode = useColorMode();
+  const mapStyle = computed(() =>
+    colorMode.value === 'dark'
+      ? 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json'
+      : 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json',
+  );
+  </script>
+
+  <template>
+    <VMap :options="{ style: mapStyle, center: [72.0, 26.3], zoom: 8 }">
+      <VControlNavigation position="top-right" />
+    </VMap>
+  </template>`;
+
 export function useConvoyTracker() {
   const convoys = ref<ConvoyUnit[]>([...CONVOYS]);
   const routes = ref<ConvoyRoute[]>([]);
@@ -266,5 +284,6 @@ export function useConvoyTracker() {
     setSpeed,
     selectConvoy,
     cleanup,
+    codeExample: CODE_EXAMPLE,
   };
 }

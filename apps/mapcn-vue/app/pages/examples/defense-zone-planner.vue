@@ -24,6 +24,7 @@
     removeZone,
     clearZones,
     cleanup,
+    codeExample,
   } = useZonePlanner();
   function handleMapLoaded(map: MaplibreMap): void {
     map.once('style.load', () => {
@@ -53,28 +54,6 @@
   onUnmounted(() => {
     cleanup();
   });
-
-  const { cartoLightStyle, cartoDarkStyle } = useMapStyle();
-
-  const SCRIPT_END = '</' + 'script>';
-  const SCRIPT_START = '<' + 'script setup lang="ts">';
-
-  const codeExample = `${SCRIPT_START}
-  import { VMap, VControlNavigation } from '@geoql/v-maplibre';
-
-  const colorMode = useColorMode();
-  const mapStyle = computed(() =>
-    colorMode.value === 'dark'
-      ? '${cartoDarkStyle}'
-      : '${cartoLightStyle}',
-  );
-  ${SCRIPT_END}
-
-  <template>
-    <VMap :options="{ style: mapStyle, center: [71.5, 26.5], zoom: 11 }">
-      <VControlNavigation position="top-right" />
-    </VMap>
-  </template>`;
 </script>
 
 <template>

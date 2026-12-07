@@ -31,32 +31,11 @@
     seekTo,
     toggleUnitType,
     cleanup,
+    codeExample,
   } = useBattlefieldTerrain();
   onUnmounted(() => {
     cleanup();
   });
-
-  const SCRIPT_END = '</' + 'script>';
-  const SCRIPT_START = '<' + 'script setup lang="ts">';
-
-  const codeExample = `${SCRIPT_START}
-                  import { VMap, VControlNavigation } from '@geoql/v-maplibre';
-                  import { useDeckLayers } from '@geoql/v-maplibre/deck.gl';
-                  import { TripsLayer } from '@deck.gl/geo-layers';
-                  import { ScatterplotLayer, TextLayer } from '@deck.gl/layers';
-
-                  const mapOptions = {
-                    style: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
-                    center: [78.2, 34.2],
-                    zoom: 11,
-                  };
-                ${SCRIPT_END}
-
-                <template>
-                  <VMap :options="mapOptions" class="h-125 w-full">
-                    <VControlNavigation position="top-right" />
-                  </VMap>
-                </template>`;
 </script>
 
 <template>

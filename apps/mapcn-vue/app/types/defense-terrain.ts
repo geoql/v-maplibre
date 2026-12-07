@@ -48,3 +48,44 @@ export interface BattlefieldStats {
   elapsedTime: number;
   activeUnits: number;
 }
+
+/** Props of `examples/battlefield/ControlPanel.vue`. */
+export interface BattlefieldControlPanelProps {
+  isPlaying: boolean;
+  speed: number;
+  progress: number;
+  missionPhases: MissionPhaseInfo[];
+  currentPhase: MissionPhaseInfo;
+  units: BattlefieldUnit[];
+  activeUnitTypes: Set<MilitaryUnitType>;
+}
+
+/** Events of `examples/battlefield/ControlPanel.vue`. */
+export interface BattlefieldControlPanelEmits {
+  play: [];
+  pause: [];
+  reset: [];
+  setSpeed: [speed: number];
+  seek: [pct: number];
+  toggleUnit: [type: MilitaryUnitType];
+}
+
+/** Props of `examples/battlefield/MissionInfo.vue`. */
+export interface BattlefieldMissionInfoProps {
+  stats: BattlefieldStats;
+}
+
+/** Props of `examples/battlefield/Layers.vue`. */
+export interface BattlefieldLayersProps {
+  paths: ElevatedPath[];
+  currentTime: number;
+  positions: ElevatedPosition[];
+  labelsVisible: boolean;
+}
+
+/** Props of `examples/battlefield/MapContainer.vue`. */
+export interface BattlefieldMapContainerProps {
+  paths: BattlefieldPath[];
+  currentTime: number;
+  positions: BattlefieldPosition[];
+}

@@ -1,29 +1,15 @@
 <script setup lang="ts">
-  import type { OceanStats } from '~/types/maritime-ocean';
+  import type {
+    OceanControlPanelEmits,
+    OceanControlPanelProps,
+  } from '~/types/maritime-ocean';
   import { THERMAL_RAMP } from '~/composables/use-maritime-ocean';
   import { Slider } from '#shell/components/ui/slider';
   import { Label } from '#shell/components/ui/label';
 
-  defineProps<{
-    showSst: boolean;
-    showCurrents: boolean;
-    sstOpacity: number;
-    currentDensity: number;
-    currentSpeed: number;
-    isPlaying: boolean;
-    stats: OceanStats;
-  }>();
+  defineProps<OceanControlPanelProps>();
 
-  const emit = defineEmits<{
-    'update:showSst': [value: boolean];
-    'update:showCurrents': [value: boolean];
-    'update:sstOpacity': [value: number];
-    'update:currentDensity': [value: number];
-    play: [];
-    pause: [];
-    reset: [];
-    'update:currentSpeed': [value: number];
-  }>();
+  const emit = defineEmits<OceanControlPanelEmits>();
 
   const speedOptions = [0.25, 0.5, 1, 2];
 

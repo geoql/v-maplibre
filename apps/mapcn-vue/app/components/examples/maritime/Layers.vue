@@ -1,29 +1,14 @@
 <script setup lang="ts">
   import type {
-    Ship,
-    ShipPosition,
+    MaritimeLayersProps,
     ShipPositionDatum,
     ShipLabelDatum,
-    EezBoundary,
     RadarCircleDatum,
     TripDatum,
   } from '~/types/defense-maritime';
   import { useDeckLayers } from '@geoql/v-maplibre/deck.gl';
 
-  const props = defineProps<{
-    ships: Ship[];
-    positions: Record<string, ShipPosition>;
-    eezBoundary: EezBoundary;
-    radars: {
-      id: string;
-      name: string;
-      position: [number, number];
-      rangeKm: number;
-    }[];
-    radarCircles: RadarCircleDatum[];
-    tripData: TripDatum[];
-    loopedTime: number;
-  }>();
+  const props = defineProps<MaritimeLayersProps>();
 
   let pathLayerClass: typeof import('@deck.gl/layers').PathLayer | null = null;
   let polygonLayerClass: typeof import('@deck.gl/layers').PolygonLayer | null =

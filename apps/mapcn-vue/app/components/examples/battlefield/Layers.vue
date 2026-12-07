@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import type {
+    BattlefieldLayersProps,
     BattlefieldUnit,
     ElevatedPath,
     ElevatedPosition,
@@ -10,12 +11,7 @@
     VLayerDeckglTrips,
   } from '@geoql/v-maplibre/deck.gl';
 
-  const props = defineProps<{
-    paths: ElevatedPath[];
-    currentTime: number;
-    positions: ElevatedPosition[];
-    labelsVisible: boolean;
-  }>();
+  const props = defineProps<BattlefieldLayersProps>();
 
   const UNITS_MAP: Record<string, BattlefieldUnit> = {
     alpha: {

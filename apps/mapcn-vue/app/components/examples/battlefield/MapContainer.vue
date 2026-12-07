@@ -1,7 +1,6 @@
 <script setup lang="ts">
   import type {
-    BattlefieldPath,
-    BattlefieldPosition,
+    BattlefieldMapContainerProps,
     ElevatedPath,
     ElevatedPosition,
   } from '~/types/defense-terrain';
@@ -19,11 +18,7 @@
     SkySpecification,
   } from 'maplibre-gl';
 
-  const props = defineProps<{
-    paths: BattlefieldPath[];
-    currentTime: number;
-    positions: BattlefieldPosition[];
-  }>();
+  const props = defineProps<BattlefieldMapContainerProps>();
 
   const mapId = useId();
   const mapInstance = ref<MapLibreMap | null>(null);

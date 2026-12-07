@@ -1,22 +1,15 @@
 <script setup lang="ts">
   import type {
     Sensor,
+    SensorNetworkLayersEmits,
+    SensorNetworkLayersProps,
     ThreatEvent,
-    CoverageZone,
   } from '~/types/defense-sensor';
   import { useDeckLayers } from '@geoql/v-maplibre/deck.gl';
 
-  const props = defineProps<{
-    sensors: Sensor[];
-    threats: ThreatEvent[];
-    coverageZones: CoverageZone[];
-    radiusMultiplier: number;
-    pulseTime: number;
-  }>();
+  const props = defineProps<SensorNetworkLayersProps>();
 
-  const emit = defineEmits<{
-    threatClick: [threat: ThreatEvent];
-  }>();
+  const emit = defineEmits<SensorNetworkLayersEmits>();
 
   let scatterplotLayerClass:
     | typeof import('@deck.gl/layers').ScatterplotLayer

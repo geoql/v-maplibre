@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import type {
-    Chokepoint,
+    ChokepointsMapContainerProps,
     VesselPosition,
     StsEventDatum,
     LanePathDatum,
@@ -8,16 +8,7 @@
   import type { Map as MaplibreMap } from 'maplibre-gl';
   import { VMap, VControlNavigation, VControlScale } from '@geoql/v-maplibre';
 
-  const props = defineProps<{
-    chokepoint: Chokepoint;
-    vesselPositions: VesselPosition[];
-    stsEventData: StsEventDatum[];
-    lanePath: LanePathDatum;
-    loopedTime: number;
-    hexagonRadius: number;
-    elevationScale: number;
-    showSts: boolean;
-  }>();
+  const props = defineProps<ChokepointsMapContainerProps>();
 
   const mapId = useId();
   const { mapStyle } = useMapStyle();

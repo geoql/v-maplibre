@@ -1,9 +1,10 @@
 <script setup lang="ts">
-  import type { ConvoyDetails, CargoType } from '~/types/defense-convoy';
+  import type {
+    ConvoyStatusPanelProps,
+    CargoType,
+  } from '~/types/defense-convoy';
 
-  defineProps<{
-    details: ConvoyDetails;
-  }>();
+  defineProps<ConvoyStatusPanelProps>();
 
   const CARGO_ICONS: Record<CargoType, string> = {
     ammo: 'lucide:package',

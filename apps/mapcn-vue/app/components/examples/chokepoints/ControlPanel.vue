@@ -1,28 +1,14 @@
 <script setup lang="ts">
   import type {
+    ChokepointsControlPanelEmits,
+    ChokepointsControlPanelProps,
     Chokepoint,
     ChokepointStats,
   } from '~/types/maritime-chokepoints';
 
-  const props = defineProps<{
-    chokepoints: Chokepoint[];
-    selectedId: string;
-    showSts: boolean;
-    hexagonRadius: number;
-    elevationScale: number;
-    isPlaying: boolean;
-    stats: ChokepointStats;
-  }>();
+  const props = defineProps<ChokepointsControlPanelProps>();
 
-  const emit = defineEmits<{
-    selectChokepoint: [id: string];
-    toggleSts: [];
-    setHexagonRadius: [value: number];
-    setElevationScale: [value: number];
-    play: [];
-    pause: [];
-    reset: [];
-  }>();
+  const emit = defineEmits<ChokepointsControlPanelEmits>();
 
   function handleHexagonRadius(value: number[] | undefined): void {
     emit('setHexagonRadius', value?.[0] ?? props.hexagonRadius);

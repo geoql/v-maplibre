@@ -29,6 +29,7 @@
     setSpeed,
     selectConvoy,
     cleanup,
+    codeExample,
   } = useConvoyTracker();
   function handleSelectConvoy(convoyId: string): void {
     selectConvoy(selectedConvoyId.value === convoyId ? null : convoyId);
@@ -41,26 +42,6 @@
   onUnmounted(() => {
     cleanup();
   });
-
-  const SCRIPT_END = '</' + 'script>';
-  const SCRIPT_START = '<' + 'script setup lang="ts">';
-
-  const codeExample = `${SCRIPT_START}
-  import { VMap, VControlNavigation } from '@geoql/v-maplibre';
-
-  const colorMode = useColorMode();
-  const mapStyle = computed(() =>
-    colorMode.value === 'dark'
-      ? 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json'
-      : 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json',
-  );
-  ${SCRIPT_END}
-
-  <template>
-    <VMap :options="{ style: mapStyle, center: [72.0, 26.3], zoom: 8 }">
-      <VControlNavigation position="top-right" />
-    </VMap>
-  </template>`;
 </script>
 
 <template>

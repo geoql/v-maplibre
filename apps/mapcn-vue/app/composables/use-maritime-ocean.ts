@@ -188,6 +188,24 @@ function buildStreamlineTrips(samples: CurrentSample[]): TripStreamline[] {
 const ARC_POINTS = 400;
 const BASE_LOOP_SECONDS = 120;
 
+/** The code sample that the example page shows. */
+const CODE_EXAMPLE = `<script setup lang="ts">
+  import { VMap } from '@geoql/v-maplibre';
+
+  const colorMode = useColorMode();
+  const mapStyle = computed(() =>
+    colorMode.value === 'dark'
+      ? 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json'
+      : 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json',
+  );
+  </script>
+
+  <template>
+    <VMap :options="{ style: mapStyle, center: [69, 14], zoom: 5 }">
+      <!-- SST + Current layers via useMaritimeOcean composable -->
+    </VMap>
+  </template>`;
+
 export function useMaritimeOcean() {
   const oceanGrid = ref<OceanGridCell[]>(buildOceanGrid());
   const currentSamples = ref<CurrentSample[]>(buildCurrentSamples());
@@ -289,5 +307,6 @@ export function useMaritimeOcean() {
     pause,
     reset,
     cleanup,
+    codeExample: CODE_EXAMPLE,
   };
 }

@@ -58,3 +58,50 @@ export interface ZoneDatum {
   alertLevel: ZoneAlertLevel;
   name: string;
 }
+
+/** One row of the layer toggle list. */
+export interface BorderLayerItem {
+  key: BorderLayerName;
+  label: string;
+  icon: string;
+}
+
+/** Props of `examples/border-surveillance/ControlPanel.vue`. */
+export interface BorderSurveillanceControlPanelProps {
+  visibleLayers: Set<BorderLayerName>;
+  isPlaying: boolean;
+  speed: number;
+  intrusionZones: IntrusionZone[];
+  cameraCount: number;
+}
+
+/** Events of `examples/border-surveillance/ControlPanel.vue`. */
+export interface BorderSurveillanceControlPanelEmits {
+  toggleLayer: [layer: BorderLayerName];
+  play: [];
+  pause: [];
+  setSpeed: [speed: number];
+}
+
+/** Props of `examples/border-surveillance/MapContainer.vue`. */
+export interface BorderSurveillanceMapContainerProps {
+  borderLine: [number, number][];
+  cameras: BorderCamera[];
+  patrols: BorderPatrolRoute[];
+  positions: Record<string, BorderPatrolPosition>;
+  intrusionZones: IntrusionZone[];
+  visibleLayers: Set<BorderLayerName>;
+  loopedTime: number;
+  isPlaying: boolean;
+}
+
+/** Props of `examples/border-surveillance/Layers.vue`. */
+export type BorderSurveillanceLayersProps = Omit<
+  BorderSurveillanceMapContainerProps,
+  'isPlaying'
+>;
+
+/** Props of `examples/border-surveillance/AlertBanner.vue`. */
+export interface BorderSurveillanceAlertBannerProps {
+  activeAlerts: number;
+}

@@ -1,19 +1,8 @@
 <script setup lang="ts">
-  import type { ConvoyUnit, ConvoyCheckpoint } from '~/types/defense-convoy';
+  import type { ConvoyMapContainerProps } from '~/types/defense-convoy';
   import { VMap, VControlNavigation, VControlScale } from '@geoql/v-maplibre';
 
-  defineProps<{
-    convoys: ConvoyUnit[];
-    routes: {
-      convoyId: string;
-      path: [number, number][];
-      timestamps: number[];
-    }[];
-    positions: Record<string, { lng: number; lat: number }>;
-    activeCheckpoints: ConvoyCheckpoint[];
-    loopedTime: number;
-    selectedConvoyId: string | null;
-  }>();
+  defineProps<ConvoyMapContainerProps>();
 
   const mapId = useId();
   const { mapStyle } = useMapStyle();

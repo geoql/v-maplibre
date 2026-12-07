@@ -1,7 +1,8 @@
 <script setup lang="ts">
   import type {
     OceanGridCell,
-    CurrentSample,
+    OceanLayersProps,
+    OceanLegendLabel,
     TripStreamline,
   } from '~/types/maritime-ocean';
   import type { Position, Color } from '@deck.gl/core';
@@ -12,22 +13,9 @@
     VLayerDeckglText,
   } from '@geoql/v-maplibre/deck.gl';
 
-  const props = defineProps<{
-    oceanGrid: OceanGridCell[];
-    currentSamples: CurrentSample[];
-    streamlineTrips: TripStreamline[];
-    showSst: boolean;
-    showCurrents: boolean;
-    sstOpacity: number;
-    loopedTime: number;
-  }>();
+  const props = defineProps<OceanLayersProps>();
 
-  interface LegendLabel {
-    position: Position;
-    text: string;
-  }
-
-  const legendLabels: LegendLabel[] = [
+  const legendLabels: OceanLegendLabel[] = [
     { position: [60.5, 5.2], text: '22°C' },
     { position: [65.5, 5.2], text: '24°C' },
     { position: [70.5, 5.2], text: '27°C' },
@@ -65,12 +53,12 @@
     ];
   }
 
-  function getLabelPosition(d: unknown): Position {
-    return (d as LegendLabel).position;
+  function getLabelPosition(d: OceanLegendLabel): Position {
+    return d.position;
   }
 
-  function getLabelText(d: unknown): string {
-    return (d as LegendLabel).text;
+  function getLabelText(d: OceanLegendLabel): string {
+    return d.text;
   }
 </script>
 

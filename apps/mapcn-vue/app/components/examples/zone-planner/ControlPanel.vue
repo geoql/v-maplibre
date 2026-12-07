@@ -1,28 +1,16 @@
 <script setup lang="ts">
   import type {
-    DangerZone,
-    DrawMode,
+    ZonePlannerControlPanelEmits,
+    ZonePlannerControlPanelProps,
     ZoneType,
+    ZoneTypeOption,
   } from '~/types/defense-zone-planner';
 
-  defineProps<{
-    zones: DangerZone[];
-    drawMode: DrawMode;
-    activeZoneType: ZoneType;
-  }>();
+  defineProps<ZonePlannerControlPanelProps>();
 
-  const emit = defineEmits<{
-    setMode: [mode: DrawMode];
-    setZoneType: [type: ZoneType];
-    removeZone: [id: string];
-    clearAll: [];
-  }>();
+  const emit = defineEmits<ZonePlannerControlPanelEmits>();
 
-  const ZONE_TYPE_OPTIONS: {
-    value: ZoneType;
-    label: string;
-    dotClass: string;
-  }[] = [
+  const ZONE_TYPE_OPTIONS: ZoneTypeOption[] = [
     { value: 'minefield', label: 'Minefield', dotClass: 'bg-red-500' },
     { value: 'restricted', label: 'Restricted', dotClass: 'bg-orange-500' },
     { value: 'hazard', label: 'Hazard', dotClass: 'bg-yellow-500' },

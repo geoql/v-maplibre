@@ -1,19 +1,11 @@
 <script setup lang="ts">
   import type {
-    BattlefieldUnit,
+    BattlefieldControlPanelEmits,
+    BattlefieldControlPanelProps,
     MilitaryUnitType,
-    MissionPhaseInfo,
   } from '~/types/defense-terrain';
 
-  const props = defineProps<{
-    isPlaying: boolean;
-    speed: number;
-    progress: number;
-    missionPhases: MissionPhaseInfo[];
-    currentPhase: MissionPhaseInfo;
-    units: BattlefieldUnit[];
-    activeUnitTypes: Set<MilitaryUnitType>;
-  }>();
+  const props = defineProps<BattlefieldControlPanelProps>();
 
   // Stable per-unit style objects so the v-for does not allocate on re-render
   const unitRows = computed(() =>
@@ -23,14 +15,7 @@
     })),
   );
 
-  const emit = defineEmits<{
-    play: [];
-    pause: [];
-    reset: [];
-    setSpeed: [speed: number];
-    seek: [pct: number];
-    toggleUnit: [type: MilitaryUnitType];
-  }>();
+  const emit = defineEmits<BattlefieldControlPanelEmits>();
 
   const speedOptions = [0.5, 1, 2, 4];
 

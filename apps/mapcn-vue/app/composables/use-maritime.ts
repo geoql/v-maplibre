@@ -271,6 +271,24 @@ function buildTripData(ships: Ship[]): TripDatum[] {
   });
 }
 
+/** The code sample that the example page shows. */
+const CODE_EXAMPLE = `<script setup lang="ts">
+  import { VMap, VControlNavigation } from '@geoql/v-maplibre';
+
+  const colorMode = useColorMode();
+  const mapStyle = computed(() =>
+    colorMode.value === 'dark'
+      ? 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json'
+      : 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json',
+  );
+  </script>
+
+  <template>
+    <VMap :options="{ style: mapStyle, center: [73.5, 14.5], zoom: 6 }">
+      <VControlNavigation position="top-right" />
+    </VMap>
+  </template>`;
+
 export function useMaritime() {
   const ships = ref<Ship[]>([...SHIPS]);
   const radars = ref<CoastalRadar[]>([...RADARS]);
@@ -452,5 +470,6 @@ export function useMaritime() {
     pause,
     reset,
     cleanup,
+    codeExample: CODE_EXAMPLE,
   };
 }

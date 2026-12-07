@@ -1,15 +1,14 @@
 <script setup lang="ts">
-  import type { DangerZone } from '~/types/defense-zone-planner';
+  import type {
+    ZonePlannerMapContainerEmits,
+    ZonePlannerMapContainerProps,
+  } from '~/types/defense-zone-planner';
   import type { Map as MaplibreMap } from 'maplibre-gl';
   import { VMap, VControlNavigation, VControlScale } from '@geoql/v-maplibre';
 
-  defineProps<{
-    zones: DangerZone[];
-  }>();
+  defineProps<ZonePlannerMapContainerProps>();
 
-  const emit = defineEmits<{
-    mapLoaded: [map: MaplibreMap];
-  }>();
+  const emit = defineEmits<ZonePlannerMapContainerEmits>();
 
   const mapId = useId();
   const { mapStyle } = useMapStyle();

@@ -1,29 +1,18 @@
 <script setup lang="ts">
-  import type { ShipType, MaritimeStats } from '~/types/defense-maritime';
+  import type {
+    MaritimeControlPanelEmits,
+    MaritimeControlPanelProps,
+    MaritimeShipTypeConfig,
+    ShipType,
+  } from '~/types/defense-maritime';
 
-  defineProps<{
-    activeShipTypes: Set<ShipType>;
-    isPlaying: boolean;
-    speed: number;
-    stats: MaritimeStats;
-  }>();
+  defineProps<MaritimeControlPanelProps>();
 
-  const emit = defineEmits<{
-    play: [];
-    pause: [];
-    reset: [];
-    setSpeed: [speed: number];
-    toggleShipType: [type: ShipType];
-  }>();
+  const emit = defineEmits<MaritimeControlPanelEmits>();
 
   const speedOptions = [0.5, 1, 2, 4];
 
-  const shipTypeConfig: {
-    type: ShipType;
-    label: string;
-    icon: string;
-    color: string;
-  }[] = [
+  const shipTypeConfig: MaritimeShipTypeConfig[] = [
     {
       type: 'naval',
       label: 'Naval',
