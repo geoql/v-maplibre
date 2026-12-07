@@ -4,8 +4,12 @@
    * with a drag handle on phones, and (with `peek`) a one-row bar when the
    * sheet is closed so the map keeps most of the screen.
    *
-   * Place it inside the element that holds the map; that element must be
-   * `position: relative`. The panel does not need a `VMap` parent.
+   * Place it after the map, inside the element that holds the map; that
+   * element must be `position: relative`. The panel does not need a `VMap`
+   * parent.
+   *
+   * On wide screens the panel stays open and has no close button, unless it
+   * can be closed there: `default-open` is `false`, or `v-model:open` is used.
    */
   import { computed, nextTick, ref, toRef, useId, watch } from 'vue';
   import { useMapPanel } from './useMapPanel';
@@ -15,7 +19,10 @@
     defineProps<{
       /** Header text. Use the `header` slot for custom markup. */
       title?: string;
-      /** Open on wide screens at start. Phones start closed (or peek). */
+      /**
+       * Open on wide screens at start. Phones start closed (or peek). With
+       * `false`, the wide-screen panel also gets a close button.
+       */
       defaultOpen?: boolean;
       /** On phones, show a one-row bar when the sheet is closed. */
       peek?: boolean;
@@ -49,21 +56,46 @@
   const panel = useMapPanel({
     defaultOpen: toRef(props, 'defaultOpen'),
     peek: toRef(props, 'peek'),
-    breakpoint: props.breakpoint,
+    breakpoint: () => props.breakpoint,
     open: openModel,
   });
   const { isMobile, state, handleListeners } = panel;
+
+  // A panel that the user can open, the user can close. Phones always can.
+  // Wide screens can when the panel does not just stay open.
+  const canClose = computed(
+    () => isMobile.value || !props.defaultOpen || openModel.value !== undefined,
+  );
 
   const panelId = `v-map-panel-${useId()}`;
   const sheetRef = ref<HTMLElement | null>(null);
   const openerRef = ref<HTMLElement | null>(null);
 
   const sideStyle = computed(() => ({ '--v-map-panel-width': props.width }));
+  const panelClass = computed(() => [
+    isMobile.value ? 'is-sheet' : 'is-side',
+    { 'is-right': !isMobile.value && props.side === 'right' },
+  ]);
 
-  // Move focus into the sheet when the user opens it and back to the
-  // opener when it closes, so keyboard and screen-reader users follow it.
+  // A change of layout (a resize across the breakpoint, or the first read of
+  // the viewport after hydration) also changes the state. That is not the
+  // user's action, so it must not move focus.
+  let layoutChanged = false;
+  watch(
+    isMobile,
+    () => {
+      layoutChanged = true;
+      void nextTick(() => {
+        layoutChanged = false;
+      });
+    },
+    { flush: 'sync' },
+  );
+
+  // Move focus into the panel when it opens and back to the opener when it
+  // closes, so keyboard and screen-reader users follow it.
   watch(state, async (next, previous) => {
-    if (!isMobile.value) return;
+    if (layoutChanged) return;
     await nextTick();
     if (next === 'open') sheetRef.value?.focus();
     else if (previous === 'open') openerRef.value?.focus();
@@ -131,10 +163,7 @@
         :id="panelId"
         ref="sheetRef"
         class="v-map-panel"
-        :class="[
-          isMobile ? 'is-sheet' : 'is-side',
-          { 'is-right': !isMobile && side === 'right' },
-        ]"
+        :class="panelClass"
         :style="sideStyle"
         :aria-label="title || undefined"
         tabindex="-1"
@@ -152,14 +181,14 @@
           <span class="v-map-panel-sr-only">{{ closeLabel }}</span>
         </button>
         <div
-          v-if="title || $slots.header || isMobile"
+          v-if="title || $slots.header || canClose"
           class="v-map-panel-header"
         >
           <slot name="header">
             <h3 v-if="title" class="v-map-panel-title">{{ title }}</h3>
           </slot>
           <button
-            v-if="isMobile"
+            v-if="canClose"
             type="button"
             class="v-map-panel-close"
             @click="panel.close"
@@ -295,12 +324,17 @@
     left: 0;
     right: 0;
     bottom: 0;
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
     align-items: stretch;
     gap: 0.25rem;
     width: 100%;
-    padding: 0.375rem 1rem calc(0.625rem + env(safe-area-inset-bottom, 0));
+    min-height: calc(
+      var(--v-map-panel-peek-height, 2.875rem) +
+        env(safe-area-inset-bottom, 0px)
+    );
+    padding: 0.375rem 1rem calc(0.625rem + env(safe-area-inset-bottom, 0px));
     border-width: 1px 0 0;
     border-radius: var(--radius, 0.5rem) var(--radius, 0.5rem) 0 0;
     text-align: left;
@@ -343,12 +377,27 @@
     background: var(--color-border, #e5e7eb);
   }
 
+  /*
+   * The peek bar sits on the bottom edge of the map. Lift the bottom map
+   * controls (scale, attribution) above it, so that they stay in view. This
+   * needs the panel to follow the map element in the same parent.
+   */
+  .maplibregl-map:has(~ .v-map-panel-root > .v-map-panel-peek)
+    :is(.maplibregl-ctrl-bottom-left, .maplibregl-ctrl-bottom-right) {
+    bottom: calc(
+      var(--v-map-panel-peek-height, 2.875rem) +
+        env(safe-area-inset-bottom, 0px)
+    );
+  }
+
   .v-map-panel-close {
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
     width: 1.75rem;
     height: 1.75rem;
+    margin-left: auto;
     padding: 0;
     border: 0;
     border-radius: calc(var(--radius, 0.5rem) - 2px);

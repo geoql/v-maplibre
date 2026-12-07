@@ -22,7 +22,7 @@ export interface UseMapPanelOptions {
   /** On phones, show a one-row bar instead of a button when closed. Default `false`. */
   peek?: MaybeRefOrGetter<boolean>;
   /** Width in px from which the side panel is used. Below it, the bottom sheet. Default `768`. */
-  breakpoint?: number;
+  breakpoint?: MaybeRefOrGetter<number>;
   /** Controlled state. `undefined` lets the composable keep its own state. */
   open?: Ref<boolean | undefined>;
 }
@@ -30,11 +30,15 @@ export interface UseMapPanelOptions {
 export interface MapPanelHandleListeners {
   onPointerdown: (event: PointerEvent) => void;
   onPointerup: (event: PointerEvent) => void;
+  onPointercancel: () => void;
   onClick: () => void;
 }
 
 export interface UseMapPanelReturn {
-  /** `true` below the breakpoint (bottom sheet layout). */
+  /**
+   * `true` below the breakpoint (bottom sheet layout). With server-side
+   * rendering it is `false` on the server and until the component mounts.
+   */
   isMobile: Readonly<Ref<boolean>>;
   /** `true` when the panel or the expanded sheet shows. */
   isOpen: WritableComputedRef<boolean>;

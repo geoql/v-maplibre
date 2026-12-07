@@ -7,7 +7,8 @@ import {
   vi,
 } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
-import { defineComponent, h, nextTick, ref } from 'vue';
+import { createSSRApp, defineComponent, h, nextTick, ref } from 'vue';
+import { renderToString } from 'vue/server-renderer';
 import VMapPanel from '../../src/panel/VMapPanel.vue';
 import { useMapPanel } from '../../src/panel/useMapPanel';
 import type { UseMapPanelReturn } from '../../src/panel/types';
@@ -131,6 +132,33 @@ describe('useMapPanel', () => {
     expect(mountComposable({ breakpoint: 1024 }).isMobile.value).toBe(true);
   });
 
+  it('follows a breakpoint that changes', async () => {
+    installMatchMedia(900);
+    const breakpoint = ref(768);
+    const panel = mountComposable({ breakpoint });
+    expect(panel.isMobile.value).toBe(false);
+    breakpoint.value = 1024;
+    await nextTick();
+    expect(panel.isMobile.value).toBe(true);
+  });
+
+  it('stops following the viewport after unmount', async () => {
+    const media = installMatchMedia(1440);
+    let panel: UseMapPanelReturn | undefined;
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          panel = useMapPanel();
+          return () => h('div');
+        },
+      }),
+    );
+    wrapper.unmount();
+    media.resize(393);
+    await nextTick();
+    expect(panel?.isMobile.value).toBe(false);
+  });
+
   it('follows the viewport until the user toggles', async () => {
     const media = installMatchMedia(1440);
     const panel = mountComposable();
@@ -192,6 +220,46 @@ describe('useMapPanel', () => {
       panel.handleListeners.onClick();
       expect(panel.state.value).toBe('open');
     });
+
+    // A mouse that leaves the handle ends its drag on another element, so
+    // the handle must keep the pointer.
+    it('keeps the pointer on the handle while it drags', () => {
+      installMatchMedia(393);
+      const panel = mountComposable({ peek: true });
+      const handle = document.createElement('button');
+      const setPointerCapture = vi.fn();
+      handle.setPointerCapture = setPointerCapture;
+      panel.handleListeners.onPointerdown({
+        clientY: 800,
+        pointerId: 7,
+        currentTarget: handle,
+      } as unknown as PointerEvent);
+      expect(setPointerCapture).toHaveBeenCalledWith(7);
+    });
+
+    it('forgets a drag that the browser cancels', () => {
+      installMatchMedia(393);
+      const panel = mountComposable({ peek: true });
+      panel.handleListeners.onPointerdown(pointer(800));
+      panel.handleListeners.onPointercancel();
+      panel.handleListeners.onPointerup(pointer(700));
+      expect(panel.state.value).toBe('peek');
+    });
+
+    // A touch drag sends no click. A key press on the handle later is a
+    // click with no pointer, and it must still toggle.
+    it('toggles on a key press after a touch drag', () => {
+      vi.useFakeTimers();
+      installMatchMedia(393);
+      const panel = mountComposable({ peek: true });
+      panel.handleListeners.onPointerdown(pointer(800));
+      panel.handleListeners.onPointerup(pointer(740));
+      expect(panel.state.value).toBe('open');
+      vi.runAllTimers();
+      panel.handleListeners.onClick();
+      expect(panel.state.value).toBe('peek');
+      vi.useRealTimers();
+    });
   });
 });
 
@@ -215,6 +283,89 @@ describe('VMapPanel', () => {
     expect(wrapper.find('.v-map-panel-title').text()).toBe('Layers');
     expect(wrapper.find('.content').text()).toBe('Body');
     expect(wrapper.find('.v-map-panel-toggle').exists()).toBe(false);
+    // It stays open on a wide screen, so it has no close button.
+    expect(wrapper.find('.v-map-panel-close').exists()).toBe(false);
+  });
+
+  it('can be opened and closed again on desktop when it starts closed', async () => {
+    installMatchMedia(1440);
+    const wrapper = mount(VMapPanel, {
+      props: { title: 'Layers', defaultOpen: false },
+      slots: { default: '<p class="content">Body</p>' },
+      attachTo: document.body,
+    });
+    expect(wrapper.find('.content').exists()).toBe(false);
+
+    await wrapper.find('.v-map-panel-toggle').trigger('click');
+    await nextTick();
+    expect(wrapper.find('.content').exists()).toBe(true);
+    expect(document.activeElement).toBe(wrapper.find('.v-map-panel').element);
+
+    await wrapper.find('.v-map-panel-close').trigger('click');
+    await nextTick();
+    expect(wrapper.find('.content').exists()).toBe(false);
+    expect(document.activeElement).toBe(
+      wrapper.find('.v-map-panel-toggle').element,
+    );
+    wrapper.unmount();
+  });
+
+  it('gets a close button on desktop when v-model:open controls it', () => {
+    installMatchMedia(1440);
+    const wrapper = mount(VMapPanel, { props: { open: true } });
+    expect(wrapper.find('.v-map-panel-close').exists()).toBe(true);
+  });
+
+  it('keeps focus where it is when the layout changes', async () => {
+    const media = installMatchMedia(1440);
+    const input = document.createElement('input');
+    document.body.append(input);
+    const wrapper = mount(VMapPanel, {
+      props: { title: 'Layers' },
+      attachTo: document.body,
+    });
+    input.focus();
+    media.resize(393);
+    await nextTick();
+    await nextTick();
+    expect(wrapper.find('.v-map-panel-toggle').exists()).toBe(true);
+    expect(document.activeElement).toBe(input);
+    wrapper.unmount();
+  });
+
+  // The server has no viewport: it renders the wide layout. A phone must
+  // hydrate that HTML as it is, then switch to the phone layout.
+  it('hydrates server HTML on a phone with no mismatch', async () => {
+    const Page = defineComponent({
+      render: () =>
+        h(VMapPanel, { title: 'Layers', peek: true }, () => h('p', 'Body')),
+    });
+    installMatchMedia(1440);
+    const html = await renderToString(createSSRApp(Page));
+    expect(html).toContain('is-side');
+
+    installMatchMedia(393);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const container = document.createElement('div');
+    container.innerHTML = html;
+    document.body.append(container);
+    const app = createSSRApp(Page);
+    app.mount(container);
+    const mismatches = [...warn.mock.calls, ...error.mock.calls].filter(
+      (call) => /hydrat/i.test(String(call[0])),
+    );
+    warn.mockRestore();
+    error.mockRestore();
+    expect(mismatches).toEqual([]);
+
+    // After mount the real viewport is read. The side panel leaves through
+    // its transition, so wait for it.
+    await vi.waitFor(() => {
+      expect(container.querySelector('.v-map-panel-peek')).not.toBeNull();
+      expect(container.querySelector('.v-map-panel')).toBeNull();
+    });
+    app.unmount();
   });
 
   it('places the side panel on the right when side is right', () => {

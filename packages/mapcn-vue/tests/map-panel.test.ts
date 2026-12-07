@@ -31,6 +31,26 @@ describe('registry MapPanel', () => {
     expect(wrapper.find('section').classes()).toContain('w-72');
     expect(wrapper.find('h3').text()).toBe('Layers');
     expect(wrapper.find('.content').exists()).toBe(true);
+    // It stays open on a wide screen, so it has no close button.
+    expect(wrapper.find('section button').exists()).toBe(false);
+  });
+
+  it('can be opened and closed again on a 1440px screen when it starts closed', async () => {
+    setViewportWidth(1440);
+    const wrapper = mount(MapPanel, {
+      props: { title: 'Layers', defaultOpen: false, closeLabel: 'Close it' },
+      slots: { default: '<p class="content">Body</p>' },
+    });
+    expect(wrapper.find('section').exists()).toBe(false);
+
+    await wrapper.get('button[aria-expanded="false"]').trigger('click');
+    expect(wrapper.find('.content').exists()).toBe(true);
+
+    const close = wrapper.get('section button');
+    expect(close.text()).toBe('Close it');
+    await close.trigger('click');
+    expect(wrapper.find('section').exists()).toBe(false);
+    expect(wrapper.find('button[aria-expanded="false"]').exists()).toBe(true);
   });
 
   it('starts as a one-row peek bar on a 393px phone and opens on tap', async () => {

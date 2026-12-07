@@ -4,7 +4,11 @@
    * drag handle on phones. With `peek`, the closed sheet is a one-row bar so
    * the map keeps most of the screen.
    *
-   * Place it inside the element that holds the map (`relative`).
+   * Place it after the map, inside the element that holds the map
+   * (`relative`).
+   *
+   * On wide screens the panel stays open and has no close button, unless it
+   * can be closed there: `default-open` is `false`, or `v-model:open` is used.
    */
   import { computed, nextTick, ref, toRef, useId, watch } from 'vue';
   import { useMapPanel } from '@geoql/v-maplibre';
@@ -36,10 +40,16 @@
   const panel = useMapPanel({
     defaultOpen: toRef(props, 'defaultOpen'),
     peek: toRef(props, 'peek'),
-    breakpoint: props.breakpoint,
+    breakpoint: () => props.breakpoint,
     open,
   });
   const { isMobile, state, handleListeners } = panel;
+
+  // A panel that the user can open, the user can close. Phones always can.
+  // Wide screens can when the panel does not just stay open.
+  const canClose = computed(
+    () => isMobile.value || !props.defaultOpen || open.value !== undefined,
+  );
 
   const panelId = `map-panel-${useId()}`;
   const sheetRef = ref<HTMLElement | null>(null);
@@ -53,8 +63,25 @@
         : 'left-4 top-4',
   );
 
+  // A change of layout (a resize across the breakpoint, or the first read of
+  // the viewport after hydration) also changes the state. That is not the
+  // user's action, so it must not move focus.
+  let layoutChanged = false;
+  watch(
+    isMobile,
+    () => {
+      layoutChanged = true;
+      void nextTick(() => {
+        layoutChanged = false;
+      });
+    },
+    { flush: 'sync' },
+  );
+
+  // Move focus into the panel when it opens and back to the opener when it
+  // closes, so keyboard and screen-reader users follow it.
   watch(state, async (next, previous) => {
-    if (!isMobile.value) return;
+    if (layoutChanged) return;
     await nextTick();
     if (next === 'open') sheetRef.value?.focus();
     else if (previous === 'open') openerRef.value?.focus();
@@ -96,7 +123,8 @@
     v-if="state === 'peek'"
     ref="openerRef"
     type="button"
-    class="absolute inset-x-0 bottom-0 z-30 flex w-full touch-none flex-col gap-1 rounded-t-md border-t border-border bg-background px-4 pt-1.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] text-left focus-visible:outline-2 focus-visible:outline-ring"
+    data-map-panel-peek
+    class="absolute inset-x-0 bottom-0 z-30 flex min-h-[calc(2.875rem+env(safe-area-inset-bottom,0px))] w-full touch-none flex-col gap-1 rounded-t-md border-t border-border bg-background px-4 pt-1.5 pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))] text-left focus-visible:outline-2 focus-visible:outline-ring"
     :aria-expanded="false"
     :aria-controls="panelId"
     v-bind="handleListeners"
@@ -207,17 +235,54 @@
         </div>
       </template>
       <template v-else>
-        <div v-if="title || $slots.header" class="mb-3">
+        <div
+          v-if="title || $slots.header || canClose"
+          class="mb-3 flex items-center justify-between gap-2"
+        >
           <slot name="header">
             <h3
+              v-if="title"
               class="font-mono text-[11px] font-medium uppercase tracking-wider text-muted-foreground"
             >
               {{ title }}
             </h3>
           </slot>
+          <button
+            v-if="canClose"
+            type="button"
+            class="ml-auto flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            @click="panel.close"
+          >
+            <svg
+              class="size-4"
+              viewBox="0 0 16 16"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M4 4l8 8M12 4l-8 8"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+              />
+            </svg>
+            <span class="sr-only">{{ closeLabel }}</span>
+          </button>
         </div>
         <slot></slot>
       </template>
     </section>
   </Transition>
 </template>
+
+<style>
+  /*
+   * The peek bar sits on the bottom edge of the map. Lift the bottom map
+   * controls (scale, attribution) above it, so that they stay in view. This
+   * needs the panel to follow the map element in the same parent.
+   */
+  .maplibregl-map:has(~ [data-map-panel-peek])
+    :is(.maplibregl-ctrl-bottom-left, .maplibregl-ctrl-bottom-right) {
+    bottom: calc(2.875rem + env(safe-area-inset-bottom, 0px));
+  }
+</style>
