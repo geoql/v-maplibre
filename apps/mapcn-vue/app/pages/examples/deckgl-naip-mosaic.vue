@@ -6,26 +6,14 @@
     VControlLegend,
   } from '@geoql/v-maplibre';
   import { VLayerMosaic } from '@geoql/v-maplibre/geotiff';
-  import type { CategoryLegendItem } from '@geoql/v-maplibre';
-  import type {
-    MosaicSource,
-    MosaicRenderMode,
-  } from '@geoql/v-maplibre/geotiff';
-  import type { Map } from 'maplibre-gl';
-  import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-  } from '#shell/components/ui/select';
-  import { Slider } from '#shell/components/ui/slider';
 
   usePageGeo({
     title: 'NAIP Mosaic - mapcn-vue Examples',
     description:
       'Client-side COG mosaic of NAIP imagery from Microsoft Planetary Computer with multiple render modes.',
   });
+
+  const { mapStyle } = useMapStyle();
 
   defineOgImage('SiteDoc', {
     title: 'NAIP Mosaic',
@@ -34,148 +22,22 @@
     category: 'deck.gl',
   });
 
-  const { mapStyle } = useMapStyle();
-  const mapId = useId();
-  const mapInstance = shallowRef<Map | null>(null);
-  const onMapLoaded = (map: Map) => {
-    mapInstance.value = map;
-  };
-
-  // Colorado area bounding box for NAIP query
-  const STAC_BBOX: [number, number, number, number] = [
-    -106.6059, 38.7455, -104.5917, 40.4223,
-  ];
-
-  const mapOptions = computed(() => ({
-    container: `naip-mosaic-example-${mapId}`,
-    style: mapStyle.value,
-    center: [-104.9903, 39.7392] as [number, number],
-    zoom: 10,
-    maxBounds: [
-      [STAC_BBOX[0] - 1, STAC_BBOX[1] - 1],
-      [STAC_BBOX[2] + 1, STAC_BBOX[3] + 1],
-    ] as [[number, number], [number, number]],
-    minZoom: 4,
-  }));
-
-  const renderMode = ref<MosaicRenderMode>('trueColor');
-  const ndviRange = ref<[number, number]>([-1, 1]);
-  const showNdviSlider = computed(() => renderMode.value === 'ndvi');
-  const loading = ref(true);
-  const error = ref<string | null>(null);
-  const stacItems = ref<MosaicSource[]>([]);
-
-  // Fetch STAC items from Microsoft Planetary Computer
-  async function fetchSTACItems() {
-    try {
-      loading.value = true;
-      error.value = null;
-
-      const params = {
-        collections: 'naip',
-        bbox: STAC_BBOX.join(','),
-        filter: JSON.stringify({
-          op: '=',
-          args: [{ property: 'naip:state' }, 'co'],
-        }),
-        'filter-lang': 'cql2-json',
-        datetime: '2023-01-01T00:00:00Z/2023-12-31T23:59:59Z',
-        limit: '1000',
-      };
-
-      const queryString = new URLSearchParams(params).toString();
-      const stacUrl = `https://planetarycomputer.microsoft.com/api/stac/v1/search?${queryString}`;
-
-      const response = await fetch(stacUrl);
-      if (!response.ok)
-        throw new Error(`STAC API error: ${response.statusText}`);
-
-      const data = await response.json();
-      stacItems.value = data.features as MosaicSource[];
-
-      if (stacItems.value.length === 0) {
-        error.value = 'No STAC items found';
-      }
-    } catch (err) {
-      console.error('Error fetching STAC items:', err);
-      error.value = err instanceof Error ? err.message : 'Failed to load';
-    } finally {
-      loading.value = false;
-    }
-  }
-
-  // Fetch STAC items on component mount
-  onMounted(fetchSTACItems);
-
-  function handleSourceLoad(source: MosaicSource) {
-    console.log('Loaded COG:', source.assets.image.href);
-  }
-
-  function handleError(err: Error, source?: MosaicSource) {
-    console.error('Mosaic error:', err, source);
-  }
-
-  const renderModeOptions = [
-    { value: 'trueColor', label: 'True Color' },
-    { value: 'falseColor', label: 'False Color Infrared' },
-    { value: 'ndvi', label: 'NDVI' },
-  ];
-
-  const legendItems: CategoryLegendItem[] = [
-    { value: 'true-color', label: 'True Color (RGB)', color: '#4caf50' },
-    { value: 'false-color', label: 'False Color (NIR)', color: '#e91e63' },
-    { value: 'ndvi', label: 'NDVI Vegetation', color: '#8bc34a' },
-  ];
-
-  function handleNdviRangeUpdate(value: number[] | undefined) {
-    const [min, max] = value ?? [];
-    if (min === undefined || max === undefined) return;
-    ndviRange.value = [min, max];
-  }
-
-  function getRenderModeLabel(value: MosaicRenderMode) {
-    return renderModeOptions.find((opt) => opt.value === value)?.label ?? value;
-  }
-
-  const SCRIPT_END = '</' + 'script>';
-  const SCRIPT_START = '<' + 'script setup lang="ts">';
-
-  const codeExample = `${SCRIPT_START}
-                  import { VMap } from '@geoql/v-maplibre';
-                  import { VLayerMosaic, type MosaicSource, type MosaicRenderMode } from '@geoql/v-maplibre/geotiff';
-
-                  const renderMode = ref<MosaicRenderMode>('trueColor');
-                  const stacItems = ref<MosaicSource[]>([]);
-
-                  // Fetch STAC items from Microsoft Planetary Computer
-                  async function fetchSTACItems() {
-                    const params = {
-                      collections: 'naip',
-                      bbox: '-106.6,38.7,-104.6,40.4',
-                      datetime: '2023-01-01/2023-12-31',
-                      limit: '1000',
-                    };
-
-                    const response = await fetch(
-                      'https://planetarycomputer.microsoft.com/api/stac/v1/search?' +
-                      new URLSearchParams(params)
-                    );
-                    const { features } = await response.json();
-                    stacItems.value = features;
-                  }
-
-                  onMounted(fetchSTACItems);
-                  ${SCRIPT_END}
-
-                  <template>
-                    <VMap :options="mapOptions">
-                      <VLayerMosaic
-                        id="naip-mosaic"
-                        :sources="stacItems"
-                        :render-mode="renderMode"
-                      />
-                    </VMap>
-                  </template>`;
+  const {
+    mapOptions,
+    onMapLoaded,
+    renderMode,
+    ndviRange,
+    showNdviSlider,
+    loading,
+    error,
+    stacItems,
+    legendItems,
+    handleSourceLoad,
+    handleError,
+    updateRenderMode,
+    updateNdviRange,
+    codeExample,
+  } = useNaipMosaicExample();
 </script>
 
 <template>
@@ -218,82 +80,16 @@
         </VMap>
       </ClientOnly>
 
-      <MapPanel title="NAIP Mosaic">
-        <p class="mb-3 text-xs text-muted-foreground">
-          <span v-if="loading">Loading STAC items...</span>
-          <span v-else-if="error" class="text-destructive">{{ error }}</span>
-          <template v-else>
-            Fetched {{ stacItems.length }}
-            <a
-              href="https://stacspec.org/en"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="text-primary hover:underline"
-              >STAC</a
-            >
-            Items from
-            <a
-              href="https://planetarycomputer.microsoft.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="text-primary hover:underline"
-              >Microsoft Planetary Computer</a
-            >.
-          </template>
-        </p>
-        <p class="mb-3 text-xs text-muted-foreground">
-          All imagery is rendered client-side with
-          <strong>no server involved</strong> using
-          <a
-            href="https://github.com/developmentseed/deck.gl-raster"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="font-mono text-primary hover:underline"
-            >@developmentseed/deck.gl-raster</a
-          >.
-        </p>
-
-        <div>
-          <label class="mb-1.5 block text-xs font-medium">Render Mode</label>
-          <Select v-model="renderMode" :disabled="loading">
-            <SelectTrigger class="w-full">
-              <SelectValue :placeholder="getRenderModeLabel(renderMode)" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem
-                v-for="opt in renderModeOptions"
-                :key="opt.value"
-                :value="opt.value"
-              >
-                {{ opt.label }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div v-if="showNdviSlider" class="mt-4">
-          <label class="mb-1.5 block text-xs font-medium">NDVI Range</label>
-          <Slider
-            :model-value="ndviRange"
-            :min="-1"
-            :max="1"
-            :step="0.01"
-            :min-steps-between-thumbs="0.02"
-            class="mt-2"
-            @update:model-value="handleNdviRangeUpdate"
-          />
-          <div
-            class="mt-1.5 flex justify-between text-2xs text-muted-foreground"
-          >
-            <span>-1</span>
-            <span
-              >{{ ndviRange[0].toFixed(2) }} –
-              {{ ndviRange[1].toFixed(2) }}</span
-            >
-            <span>+1</span>
-          </div>
-        </div>
-      </MapPanel>
+      <ExamplesNaipPanel
+        :loading="loading"
+        :error="error"
+        :item-count="stacItems.length"
+        :render-mode="renderMode"
+        :ndvi-range="ndviRange"
+        :show-ndvi-slider="showNdviSlider"
+        @update:render-mode="updateRenderMode"
+        @update:ndvi-range="updateNdviRange"
+      />
     </div>
   </ComponentDemo>
 </template>

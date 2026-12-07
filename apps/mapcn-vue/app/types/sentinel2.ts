@@ -20,3 +20,17 @@ export interface SentinelPreset {
   sources: Record<string, string>;
   composite: { r: string; g?: string; b?: string };
 }
+
+/** Props of `examples/sentinel2/Panel.vue`. */
+export interface Sentinel2PanelProps {
+  scenes: SentinelScene[];
+  presets: SentinelPreset[];
+  sceneId: number;
+  presetId: SentinelPreset['id'];
+}
+
+/** Events of `examples/sentinel2/Panel.vue`. */
+export interface Sentinel2PanelEmits {
+  'update:sceneId': [sceneId: number];
+  'update:presetId': [presetId: SentinelPreset['id']];
+}

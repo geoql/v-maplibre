@@ -28,3 +28,16 @@ export interface AefTileData {
   byteLength: number;
   texture: Texture;
 }
+
+/** Props of `examples/zarr/EcmwfPanel.vue`. */
+export interface ZarrEcmwfPanelProps {
+  loading: boolean;
+  error: string | null;
+  initTimeCount: number;
+  initTimeIdx: number;
+}
+
+/** Events of `examples/zarr/EcmwfPanel.vue`. */
+export interface ZarrEcmwfPanelEmits {
+  'update:initTimeIdx': [initTimeIdx: number];
+}

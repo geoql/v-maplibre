@@ -82,3 +82,35 @@ export const SNOW_PRIORITY_LEGEND: CategoryLegendItem[] = [
   { value: 'H', label: 'Haulster (H)', color: '#fdcb6e', visible: true },
   { value: 'V', label: 'Non-DSNY (V)', color: '#636e72', visible: true },
 ];
+
+/** Props of `examples/nyc-snow/ControlPanel.vue`. */
+export interface NycSnowControlPanelProps {
+  borough: NYCBorough;
+  snowfallRate: number;
+  streetCount: number;
+  totalSnow24h: string;
+  loading: boolean;
+  error: string | null;
+}
+
+/** Events of `examples/nyc-snow/ControlPanel.vue`. */
+export interface NycSnowControlPanelEmits {
+  'update:borough': [value: NYCBorough];
+  'update:snowfallRate': [value: number];
+}
+
+/** Props of `examples/nyc-snow/PlowingPanel.vue`. */
+export interface NycSnowPlowingPanelProps {
+  borough: NYCBorough;
+  snowfallRate: number;
+  streetCount: number;
+  totalSnow24h: string;
+  loading: boolean;
+  error: string | null;
+}
+
+/** Events of `examples/nyc-snow/PlowingPanel.vue`. */
+export interface NycSnowPlowingPanelEmits {
+  'update:borough': [value: NYCBorough];
+  'update:snowfallRate': [value: number];
+}
