@@ -1,14 +1,9 @@
 <script setup lang="ts">
-  import type { Vessel, VesselPosition, TripDatum } from '~/types/maritime-ais';
+  import type { AisGlobeMapContainerProps } from '~/types/maritime-ais';
   import type { Map as MaplibreMap } from 'maplibre-gl';
   import { VMap, VControlNavigation, VControlScale } from '@geoql/v-maplibre';
 
-  defineProps<{
-    vessels: Vessel[];
-    positions: Record<string, VesselPosition>;
-    tripData: TripDatum[];
-    loopedTime: number;
-  }>();
+  defineProps<AisGlobeMapContainerProps>();
 
   const mapId = useId();
   const { mapStyle } = useMapStyle();

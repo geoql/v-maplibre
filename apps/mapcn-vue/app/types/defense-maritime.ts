@@ -56,3 +56,42 @@ export interface TripDatum {
   path: [number, number][];
   timestamps: number[];
 }
+
+/** Props of `examples/maritime/ControlPanel.vue`. */
+export interface MaritimeControlPanelProps {
+  activeShipTypes: Set<ShipType>;
+  isPlaying: boolean;
+  speed: number;
+  stats: MaritimeStats;
+}
+
+/** Events of `examples/maritime/ControlPanel.vue`. */
+export interface MaritimeControlPanelEmits {
+  play: [];
+  pause: [];
+  reset: [];
+  setSpeed: [speed: number];
+  toggleShipType: [type: ShipType];
+}
+
+/** One row of the ship-type filter list. */
+export interface MaritimeShipTypeConfig {
+  type: ShipType;
+  label: string;
+  icon: string;
+  color: string;
+}
+
+/** Props of `examples/maritime/MapContainer.vue`. */
+export interface MaritimeMapContainerProps {
+  ships: Ship[];
+  positions: Record<string, ShipPosition>;
+  eezBoundary: EezBoundary;
+  radars: CoastalRadar[];
+  radarCircles: RadarCircleDatum[];
+  tripData: TripDatum[];
+  loopedTime: number;
+}
+
+/** Props of `examples/maritime/Layers.vue`. */
+export type MaritimeLayersProps = MaritimeMapContainerProps;

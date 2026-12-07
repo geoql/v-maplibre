@@ -1,3 +1,5 @@
+import type { Map as MaplibreMap } from 'maplibre-gl';
+
 export type VesselType = 'cargo' | 'tanker' | 'fishing' | 'naval' | 'passenger';
 
 export interface Vessel {
@@ -53,4 +55,50 @@ export interface MaritimeAisStats {
   darkVessels: number;
   naval: number;
   avgSpeed: number;
+}
+
+/** One row of the vessel-type filter list. */
+export interface VesselTypeConfig {
+  type: VesselType;
+  label: string;
+  icon: string;
+  color: string;
+}
+
+/** Props of `examples/ais-globe/ControlPanel.vue`. */
+export interface AisGlobeControlPanelProps {
+  activeVesselTypes: Set<VesselType>;
+  highlightDarkOnly: boolean;
+  isPlaying: boolean;
+  speed: number;
+  stats: MaritimeAisStats;
+}
+
+/** Events of `examples/ais-globe/ControlPanel.vue`. */
+export interface AisGlobeControlPanelEmits {
+  play: [];
+  pause: [];
+  reset: [];
+  setSpeed: [speed: number];
+  toggleVesselType: [type: VesselType];
+  toggleDarkOnly: [];
+}
+
+/** Props of `examples/ais-globe/MapContainer.vue`. */
+export interface AisGlobeMapContainerProps {
+  vessels: Vessel[];
+  positions: Record<string, VesselPosition>;
+  tripData: TripDatum[];
+  loopedTime: number;
+}
+
+/** Props of `examples/ais-globe/Layers.vue`. */
+export interface AisGlobeLayersProps extends AisGlobeMapContainerProps {
+  cameraLng: number;
+  cameraLat: number;
+}
+
+/** Props of `examples/ais-globe/MapEnhancer.vue`. */
+export interface AisGlobeMapEnhancerProps {
+  map: MaplibreMap | null;
 }

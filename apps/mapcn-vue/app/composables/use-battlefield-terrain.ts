@@ -239,6 +239,26 @@ const UNIT_WAYPOINTS: Record<string, [number, number][]> = {
 const ARC_POINTS = 300;
 const BASE_DURATION_SECONDS = 40;
 
+/** The code sample that the example page shows. */
+const CODE_EXAMPLE = `<script setup lang="ts">
+                  import { VMap, VControlNavigation } from '@geoql/v-maplibre';
+                  import { useDeckLayers } from '@geoql/v-maplibre/deck.gl';
+                  import { TripsLayer } from '@deck.gl/geo-layers';
+                  import { ScatterplotLayer, TextLayer } from '@deck.gl/layers';
+
+                  const mapOptions = {
+                    style: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
+                    center: [78.2, 34.2],
+                    zoom: 11,
+                  };
+                </script>
+
+                <template>
+                  <VMap :options="mapOptions" class="h-125 w-full">
+                    <VControlNavigation position="top-right" />
+                  </VMap>
+                </template>`;
+
 export function useBattlefieldTerrain() {
   const currentTime = ref(0);
   const isPlaying = ref(false);
@@ -415,5 +435,6 @@ export function useBattlefieldTerrain() {
     seekTo,
     toggleUnitType,
     cleanup,
+    codeExample: CODE_EXAMPLE,
   };
 }

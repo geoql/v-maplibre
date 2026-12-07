@@ -1,24 +1,15 @@
 <script setup lang="ts">
   import type {
+    BorderSurveillanceLayersProps,
     BorderCamera,
     BorderPatrolRoute,
-    BorderPatrolPosition,
     IntrusionZone,
-    BorderLayerName,
     CameraDatum,
     PatrolVehicleDatum,
   } from '~/types/defense-border';
   import { useDeckLayers } from '@geoql/v-maplibre/deck.gl';
 
-  const props = defineProps<{
-    borderLine: [number, number][];
-    cameras: BorderCamera[];
-    patrols: BorderPatrolRoute[];
-    positions: Record<string, BorderPatrolPosition>;
-    intrusionZones: IntrusionZone[];
-    visibleLayers: Set<BorderLayerName>;
-    loopedTime: number;
-  }>();
+  const props = defineProps<BorderSurveillanceLayersProps>();
 
   let pathLayerClass: typeof import('@deck.gl/layers').PathLayer | null = null;
   let polygonLayerClass: typeof import('@deck.gl/layers').PolygonLayer | null =

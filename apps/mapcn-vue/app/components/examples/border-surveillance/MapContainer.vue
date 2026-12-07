@@ -1,23 +1,8 @@
 <script setup lang="ts">
-  import type {
-    BorderCamera,
-    BorderPatrolRoute,
-    BorderPatrolPosition,
-    IntrusionZone,
-    BorderLayerName,
-  } from '~/types/defense-border';
+  import type { BorderSurveillanceMapContainerProps } from '~/types/defense-border';
   import { VMap, VControlNavigation, VControlScale } from '@geoql/v-maplibre';
 
-  const props = defineProps<{
-    borderLine: [number, number][];
-    cameras: BorderCamera[];
-    patrols: BorderPatrolRoute[];
-    positions: Record<string, BorderPatrolPosition>;
-    intrusionZones: IntrusionZone[];
-    visibleLayers: Set<BorderLayerName>;
-    loopedTime: number;
-    isPlaying: boolean;
-  }>();
+  const props = defineProps<BorderSurveillanceMapContainerProps>();
 
   const mapId = useId();
   const { mapStyle } = useMapStyle();

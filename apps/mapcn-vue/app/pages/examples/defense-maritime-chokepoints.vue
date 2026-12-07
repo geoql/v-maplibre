@@ -25,28 +25,16 @@
     isPlaying,
     loopedTime,
     stats,
-    selectChokepoint,
     play,
     pause,
     reset,
     cleanup,
+    codeExample,
+    handleSelectChokepoint,
+    handleToggleSts,
+    handleSetHexRadius,
+    handleSetElevation,
   } = useMaritimeChokepoints();
-
-  function handleSelectChokepoint(id: string): void {
-    selectChokepoint(id);
-  }
-
-  function handleToggleSts(): void {
-    showSts.value = !showSts.value;
-  }
-
-  function handleSetHexRadius(val: number): void {
-    hexagonRadius.value = val;
-  }
-
-  function handleSetElevation(val: number): void {
-    elevationScale.value = val;
-  }
 
   onMounted(() => {
     play();
@@ -55,26 +43,6 @@
   onUnmounted(() => {
     cleanup();
   });
-
-  const SCRIPT_END = '</' + 'script>';
-  const SCRIPT_START = '<' + 'script setup lang="ts">';
-
-  const codeExample = `${SCRIPT_START}
-  import { VMap, VControlNavigation } from '@geoql/v-maplibre';
-
-  const colorMode = useColorMode();
-  const mapStyle = computed(() =>
-    colorMode.value === 'dark'
-      ? 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json'
-      : 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json',
-  );
-  ${SCRIPT_END}
-
-  <template>
-    <VMap :options="{ style: mapStyle, center: [56.3, 26.6], zoom: 7, pitch: 45 }">
-      <VControlNavigation position="top-right" />
-    </VMap>
-  </template>`;
 </script>
 
 <template>

@@ -1,9 +1,7 @@
 <script setup lang="ts">
-  import type { BattlefieldStats } from '~/types/defense-terrain';
+  import type { BattlefieldMissionInfoProps } from '~/types/defense-terrain';
 
-  defineProps<{
-    stats: BattlefieldStats;
-  }>();
+  defineProps<BattlefieldMissionInfoProps>();
 
   function formatTime(seconds: number): string {
     const mins = Math.floor(seconds / 60);

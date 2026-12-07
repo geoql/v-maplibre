@@ -1,23 +1,8 @@
 <script setup lang="ts">
-  import type {
-    Ship,
-    ShipPosition,
-    CoastalRadar,
-    EezBoundary,
-    RadarCircleDatum,
-    TripDatum,
-  } from '~/types/defense-maritime';
+  import type { MaritimeMapContainerProps } from '~/types/defense-maritime';
   import { VMap, VControlNavigation, VControlScale } from '@geoql/v-maplibre';
 
-  defineProps<{
-    ships: Ship[];
-    positions: Record<string, ShipPosition>;
-    eezBoundary: EezBoundary;
-    radars: CoastalRadar[];
-    radarCircles: RadarCircleDatum[];
-    tripData: TripDatum[];
-    loopedTime: number;
-  }>();
+  defineProps<MaritimeMapContainerProps>();
 
   const mapId = useId();
   const { mapStyle } = useMapStyle();

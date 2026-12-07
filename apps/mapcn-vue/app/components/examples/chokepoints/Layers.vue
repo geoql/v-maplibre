@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import type {
+    ChokepointsLayersProps,
     VesselPosition,
     StsEventDatum,
     LanePathDatum,
@@ -12,15 +13,7 @@
     VLayerDeckglText,
   } from '@geoql/v-maplibre/deck.gl';
 
-  const props = defineProps<{
-    vesselPositions: VesselPosition[];
-    stsEventData: StsEventDatum[];
-    lanePath: LanePathDatum;
-    loopedTime: number;
-    hexagonRadius: number;
-    elevationScale: number;
-    showSts: boolean;
-  }>();
+  const props = defineProps<ChokepointsLayersProps>();
 
   const COLOR_RANGE: Color[] = [
     [30, 100, 220],

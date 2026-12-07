@@ -1,3 +1,5 @@
+import type { Map as MaplibreMap } from 'maplibre-gl';
+
 export type ZoneType = 'minefield' | 'restricted' | 'hazard';
 export type DrawMode = 'polygon' | 'rectangle' | 'select' | 'static';
 
@@ -30,4 +32,41 @@ export interface ZoneLabelDatum {
 export interface ZoneCenterDatum {
   position: [number, number];
   color: [number, number, number];
+}
+
+/** One row of the zone-type picker. */
+export interface ZoneTypeOption {
+  value: ZoneType;
+  label: string;
+  dotClass: string;
+}
+
+/** Props of `examples/zone-planner/ControlPanel.vue`. */
+export interface ZonePlannerControlPanelProps {
+  zones: DangerZone[];
+  drawMode: DrawMode;
+  activeZoneType: ZoneType;
+}
+
+/** Events of `examples/zone-planner/ControlPanel.vue`. */
+export interface ZonePlannerControlPanelEmits {
+  setMode: [mode: DrawMode];
+  setZoneType: [type: ZoneType];
+  removeZone: [id: string];
+  clearAll: [];
+}
+
+/** Props of `examples/zone-planner/MapContainer.vue`. */
+export interface ZonePlannerMapContainerProps {
+  zones: DangerZone[];
+}
+
+/** Events of `examples/zone-planner/MapContainer.vue`. */
+export interface ZonePlannerMapContainerEmits {
+  mapLoaded: [map: MaplibreMap];
+}
+
+/** Props of `examples/zone-planner/Layers.vue`. */
+export interface ZonePlannerLayersProps {
+  zones: DangerZone[];
 }

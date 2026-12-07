@@ -1,25 +1,20 @@
 <script setup lang="ts">
   import type {
+    SensorNetworkControlPanelEmits,
+    SensorNetworkControlPanelProps,
     SensorType,
-    SensorNetworkStats,
     SensorTypeConfig,
   } from '~/types/defense-sensor';
   import { Slider } from '#shell/components/ui/slider';
   import { Label } from '#shell/components/ui/label';
 
-  const props = defineProps<{
-    activeSensorTypes: Set<SensorType>;
-    stats: SensorNetworkStats;
-    sensorTypes: SensorTypeConfig[];
-  }>();
+  const props = defineProps<SensorNetworkControlPanelProps>();
 
   const radiusMultiplier = defineModel<number[]>('radiusMultiplier', {
     required: true,
   });
 
-  const emit = defineEmits<{
-    toggleType: [type: SensorType];
-  }>();
+  const emit = defineEmits<SensorNetworkControlPanelEmits>();
 
   function rgbaToHex(c: [number, number, number, number]): string {
     return `rgb(${c[0]}, ${c[1]}, ${c[2]})`;

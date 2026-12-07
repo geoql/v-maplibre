@@ -1,15 +1,13 @@
 <script setup lang="ts">
   import type {
-    DangerZone,
+    ZonePlannerLayersProps,
     ZonePolygonDatum,
     ZoneLabelDatum,
     ZoneCenterDatum,
   } from '~/types/defense-zone-planner';
   import { useDeckLayers } from '@geoql/v-maplibre/deck.gl';
 
-  const props = defineProps<{
-    zones: DangerZone[];
-  }>();
+  const props = defineProps<ZonePlannerLayersProps>();
 
   const OUTLINE_COLORS: Record<string, [number, number, number]> = {
     minefield: [255, 60, 60],

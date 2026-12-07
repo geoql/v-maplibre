@@ -42,3 +42,37 @@ export interface SensorTypeConfig {
   icon: string;
   color: [number, number, number, number];
 }
+
+/** Props of `examples/sensor-network/ControlPanel.vue`. */
+export interface SensorNetworkControlPanelProps {
+  activeSensorTypes: Set<SensorType>;
+  stats: SensorNetworkStats;
+  sensorTypes: SensorTypeConfig[];
+}
+
+/** Events of `examples/sensor-network/ControlPanel.vue`. */
+export interface SensorNetworkControlPanelEmits {
+  toggleType: [type: SensorType];
+}
+
+/** Props of `examples/sensor-network/AlertPanel.vue`. */
+export interface SensorNetworkAlertPanelProps {
+  threats: ThreatEvent[];
+}
+
+/** Props of `examples/sensor-network/Layers.vue`. */
+export interface SensorNetworkLayersProps {
+  sensors: Sensor[];
+  threats: ThreatEvent[];
+  coverageZones: CoverageZone[];
+  radiusMultiplier: number;
+  pulseTime: number;
+}
+
+/** Events of `examples/sensor-network/Layers.vue`. */
+export interface SensorNetworkLayersEmits {
+  threatClick: [threat: ThreatEvent];
+}
+
+/** Props of `examples/sensor-network/MapContainer.vue`. */
+export type SensorNetworkMapContainerProps = SensorNetworkLayersProps;

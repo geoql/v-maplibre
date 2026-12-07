@@ -1,20 +1,13 @@
 <script setup lang="ts">
-  import type { ConvoyUnit, CargoType } from '~/types/defense-convoy';
+  import type {
+    ConvoyControlPanelEmits,
+    ConvoyControlPanelProps,
+    CargoType,
+  } from '~/types/defense-convoy';
 
-  const props = defineProps<{
-    convoys: ConvoyUnit[];
-    isPlaying: boolean;
-    speed: number;
-    selectedConvoyId: string | null;
-  }>();
+  const props = defineProps<ConvoyControlPanelProps>();
 
-  const emit = defineEmits<{
-    play: [];
-    pause: [];
-    reset: [];
-    setSpeed: [speed: number];
-    selectConvoy: [convoyId: string];
-  }>();
+  const emit = defineEmits<ConvoyControlPanelEmits>();
 
   const speedOptions = [0.5, 1, 2, 4];
 

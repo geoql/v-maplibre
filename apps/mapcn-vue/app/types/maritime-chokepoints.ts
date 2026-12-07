@@ -43,3 +43,43 @@ export interface StsEventDatum {
 export interface LanePathDatum {
   path: [number, number][];
 }
+
+/** Props of `examples/chokepoints/ControlPanel.vue`. */
+export interface ChokepointsControlPanelProps {
+  chokepoints: Chokepoint[];
+  selectedId: string;
+  showSts: boolean;
+  hexagonRadius: number;
+  elevationScale: number;
+  isPlaying: boolean;
+  stats: ChokepointStats;
+}
+
+/** Events of `examples/chokepoints/ControlPanel.vue`. */
+export interface ChokepointsControlPanelEmits {
+  selectChokepoint: [id: string];
+  toggleSts: [];
+  setHexagonRadius: [value: number];
+  setElevationScale: [value: number];
+  play: [];
+  pause: [];
+  reset: [];
+}
+
+/** Props of `examples/chokepoints/MapContainer.vue`. */
+export interface ChokepointsMapContainerProps {
+  chokepoint: Chokepoint;
+  vesselPositions: VesselPosition[];
+  stsEventData: StsEventDatum[];
+  lanePath: LanePathDatum;
+  loopedTime: number;
+  hexagonRadius: number;
+  elevationScale: number;
+  showSts: boolean;
+}
+
+/** Props of `examples/chokepoints/Layers.vue`. */
+export type ChokepointsLayersProps = Omit<
+  ChokepointsMapContainerProps,
+  'chokepoint'
+>;

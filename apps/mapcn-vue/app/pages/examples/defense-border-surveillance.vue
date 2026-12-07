@@ -29,6 +29,7 @@
     pauseAnimation,
     setSpeed,
     cleanup,
+    codeExample,
   } = useBorderSurveillance();
   const cameraCount = computed(() => cameras.value.length);
 
@@ -51,26 +52,6 @@
   onUnmounted(() => {
     cleanup();
   });
-
-  const SCRIPT_END = '</' + 'script>';
-  const SCRIPT_START = '<' + 'script setup lang="ts">';
-
-  const codeExample = `${SCRIPT_START}
-  import { VMap, VControlNavigation } from '@geoql/v-maplibre';
-
-  const colorMode = useColorMode();
-  const mapStyle = computed(() =>
-    colorMode.value === 'dark'
-      ? 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json'
-      : 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json',
-  );
-  ${SCRIPT_END}
-
-  <template>
-    <VMap :options="{ style: mapStyle, center: [77.5, 34.2], zoom: 10 }">
-      <VControlNavigation position="top-right" />
-    </VMap>
-  </template>`;
 </script>
 
 <template>
@@ -94,17 +75,7 @@
         class="size-full"
       />
 
-      <div
-        v-if="activeAlerts > 0"
-        class="absolute bottom-4 left-1/2 z-10 -translate-x-1/2"
-      >
-        <div
-          class="flex items-center gap-2 rounded-lg border border-destructive/50 bg-destructive/10 px-3 py-2 text-xs font-medium text-destructive backdrop-blur-sm"
-        >
-          <Icon name="lucide:shield-alert" class="size-4 shrink-0" />
-          <span>{{ activeAlerts }} high-alert intrusion zones active</span>
-        </div>
-      </div>
+      <ExamplesBorderSurveillanceAlertBanner :active-alerts="activeAlerts" />
 
       <MapPanel title="Border Surveillance">
         <ExamplesBorderSurveillanceControlPanel

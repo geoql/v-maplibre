@@ -228,6 +228,24 @@ function generateStsEvents(
   return events;
 }
 
+/** The code sample that the example page shows. */
+const CODE_EXAMPLE = `<script setup lang="ts">
+  import { VMap, VControlNavigation } from '@geoql/v-maplibre';
+
+  const colorMode = useColorMode();
+  const mapStyle = computed(() =>
+    colorMode.value === 'dark'
+      ? 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json'
+      : 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json',
+  );
+  </script>
+
+  <template>
+    <VMap :options="{ style: mapStyle, center: [56.3, 26.6], zoom: 7, pitch: 45 }">
+      <VControlNavigation position="top-right" />
+    </VMap>
+  </template>`;
+
 export function useMaritimeChokepoints() {
   const selectedChokepointId = ref<string>('hormuz');
 
@@ -339,6 +357,22 @@ export function useMaritimeChokepoints() {
   // initial generation
   generate();
 
+  function handleSelectChokepoint(id: string): void {
+    selectChokepoint(id);
+  }
+
+  function handleToggleSts(): void {
+    showSts.value = !showSts.value;
+  }
+
+  function handleSetHexRadius(val: number): void {
+    hexagonRadius.value = val;
+  }
+
+  function handleSetElevation(val: number): void {
+    elevationScale.value = val;
+  }
+
   return {
     chokepoints: CHOKEPOINTS,
     selectedChokepoint,
@@ -358,5 +392,10 @@ export function useMaritimeChokepoints() {
     pause,
     reset,
     cleanup,
+    codeExample: CODE_EXAMPLE,
+    handleSelectChokepoint,
+    handleToggleSts,
+    handleSetHexRadius,
+    handleSetElevation,
   };
 }

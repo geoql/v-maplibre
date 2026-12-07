@@ -1,9 +1,7 @@
 <script setup lang="ts">
-  import type { Map as MaplibreMap } from 'maplibre-gl';
+  import type { AisGlobeMapEnhancerProps } from '~/types/maritime-ais';
 
-  const props = defineProps<{
-    map: MaplibreMap | null;
-  }>();
+  const props = defineProps<AisGlobeMapEnhancerProps>();
 
   const fps = ref(0);
 

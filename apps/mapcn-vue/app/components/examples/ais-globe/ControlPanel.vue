@@ -1,31 +1,17 @@
 <script setup lang="ts">
-  import type { VesselType, MaritimeAisStats } from '~/types/maritime-ais';
+  import type {
+    AisGlobeControlPanelEmits,
+    AisGlobeControlPanelProps,
+    VesselTypeConfig,
+  } from '~/types/maritime-ais';
 
-  defineProps<{
-    activeVesselTypes: Set<VesselType>;
-    highlightDarkOnly: boolean;
-    isPlaying: boolean;
-    speed: number;
-    stats: MaritimeAisStats;
-  }>();
+  defineProps<AisGlobeControlPanelProps>();
 
-  const emit = defineEmits<{
-    play: [];
-    pause: [];
-    reset: [];
-    setSpeed: [speed: number];
-    toggleVesselType: [type: VesselType];
-    toggleDarkOnly: [];
-  }>();
+  const emit = defineEmits<AisGlobeControlPanelEmits>();
 
   const speedOptions = [0.5, 1, 2, 4];
 
-  const vesselTypeConfig: {
-    type: VesselType;
-    label: string;
-    icon: string;
-    color: string;
-  }[] = [
+  const vesselTypeConfig: VesselTypeConfig[] = [
     {
       type: 'cargo',
       label: 'Cargo',

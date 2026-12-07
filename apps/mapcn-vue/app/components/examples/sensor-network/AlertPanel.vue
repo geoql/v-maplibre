@@ -1,9 +1,10 @@
 <script setup lang="ts">
-  import type { ThreatEvent } from '~/types/defense-sensor';
+  import type {
+    SensorNetworkAlertPanelProps,
+    ThreatEvent,
+  } from '~/types/defense-sensor';
 
-  defineProps<{
-    threats: ThreatEvent[];
-  }>();
+  defineProps<SensorNetworkAlertPanelProps>();
 
   function timeAgo(timestamp: number): string {
     const seconds = Math.floor((Date.now() - timestamp) / 1000);

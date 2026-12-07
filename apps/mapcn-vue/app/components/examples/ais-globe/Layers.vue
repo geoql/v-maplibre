@@ -1,9 +1,9 @@
 <script setup lang="ts">
   import type {
-    Vessel,
-    VesselPosition,
-    VesselPositionDatum,
+    AisGlobeLayersProps,
     TripDatum,
+    Vessel,
+    VesselPositionDatum,
     WakeArcDatum,
   } from '~/types/maritime-ais';
   import type { Position, Color } from '@deck.gl/core';
@@ -12,14 +12,7 @@
     VLayerDeckglArc,
   } from '@geoql/v-maplibre/deck.gl';
 
-  const props = defineProps<{
-    vessels: Vessel[];
-    positions: Record<string, VesselPosition>;
-    tripData: TripDatum[];
-    loopedTime: number;
-    cameraLng: number;
-    cameraLat: number;
-  }>();
+  const props = defineProps<AisGlobeLayersProps>();
 
   const RADIUS_BY_TYPE: Record<string, number> = {
     cargo: 3.5,

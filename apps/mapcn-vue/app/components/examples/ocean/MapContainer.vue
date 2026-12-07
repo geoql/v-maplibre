@@ -1,20 +1,8 @@
 <script setup lang="ts">
-  import type {
-    OceanGridCell,
-    CurrentSample,
-    TripStreamline,
-  } from '~/types/maritime-ocean';
+  import type { OceanMapContainerProps } from '~/types/maritime-ocean';
   import { VMap, VControlNavigation, VControlScale } from '@geoql/v-maplibre';
 
-  defineProps<{
-    oceanGrid: OceanGridCell[];
-    currentSamples: CurrentSample[];
-    streamlineTrips: TripStreamline[];
-    showSst: boolean;
-    showCurrents: boolean;
-    sstOpacity: number;
-    loopedTime: number;
-  }>();
+  defineProps<OceanMapContainerProps>();
 
   const mapId = useId();
   const { mapStyle } = useMapStyle();
