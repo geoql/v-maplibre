@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import type { GradientLegendItem } from '@geoql/v-maplibre';
   import {
     VMap,
     VControlNavigation,
@@ -24,16 +23,6 @@
   const { mapStyle } = useMapStyle();
   const mapId = useId();
 
-  const legendItems: GradientLegendItem[] = [
-    {
-      min: 0,
-      max: 500,
-      minLabel: 'Low',
-      maxLabel: 'High',
-      colors: ['#440154', '#31688e', '#35b779', '#fde725'],
-    },
-  ];
-
   const mapOptions = computed(() => ({
     container: `lidar-example-${mapId}`,
     style: mapStyle.value,
@@ -43,8 +32,8 @@
     maxPitch: 85,
   }));
 
-  const sampleCopcUrl =
-    'https://s3.amazonaws.com/hobu-lidar/autzen-classified.copc.laz';
+  const { legendItems, copcUrl, lidarOptions, codeExample } =
+    useLidarCopcExample();
 
   const handleLoad = (info: unknown) => {
     console.log('Point cloud loaded:', info);
@@ -53,45 +42,6 @@
   const handleError = (error: unknown) => {
     console.error('Failed to load point cloud:', error);
   };
-
-  const SCRIPT_END = '</' + 'script>';
-  const SCRIPT_START = '<' + 'script setup lang="ts">';
-
-  const codeExample = `${SCRIPT_START}
-                    import { VMap, VControlNavigation } from '@geoql/v-maplibre';
-                    import { VControlLidar } from '@geoql/v-maplibre/lidar';
-                    import 'maplibre-gl-lidar/style.css';
-
-                    const mapOptions = {
-                    style: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
-                    center: [-123.075, 44.05],
-                    zoom: 14,
-                    pitch: 60,
-                    maxPitch: 85,
-                    };
-
-                    const lidarOptions = {
-                    collapsed: false,
-                    pointSize: 2,
-                    colorScheme: 'elevation',
-                    pickable: true,
-                    autoZoom: true,
-                    };
-
-                    const copcUrl = 'https://s3.amazonaws.com/hobu-lidar/autzen-classified.copc.laz';
-                  ${SCRIPT_END}
-
-                  <template>
-                    <VMap :options="mapOptions" class="h-125 w-full">
-                      <VControlNavigation position="top-right" />
-                      <VControlLidar
-                        position="top-right"
-                        :options="lidarOptions"
-                        :default-url="copcUrl"
-                        @load="(info) => console.log('Loaded:', info)"
-                      />
-                    </VMap>
-                  </template>`;
 </script>
 
 <template>
@@ -118,14 +68,8 @@
           />
           <VControlLidar
             position="top-right"
-            :options="{
-              collapsed: false,
-              pointSize: 2,
-              colorScheme: 'elevation',
-              pickable: true,
-              autoZoom: true,
-            }"
-            :default-url="sampleCopcUrl"
+            :options="lidarOptions"
+            :default-url="copcUrl"
             @load="handleLoad"
             @loaderror="handleError"
           />

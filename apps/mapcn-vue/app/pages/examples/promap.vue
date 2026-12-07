@@ -33,6 +33,7 @@
     toggleLocalView,
     setHoveredZip,
     setSearchQuery,
+    codeExample,
   } = usePromapData();
   const mapContainerRef = ref<InstanceType<typeof MapContainer> | null>(null);
 
@@ -43,37 +44,6 @@
   function handleSelectResult(result: PromapSearchResult): void {
     mapContainerRef.value?.flyTo(result.coordinates, 10);
   }
-
-  const SCRIPT_END = '</' + 'script>';
-  const SCRIPT_START = '<' + 'script setup lang="ts">';
-
-  const codeExample = `${SCRIPT_START}
-    import { VMap, VControlNavigation } from '@geoql/v-maplibre';
-    import { VLayerDeckglScatterplot } from '@geoql/v-maplibre/deck.gl';
-
-    const mapOptions = {
-      style: 'https://maps.guru/api/v1/styles/standard/light/style.json?key=...',
-      center: [-98.5, 39.8],
-      zoom: 3.8,
-    };
-    ${SCRIPT_END}
-
-    <template>
-      <VMap :options="mapOptions">
-        <VLayerDeckglScatterplot
-          id="promap-bubbles"
-          :data="renderPoints"
-          :get-position="getPosition"
-          :get-radius="getRadius"
-          :get-fill-color="getFillColor"
-          :radius-min-pixels="2"
-          :radius-max-pixels="40"
-          :opacity="0.85"
-          :pickable="true"
-        />
-        <VControlNavigation position="top-right" />
-      </VMap>
-    </template>`;
 </script>
 
 <template>
@@ -86,34 +56,11 @@
     class="h-full"
   >
     <div class="relative size-full min-w-0 overflow-hidden">
-      <!-- Loading overlay -->
-      <div
-        v-if="isLoading"
-        class="absolute inset-0 z-20 flex flex-col items-center justify-center bg-background/90 backdrop-blur-sm"
-      >
-        <Icon
-          name="lucide:loader-2"
-          class="mb-3 size-8 animate-spin text-primary"
-        />
-        <p class="text-sm font-medium text-muted-foreground">
-          {{ loadingMessage || 'Loading...' }}
-        </p>
-        <p class="mt-1 text-xs text-muted-foreground/60">
-          26,000+ ZIP codes with real Zillow data
-        </p>
-      </div>
-
-      <!-- Error overlay -->
-      <div
-        v-if="loadError && !isLoading"
-        class="absolute inset-0 z-20 flex flex-col items-center justify-center bg-background/90 backdrop-blur-sm"
-      >
-        <Icon name="lucide:alert-circle" class="mb-3 size-8 text-destructive" />
-        <p class="text-sm font-medium text-destructive">Failed to load data</p>
-        <p class="mt-1 max-w-sm text-center text-xs text-muted-foreground">
-          {{ loadError }}
-        </p>
-      </div>
+      <ExamplesPromapStatusOverlay
+        :is-loading="isLoading"
+        :loading-message="loadingMessage"
+        :load-error="loadError"
+      />
 
       <ExamplesPromapMapContainer
         ref="mapContainerRef"

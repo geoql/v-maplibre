@@ -1,6 +1,9 @@
 <script setup lang="ts">
   import type { GradientLegendItem } from '@geoql/v-maplibre';
-  import type { WindDataPoint, ColorStop } from '@geoql/v-maplibre/wind';
+  import type {
+    WindMapContainerEmits,
+    WindMapContainerProps,
+  } from '~/types/wind';
   import type { Map } from 'maplibre-gl';
   import {
     VMap,
@@ -10,25 +13,9 @@
   } from '@geoql/v-maplibre';
   import { VLayerWindParticle } from '@geoql/v-maplibre/wind';
 
-  defineProps<{
-    windData: WindDataPoint[];
-    isLoading: boolean;
-    error: string | null;
-    lastUpdated: Date | null;
-    colorRamp: ColorStop[];
-    numParticles: number;
-    maxAge: number;
-    speedFactor: number;
-    lineWidth: number;
-    speedRange: [number, number];
-  }>();
+  defineProps<WindMapContainerProps>();
 
-  const emit = defineEmits<{
-    load: [map: Map];
-    refresh: [];
-    windLoaded: [];
-    windError: [error: Error];
-  }>();
+  const emit = defineEmits<WindMapContainerEmits>();
 
   const mapId = useId();
   const { mapStyle } = useMapStyle();

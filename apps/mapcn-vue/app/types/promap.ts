@@ -1,4 +1,4 @@
-import type { LngLatBounds } from 'maplibre-gl';
+import type { LngLatBounds, Map as MaplibreMap } from 'maplibre-gl';
 
 // ── Server API contract (shared by route + composable) ──────────────────────
 /**
@@ -100,4 +100,46 @@ export function boundsToViewport(bounds: LngLatBounds): ViewportBounds {
     east: bounds.getEast(),
     north: bounds.getNorth(),
   };
+}
+
+// ── Example components ──────────────────────────────────────────────────────
+/** Props of `examples/promap/MapContainer.vue`. */
+export interface PromapMapContainerProps {
+  renderPoints: ZipRenderPoint[];
+  legendBuckets: QuintileBucket[];
+  hoveredZip: ZipDataPoint | null;
+  viewMode: ViewMode;
+  localView: boolean;
+  mapStyle: string;
+}
+
+/** Events of `examples/promap/MapContainer.vue`. */
+export interface PromapMapContainerEmits {
+  'viewport-change': [bounds: ViewportBounds];
+  'hover-zip': [zip: ZipDataPoint | null];
+  'map-load': [map: MaplibreMap];
+}
+
+/** Props of `examples/promap/ControlPanel.vue`. */
+export interface PromapControlPanelProps {
+  viewMode: ViewMode;
+  localView: boolean;
+  stats: ViewportStats;
+  searchResults: PromapSearchResult[];
+  totalPoints: number;
+}
+
+/** Events of `examples/promap/ControlPanel.vue`. */
+export interface PromapControlPanelEmits {
+  setMode: [mode: ViewMode];
+  toggleLocalView: [];
+  search: [query: string];
+  selectResult: [result: PromapSearchResult];
+}
+
+/** Props of `examples/promap/StatusOverlay.vue`. */
+export interface PromapStatusOverlayProps {
+  isLoading: boolean;
+  loadingMessage: string;
+  loadError: string | null;
 }

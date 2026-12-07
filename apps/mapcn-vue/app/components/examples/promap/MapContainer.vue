@@ -15,6 +15,8 @@
     ZipDataPoint,
     QuintileBucket,
     ViewMode,
+    PromapMapContainerProps,
+    PromapMapContainerEmits,
   } from '~/types/promap';
   import { boundsToViewport } from '~/types/promap';
   import {
@@ -23,20 +25,9 @@
     formatPopulation,
   } from '~/composables/use-promap-data';
 
-  const props = defineProps<{
-    renderPoints: ZipRenderPoint[];
-    legendBuckets: QuintileBucket[];
-    hoveredZip: ZipDataPoint | null;
-    viewMode: ViewMode;
-    localView: boolean;
-    mapStyle: string;
-  }>();
+  const props = defineProps<PromapMapContainerProps>();
 
-  const emit = defineEmits<{
-    'viewport-change': [bounds: ReturnType<typeof boundsToViewport>];
-    'hover-zip': [zip: ZipDataPoint | null];
-    'map-load': [map: MaplibreMap];
-  }>();
+  const emit = defineEmits<PromapMapContainerEmits>();
 
   const mapId = useId();
   const mapRef = shallowRef<MaplibreMap | null>(null);
