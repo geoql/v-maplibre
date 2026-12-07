@@ -6,7 +6,7 @@
   import { useMapControl } from '../_shared';
   import { createCustomOpacityWarning, isCustomLayer } from './custom-layer';
   import type {
-    ControlPosition,
+    ControlPlacement,
     LayerControlAdapter,
     LayerType,
   } from './types';
@@ -14,7 +14,8 @@
   const props = withDefaults(
     defineProps<{
       layerId: string;
-      position?: ControlPosition;
+      /** A map corner, or `'inline'` to render in place (inside a panel). */
+      position?: ControlPlacement;
       visible?: boolean;
       /** 0-1. When unset: `adapter.getOpacity()`, else 1. */
       opacity?: number;
@@ -250,7 +251,11 @@
 </script>
 
 <template>
-  <div ref="containerRef" class="v-layer-control">
+  <div
+    ref="containerRef"
+    class="v-layer-control"
+    :class="{ 'is-inline': position === 'inline' }"
+  >
     <div class="v-layer-control-header">
       <span class="v-layer-control-title">{{ title }}</span>
       <button
@@ -459,5 +464,11 @@
   .v-layer-control-slider:focus::-webkit-slider-thumb {
     box-shadow: 0 0 0 3px
       color-mix(in srgb, var(--color-primary, #3b82f6) 20%, transparent);
+  }
+
+  .v-layer-control.is-inline {
+    min-width: 0;
+    max-width: none;
+    margin: 0;
   }
 </style>

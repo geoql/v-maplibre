@@ -12,13 +12,15 @@ import type { Map, IControl, ControlPosition } from 'maplibre-gl';
  *
  * @param map - Ref to the MapLibre map instance
  * @param containerRef - Ref to the component's root HTMLElement
- * @param position - Control position ('top-left' | 'top-right' | 'bottom-left' | 'bottom-right')
+ * @param position - Control position ('top-left' | 'top-right' | 'bottom-left' | 'bottom-right'),
+ *   or `'inline'`: the element stays where Vue renders it and no control is added.
  */
 export function useMapControl(
   map: ShallowRef<Map | null> | Ref<Map | null>,
   containerRef: Ref<HTMLElement | null>,
-  position: ControlPosition,
+  position: ControlPosition | 'inline',
 ): void {
+  if (position === 'inline') return;
   let control: IControl | null = null;
   let isAdded = false;
 

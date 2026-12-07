@@ -30,6 +30,11 @@ import VMarker from './markers/VMarker.vue';
 import VPopup from './popups/VPopup.vue';
 
 export { requirePeer } from './utils';
+export {
+  useLayerControl,
+  provideLayerControl,
+  LayerControlKey,
+} from './controls';
 export type { PaintPropertyName } from './utils';
 
 export {
@@ -62,6 +67,13 @@ export {
 export type {
   LayerControlOptions,
   LayerControlAdapter,
+  ControlPlacement,
+  LayerGroupConfig,
+  LayerControl,
+  LayerControlLayerState,
+  LayerControlGroupState,
+  LayerControlDeckRegistry,
+  UseLayerControlOptions,
   LayerType,
   ControlPosition,
   LayerConfig,

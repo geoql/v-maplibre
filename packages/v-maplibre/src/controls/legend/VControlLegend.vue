@@ -1,11 +1,13 @@
 <script setup lang="ts">
-  import { ref, watch, computed, inject, onMounted } from 'vue';
-  import { MapKey, injectStrict } from '../../utils';
+  import { ref, watch, computed, inject, onMounted, type Ref } from 'vue';
+  import type { Map as MaplibreMap } from 'maplibre-gl';
+  import { MapKey } from '../../utils';
   import type { PaintPropertyName } from '../../utils';
   import { DeckLayersKey } from '../../layers/deckgl/_shared/deckOverlayContext';
   import { useMapControl } from '../_shared';
+  import { LayerControlKey } from '../layer/useLayerControl';
+  import type { ControlPlacement, LayerControl } from '../layer/types';
   import type {
-    ControlPosition,
     LegendType,
     CategoryLegendItem,
     GradientLegendItem,
@@ -22,12 +24,20 @@
       layerIds: string[];
       type?: LegendType;
       items?: LegendItem[];
-      position?: ControlPosition;
+      /** A map corner, or `'inline'` to render in place (inside a panel). */
+      position?: ControlPlacement;
       property?: PaintPropertyName;
       autoGenerate?: boolean;
       title?: string;
       collapsed?: boolean;
       interactive?: boolean;
+      /**
+       * Shared layer state (`useLayerControl`). The legend then shows as
+       * hidden when every one of its `layerIds` is hidden on the map.
+       */
+      control?: LayerControl;
+      /** With `control`: hide the legend instead of dimming it. */
+      hideWhenLayersHidden?: boolean;
     }>(),
     {
       type: 'category',
@@ -36,6 +46,8 @@
       title: 'Legend',
       collapsed: false,
       interactive: true,
+      control: undefined,
+      hideWhenLayersHidden: false,
     },
   );
 
@@ -45,14 +57,26 @@
     'update:filter': [filter: FilterState];
   }>();
 
-  const map = injectStrict(MapKey);
+  const injectedMap = inject(MapKey, null) as Ref<MaplibreMap | null> | null;
+  const providedControl = inject(LayerControlKey, null);
+  const layerControl = computed(() => props.control ?? providedControl);
+  // Inside a VMap: its map. Inline outside one: the shared control's map.
+  const map = computed<MaplibreMap | null>(
+    () => injectedMap?.value ?? layerControl.value?.map.value ?? null,
+  );
+  const layersHidden = computed(() => {
+    const control = layerControl.value;
+    if (!control) return false;
+    const known = props.layerIds.filter((id) => control.getState(id));
+    return known.length > 0 && known.every((id) => !control.isVisible(id));
+  });
   const deckLayers = inject(DeckLayersKey, null);
   const containerRef = ref<HTMLElement | null>(null);
   const isCollapsed = ref(props.collapsed);
   const categoryItemVisibility = ref<Map<string | number, boolean>>(new Map());
   const generatedItems = ref<LegendItem[]>([]);
 
-  useMapControl(map, containerRef, props.position);
+  if (injectedMap) useMapControl(injectedMap, containerRef, props.position);
 
   const parseMatchExpression = (
     expression: ExpressionValue[],
@@ -432,15 +456,25 @@
 <template>
   <div
     ref="containerRef"
+    v-show="!(hideWhenLayersHidden && layersHidden)"
     class="v-legend-control"
-    :class="{ 'is-collapsed': isCollapsed }"
+    :class="{
+      'is-collapsed': isCollapsed,
+      'is-inline': position === 'inline',
+      'is-layers-hidden': layersHidden,
+    }"
   >
     <button
       type="button"
       class="v-legend-control-header"
       @click="toggleCollapse"
     >
-      <span class="v-legend-control-title">{{ title }}</span>
+      <span class="v-legend-control-title"
+        >{{ title
+        }}<span v-if="layersHidden" class="v-legend-control-sr-only">
+          (hidden)</span
+        ></span
+      >
       <svg
         class="v-legend-control-chevron"
         :class="{ 'is-collapsed': isCollapsed }"
@@ -745,5 +779,27 @@
 
   .v-legend-control:has(.v-legend-control-table) {
     max-width: 280px;
+  }
+
+  .v-legend-control.is-inline {
+    min-width: 0;
+    max-width: none;
+    margin: 0;
+  }
+
+  .v-legend-control.is-layers-hidden .v-legend-control-content {
+    opacity: 0.45;
+  }
+
+  .v-legend-control-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 </style>
