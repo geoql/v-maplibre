@@ -234,3 +234,86 @@ export interface FloodYearRange {
   min: number;
   max: number;
 }
+
+/** Props of `examples/google-flood/ForecastPanel.vue`. */
+export interface GoogleFloodForecastPanelProps {
+  regionCode: string;
+  floodMarkers: FloodMarker[];
+  loading: boolean;
+  error: string | null;
+  lastFetch: Date | null;
+  selectedGauge: SelectedGauge | null;
+  significantEvents: GoogleSignificantEvent[];
+}
+
+/** Events of `examples/google-flood/ForecastPanel.vue`. */
+export interface GoogleFloodForecastPanelEmits {
+  regionChange: [code: string];
+  refresh: [];
+}
+
+/** Props of `examples/google-flood/EventsPanel.vue`. */
+export interface GoogleFloodEventsPanelProps {
+  events: GoogleSignificantEvent[];
+  loading: boolean;
+}
+
+/** Props of `examples/google-flood/FloodMap.vue`. */
+export interface GoogleFloodMapProps {
+  markers: FloodMarker[];
+  polygons: ParsedFloodPolygon[];
+  selectedGauge: SelectedGauge | null;
+  center: [number, number];
+  zoom: number;
+  getSeverityColor: (
+    s: GoogleFloodSeverity,
+  ) => [number, number, number, number];
+  getSeverityRadius: (s: GoogleFloodSeverity) => number;
+}
+
+/** Events of `examples/google-flood/FloodMap.vue`. */
+export interface GoogleFloodMapEmits {
+  'select-gauge': [marker: FloodMarker];
+  'close-popup': [];
+}
+
+/** Props of `examples/google-flood/GaugeForecastChart.vue`. */
+export interface GoogleFloodGaugeForecastChartProps {
+  forecast: GoogleGaugeForecast | undefined;
+  loading: boolean;
+  selected: boolean;
+}
+
+/** Props of `examples/google-flood/InundationLayer.vue`. */
+export interface GoogleFloodInundationLayerProps {
+  polygons: ParsedFloodPolygon[];
+}
+
+/** Props of `examples/google-flood/RegionSelector.vue`. */
+export interface GoogleFloodRegionSelectorProps {
+  modelValue: string;
+}
+
+/** Events of `examples/google-flood/RegionSelector.vue`. */
+export interface GoogleFloodRegionSelectorEmits {
+  'update:modelValue': [value: string];
+}
+
+/** Props of `examples/google-flood/SeverityBadge.vue`. */
+export interface GoogleFloodSeverityBadgeProps {
+  severity: GoogleFloodSeverity;
+  size?: 'sm' | 'md';
+}
+
+/** Props of `examples/google-flood/StatusPanel.vue`. */
+export interface GoogleFloodStatusPanelProps {
+  markers: FloodMarker[];
+  loading: boolean;
+  error: string | null;
+  lastFetch: Date | null;
+}
+
+/** Events of `examples/google-flood/StatusPanel.vue`. */
+export interface GoogleFloodStatusPanelEmits {
+  refresh: [];
+}

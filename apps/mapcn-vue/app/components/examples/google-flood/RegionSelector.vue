@@ -1,14 +1,14 @@
 <script setup lang="ts">
   import { FLOOD_REGIONS } from '~/composables/use-google-flood';
-  import type { FloodRegion } from '~/types/flood';
+  import type {
+    FloodRegion,
+    GoogleFloodRegionSelectorEmits,
+    GoogleFloodRegionSelectorProps,
+  } from '~/types/flood';
 
-  const props = defineProps<{
-    modelValue: string;
-  }>();
+  const props = defineProps<GoogleFloodRegionSelectorProps>();
 
-  const emit = defineEmits<{
-    'update:modelValue': [value: string];
-  }>();
+  const emit = defineEmits<GoogleFloodRegionSelectorEmits>();
 
   const selected = computed<FloodRegion>(
     () =>

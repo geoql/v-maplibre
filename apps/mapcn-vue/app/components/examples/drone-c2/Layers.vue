@@ -6,17 +6,11 @@
     C2PositionDatum,
     C2LabelDatum,
     C2Waypoint,
+    DroneC2LayersProps,
   } from '~/types/defense-drone-c2';
   import { useDeckLayers } from '@geoql/v-maplibre/deck.gl';
 
-  const props = defineProps<{
-    units: C2Unit[];
-    patrolPaths: C2PatrolPath[];
-    positions: Record<string, C2UnitPosition>;
-    waypoints: C2Waypoint[];
-    loopedTime: number;
-    selectedUnitId: string | null;
-  }>();
+  const props = defineProps<DroneC2LayersProps>();
 
   let tripsLayerClass: typeof import('@deck.gl/geo-layers').TripsLayer | null =
     null;

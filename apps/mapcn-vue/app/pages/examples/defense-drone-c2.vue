@@ -18,90 +18,27 @@
   const {
     units,
     patrolPaths,
+    positions,
     waypoints,
-    tripData,
     loopedTime,
     isPlaying,
     speed,
     selectedUnitId,
     selectedUnit,
-    positions,
-    telemetry,
+    selectedTelemetry,
+    breaches,
+    breachCount,
+    drawMode,
     play,
     pause,
     resetAnimation,
     setSpeed,
-    selectUnit,
-    cleanup: cleanupDrone,
-  } = useDroneC2();
-
-  const {
-    geofence,
-    drawMode,
-    initDraw,
-    setDrawMode,
-    clearGeofence,
-    checkBreaches,
-    cleanup: cleanupGeofence,
-  } = useGeofence();
-  const selectedTelemetry = computed(() => {
-    if (!selectedUnitId.value) return null;
-    return telemetry.value[selectedUnitId.value] ?? null;
-  });
-
-  const breaches = computed(() => checkBreaches(positions.value, units.value));
-
-  const breachCount = computed(() => breaches.value.length);
-
-  function handleMapLoaded(map: MaplibreMap): void {
-    map.once('style.load', () => {
-      initDraw(map);
-    });
-    if (map.isStyleLoaded()) {
-      initDraw(map);
-    }
-  }
-
-  function handleSetGeofenceMode(mode: GeofenceDrawMode): void {
-    setDrawMode(mode);
-  }
-
-  function handleClearGeofence(): void {
-    clearGeofence();
-  }
-
-  onMounted(() => {
-    play();
-  });
-
-  onUnmounted(() => {
-    cleanupGeofence();
-    cleanupDrone();
-  });
-
-  function handleSelectUnit(unitId: string): void {
-    selectUnit(selectedUnitId.value === unitId ? null : unitId);
-  }
-
-  const SCRIPT_END = '</' + 'script>';
-  const SCRIPT_START = '<' + 'script setup lang="ts">';
-
-  const codeExample = `${SCRIPT_START}
-  import { VMap, VControlNavigation } from '@geoql/v-maplibre';
-
-  const colorMode = useColorMode();
-  const mapStyle = computed(() =>
-    colorMode.value === 'dark'
-      ? 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json'
-      : 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json',
-  );
-  ${SCRIPT_END}
-
-  <template>
-    <VMap :options="{ style: mapStyle, center: [70.5, 26.8], zoom: 11, pitch: 45 }">
-      <VControlNavigation position="top-right" />
-    </VMap>
-  </template>`;
+    handleMapLoaded,
+    handleSetGeofenceMode,
+    handleClearGeofence,
+    handleSelectUnit,
+    codeExample,
+  } = useDroneC2Example();
 </script>
 
 <template>
@@ -134,30 +71,11 @@
         />
       </div>
 
-      <div
-        v-if="breaches.length > 0"
-        class="absolute bottom-16 left-1/2 z-10 -translate-x-1/2"
-      >
-        <div
-          class="flex items-center gap-2 rounded-lg border border-destructive/50 bg-destructive/10 px-3 py-2 text-xs font-medium text-destructive backdrop-blur-sm"
-        >
-          <Icon name="lucide:shield-alert" class="size-4 shrink-0" />
-          <span>
-            Geofence breach:
-            {{ breaches.map((b) => b.callsign).join(', ') }}
-          </span>
-        </div>
-      </div>
-
-      <div
-        v-if="selectedUnit && selectedTelemetry"
-        class="absolute bottom-4 left-1/2 z-10 -translate-x-1/2"
-      >
-        <ExamplesDroneC2TelemetryPanel
-          :unit="selectedUnit"
-          :telemetry="selectedTelemetry"
-        />
-      </div>
+      <ExamplesDroneC2MapOverlays
+        :breaches="breaches"
+        :selected-unit="selectedUnit"
+        :selected-telemetry="selectedTelemetry"
+      />
 
       <MapPanel title="Drone C2">
         <ExamplesDroneC2ControlPanel

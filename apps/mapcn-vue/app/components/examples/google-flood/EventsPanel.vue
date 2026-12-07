@@ -1,10 +1,7 @@
 <script setup lang="ts">
-  import type { GoogleSignificantEvent } from '~/types/flood';
+  import type { GoogleFloodEventsPanelProps } from '~/types/flood';
 
-  const props = defineProps<{
-    events: GoogleSignificantEvent[];
-    loading: boolean;
-  }>();
+  const props = defineProps<GoogleFloodEventsPanelProps>();
 
   const showAll = ref(false);
   const PREVIEW_COUNT = 4;

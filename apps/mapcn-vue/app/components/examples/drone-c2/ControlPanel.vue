@@ -1,20 +1,12 @@
 <script setup lang="ts">
-  import type { C2Unit } from '~/types/defense-drone-c2';
+  import type {
+    DroneC2ControlPanelEmits,
+    DroneC2ControlPanelProps,
+  } from '~/types/defense-drone-c2';
 
-  const props = defineProps<{
-    units: C2Unit[];
-    isPlaying: boolean;
-    speed: number;
-    selectedUnitId: string | null;
-  }>();
+  const props = defineProps<DroneC2ControlPanelProps>();
 
-  const emit = defineEmits<{
-    play: [];
-    pause: [];
-    reset: [];
-    setSpeed: [speed: number];
-    selectUnit: [unitId: string];
-  }>();
+  const emit = defineEmits<DroneC2ControlPanelEmits>();
 
   const speedOptions = [0.5, 1, 2, 4];
 

@@ -1,10 +1,12 @@
 <script setup lang="ts">
   import { VLayerDeckglPolygon } from '@geoql/v-maplibre/deck.gl';
-  import type { GoogleFloodSeverity, ParsedFloodPolygon } from '~/types/flood';
+  import type {
+    GoogleFloodInundationLayerProps,
+    GoogleFloodSeverity,
+    ParsedFloodPolygon,
+  } from '~/types/flood';
 
-  const props = defineProps<{
-    polygons: ParsedFloodPolygon[];
-  }>();
+  const props = defineProps<GoogleFloodInundationLayerProps>();
 
   const SEVERITY_FILL: Record<
     GoogleFloodSeverity,

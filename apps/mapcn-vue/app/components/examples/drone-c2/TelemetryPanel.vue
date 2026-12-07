@@ -1,10 +1,7 @@
 <script setup lang="ts">
-  import type { C2Unit, C2UnitTelemetry } from '~/types/defense-drone-c2';
+  import type { DroneC2TelemetryPanelProps } from '~/types/defense-drone-c2';
 
-  defineProps<{
-    unit: C2Unit;
-    telemetry: C2UnitTelemetry;
-  }>();
+  defineProps<DroneC2TelemetryPanelProps>();
 </script>
 
 <template>
