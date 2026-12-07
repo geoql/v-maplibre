@@ -7,6 +7,7 @@ import {
   VControlLayer,
   VControlLayerGroup,
   VControlLegend,
+  VControlTime,
 } from './controls';
 
 import {
@@ -30,6 +31,7 @@ import VMarker from './markers/VMarker.vue';
 import VPopup from './popups/VPopup.vue';
 
 export { requirePeer } from './utils';
+export { useTimeSteps, timeStepLabel } from './controls';
 export type { PaintPropertyName } from './utils';
 
 export {
@@ -57,6 +59,7 @@ export {
   VControlLayer,
   VControlLayerGroup,
   VControlLegend,
+  VControlTime,
 };
 
 export type {
@@ -71,6 +74,11 @@ export type {
   TableLegendItem,
   LegendControlOptions,
   FilterState,
+  TimeStep,
+  TimeStepChange,
+  TimeControlPosition,
+  UseTimeStepsOptions,
+  UseTimeStepsReturn,
 } from './controls';
 
 export default VMap;
