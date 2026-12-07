@@ -151,6 +151,12 @@ const COMPONENTS: Record<string, ComponentMeta> = {
     deps: ['@geoql/v-maplibre', 'maplibre-gl', 'maplibre-gl-lidar'],
     registryDeps: [`${REGISTRY_BASE_URL}/r/map.json`],
   },
+  'map-panel': {
+    title: 'Map Panel',
+    description:
+      'Control panel for a map: a side panel on wide screens, a bottom sheet with a drag handle on phones, and an optional one-row peek bar.',
+    deps: ['@geoql/v-maplibre'],
+  },
 };
 
 function buildRegistryItem(slug: string): RegistryItem | null {

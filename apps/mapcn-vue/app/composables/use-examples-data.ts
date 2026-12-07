@@ -469,6 +469,14 @@ export function useExamplesData() {
           icon: 'lucide:columns-2',
           badge: 'New',
         },
+        {
+          title: 'Map Panel',
+          description:
+            'Side panel on wide screens, bottom sheet with a one-row peek bar on phones.',
+          href: '/examples/map-panel',
+          icon: 'lucide:panel-bottom',
+          badge: 'New',
+        },
       ],
     },
     {
