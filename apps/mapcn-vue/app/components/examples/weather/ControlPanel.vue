@@ -1,15 +1,13 @@
 <script setup lang="ts">
-  import type { GeocodingResult } from '~/types/weather';
+  import type {
+    GeocodingResult,
+    WeatherControlPanelEmits,
+    WeatherControlPanelProps,
+  } from '~/types/weather';
 
-  defineProps<{
-    searchResults: GeocodingResult[];
-  }>();
+  defineProps<WeatherControlPanelProps>();
 
-  const emit = defineEmits<{
-    search: [query: string];
-    selectResult: [result: GeocodingResult];
-    clear: [];
-  }>();
+  const emit = defineEmits<WeatherControlPanelEmits>();
 
   const searchQuery = ref('');
   const isSearchFocused = ref(false);

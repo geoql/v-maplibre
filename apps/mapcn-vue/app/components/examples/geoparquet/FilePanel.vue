@@ -1,36 +1,29 @@
 <script setup lang="ts">
-  import type { GeoParquetFile, LoadedRowGroup } from '~/types/geoparquet';
+  import type {
+    GeoParquetCellState,
+    GeoParquetFilePanelEmits,
+    GeoParquetFilePanelProps,
+    GeoParquetPlace,
+  } from '~/types/geoparquet';
 
-  const props = defineProps<{
-    file: GeoParquetFile | null;
-    loaded: LoadedRowGroup[];
-    loadingIndexes: number[];
-    rowsLoaded: number;
-    bytesRead: number;
-    requests: number;
-    zoomedOut: boolean;
-    minZoom: number;
-    error: string | null;
-  }>();
+  const props = defineProps<GeoParquetFilePanelProps>();
 
-  const emit = defineEmits<{ place: [place: [number, number, number]] }>();
+  const emit = defineEmits<GeoParquetFilePanelEmits>();
 
   /** Each place sits in a different part of the file's spatial order. */
-  const PLACES: { name: string; place: [number, number, number] }[] = [
+  const PLACES: GeoParquetPlace[] = [
     { name: 'Newport', place: [-71.3128, 41.4901, 14.5] },
     { name: 'Providence', place: [-71.4128, 41.824, 14.5] },
     { name: 'Block Island', place: [-71.5773, 41.1721, 14] },
   ];
 
-  type CellState = 'loaded' | 'loading' | 'pending';
-
-  const CELL_CLASSES: Record<CellState, string> = {
+  const CELL_CLASSES: Record<GeoParquetCellState, string> = {
     loaded: 'border-primary bg-primary text-primary-foreground',
     loading: 'animate-pulse border-primary/60 bg-primary/20 text-foreground',
     pending: 'border-dashed border-border text-muted-foreground',
   };
 
-  function cellState(index: number): CellState {
+  function cellState(index: number): GeoParquetCellState {
     if (props.loaded.some((group) => group.index === index)) return 'loaded';
     return props.loadingIndexes.includes(index) ? 'loading' : 'pending';
   }

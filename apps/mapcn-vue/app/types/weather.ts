@@ -78,3 +78,54 @@ export interface OpenMeteoAirQualityResponse {
   longitude: number;
   current: AirQualityData;
 }
+
+/** Props of `examples/weather/CityCard.vue`. */
+export interface WeatherCityCardProps {
+  city: CityWeather;
+  forecast: CityForecast | null;
+  airQuality: AirQualityData | null;
+  isForecastLoading: boolean;
+  getWeatherIcon: (code: number) => string;
+  getWeatherDescription: (code: number) => string;
+  getTemperatureColor: (temp: number) => string;
+  getAqiLevel: (aqi: number) => AqiLevel;
+}
+
+/** Events of `examples/weather/CityCard.vue`. */
+export interface WeatherCityCardEmits {
+  close: [];
+}
+
+/** Props of `examples/weather/ControlPanel.vue`. */
+export interface WeatherControlPanelProps {
+  searchResults: GeocodingResult[];
+}
+
+/** Events of `examples/weather/ControlPanel.vue`. */
+export interface WeatherControlPanelEmits {
+  search: [query: string];
+  selectResult: [result: GeocodingResult];
+  clear: [];
+}
+
+/** Props of `examples/weather/MapContainer.vue`. */
+export interface WeatherMapContainerProps {
+  citiesWeather: CityWeather[];
+  citiesAirQuality: Map<string, AirQualityData>;
+  selectedCity: CityWeather | null;
+  isLoading: boolean;
+  error: string | null;
+  lastUpdated: Date | null;
+  getTemperatureColor: (temp: number) => string;
+  getWeatherIcon: (code: number) => string;
+  getAqiLevel: (aqi: number) => AqiLevel;
+}
+
+/** Events of `examples/weather/MapContainer.vue`. */
+export interface WeatherMapContainerEmits {
+  selectCity: [city: CityWeather];
+  refresh: [];
+}
+
+/** Ref setter of a marker element in `examples/weather/MapContainer.vue`. */
+export type WeatherMarkerRefSetter = (el: Element | null) => void;

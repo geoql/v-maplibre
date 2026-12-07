@@ -3,11 +3,9 @@
   import { Compare } from '@geoql/maplibre-gl-compare';
   import '@geoql/maplibre-gl-compare/style.css';
   import type { Map } from 'maplibre-gl';
-  import type { Orientation, Theme } from '~/types/compare';
+  import type { CompareDemoProps, Orientation, Theme } from '~/types/compare';
 
-  const props = defineProps<{
-    orientation: Orientation;
-  }>();
+  const props = defineProps<CompareDemoProps>();
 
   const { mapsguruLightStyle, mapsguruDarkStyle } = useMapStyle();
   const colorMode = useColorMode();

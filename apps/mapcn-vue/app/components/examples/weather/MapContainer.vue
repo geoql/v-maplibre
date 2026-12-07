@@ -1,6 +1,12 @@
 <script setup lang="ts">
   import type { ComponentPublicInstance } from 'vue';
-  import type { CityWeather, AirQualityData, AqiLevel } from '~/types/weather';
+  import type {
+    AirQualityData,
+    CityWeather,
+    WeatherMapContainerEmits,
+    WeatherMapContainerProps,
+    WeatherMarkerRefSetter,
+  } from '~/types/weather';
   import type { Map as MaplibreMap } from 'maplibre-gl';
   import {
     VControlLegend,
@@ -14,22 +20,9 @@
     CategoryLegendItem,
   } from '@geoql/v-maplibre';
 
-  const props = defineProps<{
-    citiesWeather: CityWeather[];
-    citiesAirQuality: Map<string, AirQualityData>;
-    selectedCity: CityWeather | null;
-    isLoading: boolean;
-    error: string | null;
-    lastUpdated: Date | null;
-    getTemperatureColor: (temp: number) => string;
-    getWeatherIcon: (code: number) => string;
-    getAqiLevel: (aqi: number) => AqiLevel;
-  }>();
+  const props = defineProps<WeatherMapContainerProps>();
 
-  const emit = defineEmits<{
-    selectCity: [city: CityWeather];
-    refresh: [];
-  }>();
+  const emit = defineEmits<WeatherMapContainerEmits>();
 
   const mapId = useId();
   const { mapStyle } = useMapStyle();
@@ -57,10 +50,8 @@
     });
   }
 
-  type MarkerRefSetter = (el: Element | null) => void;
-
   function wrapMarkerRef(
-    setRef: MarkerRefSetter,
+    setRef: WeatherMarkerRefSetter,
   ): (el: Element | ComponentPublicInstance | null) => void {
     return (el) => {
       if (el instanceof Element) {

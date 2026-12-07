@@ -14,19 +14,16 @@
   } from 'maplibre-gl';
   import type {
     BuildingKind,
+    GeoParquetBuildingsMapEmits,
+    GeoParquetBuildingsMapProps,
     GeoParquetRowGroup,
     GeoParquetView,
     LoadedRowGroup,
   } from '~/types/geoparquet';
 
-  const props = defineProps<{
-    rowGroups: GeoParquetRowGroup[];
-    loaded: LoadedRowGroup[];
-    /** `[lng, lat, zoom]` to fly to; a new array starts a new flight. */
-    place: [number, number, number];
-  }>();
+  const props = defineProps<GeoParquetBuildingsMapProps>();
 
-  const emit = defineEmits<{ view: [view: GeoParquetView] }>();
+  const emit = defineEmits<GeoParquetBuildingsMapEmits>();
 
   const { mapStyle } = useMapStyle();
   const mapId = useId();

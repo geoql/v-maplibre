@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import type { Map, LngLatLike } from 'maplibre-gl';
   import {
     VMap,
     VLayerMaplibreCluster,
@@ -9,30 +8,14 @@
     VPopup,
   } from '@geoql/v-maplibre';
   import type { CategoryLegendItem } from '@geoql/v-maplibre';
+  import type {
+    ClusterMapContainerEmits,
+    ClusterMapContainerProps,
+  } from '~/types/cluster';
 
-  defineProps<{
-    pointsData: GeoJSON.FeatureCollection;
-    showPopup: boolean;
-    popupCoordinates: LngLatLike;
-    popupContent: { id: number } | null;
-  }>();
+  defineProps<ClusterMapContainerProps>();
 
-  const emit = defineEmits<{
-    loaded: [map: Map];
-    clusterClick: [
-      event: {
-        features: GeoJSON.Feature[];
-        coordinates: { lng: number; lat: number };
-      },
-    ];
-    pointClick: [
-      event: {
-        features: GeoJSON.Feature[];
-        coordinates: { lng: number; lat: number };
-      },
-    ];
-    closePopup: [];
-  }>();
+  const emit = defineEmits<ClusterMapContainerEmits>();
 
   const mapId = useId();
   const { mapStyle } = useMapStyle();

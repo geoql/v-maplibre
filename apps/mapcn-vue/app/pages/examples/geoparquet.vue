@@ -22,66 +22,12 @@
     zoomedOut,
     error,
     loadView,
+    noRowGroups,
+    codeExample,
   } = useGeoParquet();
 
   /** Newport, Rhode Island: `[lng, lat, zoom]`. */
   const place = shallowRef<[number, number, number]>([-71.3128, 41.4901, 14.5]);
-  const NO_ROW_GROUPS: never[] = [];
-
-  const SCRIPT_END = '</' + 'script>';
-  const SCRIPT_START = '<' + 'script setup lang="ts">';
-
-  const codeExample = `${SCRIPT_START}
-  import { VMap, VControlScale, VLayerMaplibreGeojson } from '@geoql/v-maplibre';
-  import { asyncBufferFromUrl, parquetMetadataAsync, parquetReadObjects } from 'hyparquet';
-  import { decompress } from 'fzstd';
-
-  // 1. Read the footer only (one range request).
-  const file = await asyncBufferFromUrl({ url });
-  const metadata = await parquetMetadataAsync(file);
-
-  // 2. GeoParquet 2.0: each row group has a bounding box for the native
-  //    GEOMETRY column. No bbox column is needed.
-  let rowStart = 0;
-  const groups = metadata.row_groups.map((group) => {
-    const { bbox } = group.columns
-      .find((c) => c.meta_data.geospatial_statistics)
-      .meta_data.geospatial_statistics;
-    const rows = Number(group.num_rows);
-    return { bbox, rowStart, rowEnd: (rowStart += rows) };
-  });
-
-  // 3. After each map move, read only the row groups the view touches.
-  //    hyparquet decodes GEOMETRY (WKB) to GeoJSON geometries.
-  async function load(group) {
-    const rows = await parquetReadObjects({
-      file, metadata,
-      columns: ['geometry', 'building'],
-      rowStart: group.rowStart, rowEnd: group.rowEnd,
-      compressors: { ZSTD: (input, n) => decompress(input, new Uint8Array(n)) },
-    });
-    loaded.value.push({
-      type: 'FeatureCollection',
-      features: rows.map((row) => ({
-        type: 'Feature', geometry: row.geometry, properties: { building: row.building },
-      })),
-    });
-  }
-${SCRIPT_END}
-
-<template>
-  <VMap :options="mapOptions" class="h-125 w-full" @loaded="onLoaded">
-    <VControlScale position="bottom-left" />
-    <VLayerMaplibreGeojson
-      v-for="(data, i) in loaded"
-      :key="i"
-      :source-id="\`buildings-\${i}\`"
-      :layer-id="\`buildings-\${i}\`"
-      :source="{ type: 'geojson', data }"
-      :layer="{ type: 'fill', paint: { 'fill-color': '#5eccE6' } }"
-    />
-  </VMap>
-</template>`;
 </script>
 
 <template>
@@ -95,7 +41,7 @@ ${SCRIPT_END}
   >
     <div class="relative size-full min-w-0 overflow-hidden">
       <ExamplesGeoparquetBuildingsMap
-        :row-groups="file?.rowGroups ?? NO_ROW_GROUPS"
+        :row-groups="file?.rowGroups ?? noRowGroups"
         :loaded="loaded"
         :place="place"
         class="size-full"

@@ -1,25 +1,12 @@
 <script setup lang="ts">
   import type {
-    CityWeather,
-    CityForecast,
-    AirQualityData,
-    AqiLevel,
+    WeatherCityCardEmits,
+    WeatherCityCardProps,
   } from '~/types/weather';
 
-  const props = defineProps<{
-    city: CityWeather;
-    forecast: CityForecast | null;
-    airQuality: AirQualityData | null;
-    isForecastLoading: boolean;
-    getWeatherIcon: (code: number) => string;
-    getWeatherDescription: (code: number) => string;
-    getTemperatureColor: (temp: number) => string;
-    getAqiLevel: (aqi: number) => AqiLevel;
-  }>();
+  const props = defineProps<WeatherCityCardProps>();
 
-  const emit = defineEmits<{
-    close: [];
-  }>();
+  const emit = defineEmits<WeatherCityCardEmits>();
 
   const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
