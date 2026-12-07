@@ -12,9 +12,10 @@
     defineProps<{
       /**
        * The custom layer. MapLibre calls its `onAdd`, `render` and `onRemove`,
-       * so the object is given to the map as it is, not as a copy.
+       * so the object is given to the map as it is, not as a copy. `null`
+       * adds nothing: use it while the layer does not exist yet.
        */
-      layer: CustomLayerInterface;
+      layer: CustomLayerInterface | null;
       /** Id of the layer to draw this layer under. Default: on top. */
       before?: string;
     }>(),
@@ -45,8 +46,9 @@
   const sync = (): void => {
     const mapInstance = map.value;
     // The style must be parsed before a layer can be added.
-    if (!mapInstance || !isStyleReady(mapInstance)) return;
-    const layerId = props.layer.id;
+    const layer = props.layer;
+    if (!layer || !mapInstance || !isStyleReady(mapInstance)) return;
+    const layerId = layer.id;
     try {
       if (!mapInstance.getLayer(layerId)) {
         // MapLibre rejects a `before` id that it cannot find.
@@ -54,7 +56,7 @@
           props.before && mapInstance.getLayer(props.before)
             ? props.before
             : undefined;
-        mapInstance.addLayer(props.layer, target);
+        mapInstance.addLayer(layer, target);
         orderPending = props.before !== '' && target === undefined;
       } else if (orderPending && mapInstance.getLayer(props.before)) {
         mapInstance.moveLayer(layerId, props.before);
@@ -68,11 +70,15 @@
     }
   };
 
+  const removeCurrent = (layer: CustomLayerInterface | null): void => {
+    const mapInstance = map.value;
+    if (layer && mapInstance) removeFromMap(mapInstance, layer.id);
+  };
+
   watch(
     () => props.layer,
     (_next, previous) => {
-      const mapInstance = map.value;
-      if (mapInstance) removeFromMap(mapInstance, previous.id);
+      removeCurrent(previous);
       orderPending = false;
       sync();
     },
@@ -83,8 +89,8 @@
     () => props.before,
     (before) => {
       const mapInstance = map.value;
-      const layerId = props.layer.id;
-      if (!mapInstance || !isStyleReady(mapInstance)) return;
+      const layerId = props.layer?.id;
+      if (!layerId || !mapInstance || !isStyleReady(mapInstance)) return;
       if (!mapInstance.getLayer(layerId)) return;
       if (before === '') {
         mapInstance.moveLayer(layerId);
@@ -116,10 +122,7 @@
     { immediate: true },
   );
 
-  onBeforeUnmount(() => {
-    const mapInstance = map.value;
-    if (mapInstance) removeFromMap(mapInstance, props.layer.id);
-  });
+  onBeforeUnmount(() => removeCurrent(props.layer));
 </script>
 
 <template>

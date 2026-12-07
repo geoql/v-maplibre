@@ -61,13 +61,12 @@
         mapInstance.addSource(props.sourceId, props.source);
       }
       if (!mapInstance.getLayer(props.layerId)) {
-        // Always get a fresh beforeId when adding a layer
-        if (props.layer.layout?.visibility === 'visible') {
-          mapInstance.addLayer(props.layer, props.before);
-        } else {
-          // For hidden layers, just add them without worrying about order
-          mapInstance.addLayer(props.layer);
-        }
+        // MapLibre rejects a `before` id that it cannot find.
+        const before =
+          props.before && mapInstance.getLayer(props.before)
+            ? props.before
+            : undefined;
+        mapInstance.addLayer(props.layer, before);
       }
       setupLayerEvents(mapInstance);
       initialized.value = true;
@@ -296,16 +295,12 @@
       const mapInstance = getMapInstance();
       if (!mapInstance || !mapInstance.getLayer(props.layerId)) return;
 
-      // Only move visible layers
-      if (props.layer.layout?.visibility === 'visible') {
-        try {
-          mapInstance.moveLayer(props.layerId, newBefore);
-        } catch (error) {
-          console.error(
-            `Error reordering vector layer ${props.layerId}:`,
-            error,
-          );
-        }
+      // An empty `before` moves the layer to the top.
+      if (newBefore && !mapInstance.getLayer(newBefore)) return;
+      try {
+        mapInstance.moveLayer(props.layerId, newBefore || undefined);
+      } catch (error) {
+        console.error(`Error reordering vector layer ${props.layerId}:`, error);
       }
     },
   );

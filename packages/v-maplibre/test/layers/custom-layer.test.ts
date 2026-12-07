@@ -97,7 +97,7 @@ function customLayer(id: string): CustomLayerInterface {
 
 function mountLayer(
   map: LayerMap,
-  props: { layer: CustomLayerInterface; before?: string },
+  props: { layer: CustomLayerInterface | null; before?: string },
 ) {
   return mount(VLayerMaplibreCustom, {
     props,
@@ -190,6 +190,33 @@ describe('VLayerMaplibreCustom', () => {
     await wrapper.setProps({ layer: wind });
     expect(map.order).toEqual(['water', 'wind']);
     expect(map.added.get('wind')).toBe(wind);
+  });
+
+  // A layer that is made after its data loads starts as `null`. A `v-if`
+  // on the component is not safe next to map controls, which move their
+  // elements out of the map's DOM.
+  it('adds nothing while `layer` is null, then adds the layer', async () => {
+    const map = new LayerMap();
+    map.order = ['water'];
+    const wrapper = mountLayer(map, { layer: null });
+    map.fire('idle');
+    expect(map.order).toEqual(['water']);
+
+    const field = customLayer('field');
+    await wrapper.setProps({ layer: field });
+    expect(map.order).toEqual(['water', 'field']);
+    expect(map.added.get('field')).toBe(field);
+  });
+
+  it('removes the layer when `layer` becomes null', async () => {
+    const map = new LayerMap();
+    map.order = ['water'];
+    const wrapper = mountLayer(map, { layer: customLayer('field') });
+    expect(map.order).toEqual(['water', 'field']);
+
+    await wrapper.setProps({ layer: null });
+    expect(map.order).toEqual(['water']);
+    expect(() => wrapper.unmount()).not.toThrow();
   });
 
   it('removes the layer and its listeners on unmount', () => {
