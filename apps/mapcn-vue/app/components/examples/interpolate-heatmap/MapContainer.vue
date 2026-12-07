@@ -1,5 +1,8 @@
 <script setup lang="ts">
-  import type { Map } from 'maplibre-gl';
+  import type {
+    InterpolateHeatmapMapContainerEmits,
+    InterpolateHeatmapMapContainerProps,
+  } from '~/types/interpolate-heatmap';
   import {
     VMap,
     VControlNavigation,
@@ -8,10 +11,7 @@
   } from '@geoql/v-maplibre';
   import type { GradientLegendItem } from '@geoql/v-maplibre';
 
-  defineProps<{
-    isLoading: boolean;
-    error: string | null;
-  }>();
+  defineProps<InterpolateHeatmapMapContainerProps>();
 
   // Temperature gradient legend (matches maplibre-gl-interpolate-heatmap default colors)
   const temperatureLegend: GradientLegendItem = {
@@ -23,9 +23,7 @@
     maxLabel: '40°C',
   };
 
-  const emit = defineEmits<{
-    loaded: [map: Map];
-  }>();
+  const emit = defineEmits<InterpolateHeatmapMapContainerEmits>();
 
   const mapId = useId();
   const { mapStyle } = useMapStyle();

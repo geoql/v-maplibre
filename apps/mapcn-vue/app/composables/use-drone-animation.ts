@@ -1,5 +1,20 @@
 import type { DronePosition, DroneFlightPath, DroneTrip } from '~/types/drone';
 
+/** The code sample that the example page shows. */
+const CODE_EXAMPLE = `<script setup lang="ts">
+                  import { VMap, VControlNavigation } from '@geoql/v-maplibre';
+                  import { MapboxOverlay } from '@deck.gl/mapbox';
+                  import { TripsLayer } from '@deck.gl/geo-layers';
+                  import { IconLayer } from '@deck.gl/layers';
+
+                  const tripData = ref([]);
+                  const currentTime = ref(0);
+                  </script>
+                  <VMap :options="mapOptions" class="h-125 w-full">
+                    <VControlNavigation position="top-right" />
+                  </VMap>
+                </template>`;
+
 const DEG_TO_RAD = Math.PI / 180;
 const RAD_TO_DEG = 180 / Math.PI;
 const EARTH_RADIUS_KM = 6371;
@@ -312,6 +327,7 @@ export function useDroneAnimation() {
     error,
     dronePosition,
     flightStats,
+    codeExample: CODE_EXAMPLE,
     loadGeoJSON,
     loadFromFile,
     play,

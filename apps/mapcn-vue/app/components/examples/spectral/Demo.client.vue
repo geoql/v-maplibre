@@ -7,6 +7,7 @@
     Orientation,
     SpectralBand,
     RasterPaintConfig,
+    SpectralDemoProps,
   } from '~/types/defense-spectral';
   import type { Theme } from '~/types/compare';
 
@@ -38,13 +39,7 @@
     },
   };
 
-  const props = defineProps<{
-    orientation: Orientation;
-    beforeStyle: string;
-    afterStyle: string;
-    beforeBand: SpectralBand;
-    afterBand: SpectralBand;
-  }>();
+  const props = defineProps<SpectralDemoProps>();
 
   const colorMode = useColorMode();
   const containerRef = ref<HTMLDivElement | null>(null);
