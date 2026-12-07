@@ -1,7 +1,7 @@
 <script setup lang="ts">
-  defineProps<{
-    totalExamples: number;
-  }>();
+  import type { ExampleHeaderProps } from '~/types/examples';
+
+  defineProps<ExampleHeaderProps>();
 </script>
 
 <template>

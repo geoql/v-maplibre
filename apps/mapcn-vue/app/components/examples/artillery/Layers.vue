@@ -1,17 +1,13 @@
 <script setup lang="ts">
   import type {
-    ArtilleryPosition,
     RangeFanPolygon,
     ArtilleryPositionDatum,
     ArtilleryLabelDatum,
+    ArtilleryLayersProps,
   } from '~/types/defense-artillery';
   import { useDeckLayers } from '@geoql/v-maplibre/deck.gl';
 
-  const props = defineProps<{
-    positions: ArtilleryPosition[];
-    rangeFans: RangeFanPolygon[];
-    selectedPositionId: string | null;
-  }>();
+  const props = defineProps<ArtilleryLayersProps>();
 
   let polygonLayerClass: typeof import('@deck.gl/layers').PolygonLayer | null =
     null;

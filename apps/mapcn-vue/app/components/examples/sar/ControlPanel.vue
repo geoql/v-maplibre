@@ -1,18 +1,12 @@
 <script setup lang="ts">
-  import type { SarStats } from '~/types/defense-sar';
+  import type {
+    SarControlPanelProps,
+    SarControlPanelEmits,
+  } from '~/types/defense-sar';
 
-  defineProps<{
-    isPlaying: boolean;
-    speed: number;
-    stats: SarStats;
-  }>();
+  defineProps<SarControlPanelProps>();
 
-  const emit = defineEmits<{
-    play: [];
-    pause: [];
-    reset: [];
-    setSpeed: [speed: number];
-  }>();
+  const emit = defineEmits<SarControlPanelEmits>();
 
   const speedOptions = [0.5, 1, 2, 4];
 

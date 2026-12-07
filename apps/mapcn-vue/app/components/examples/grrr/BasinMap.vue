@@ -8,14 +8,15 @@
   import { VLayerDeckglScatterplot } from '@geoql/v-maplibre/deck.gl';
   import type { PickingInfo } from '@deck.gl/core';
   import type { CategoryLegendItem } from '@geoql/v-maplibre';
-  import type { GrrrBasin } from '~/types/grrr';
+  import type {
+    GrrrBasin,
+    GrrrBasinMapProps,
+    GrrrBasinMapEmits,
+  } from '~/types/grrr';
 
-  const props = defineProps<{
-    basins: GrrrBasin[];
-    selected: GrrrBasin | null;
-  }>();
+  const props = defineProps<GrrrBasinMapProps>();
 
-  const emit = defineEmits<{ select: [basin: GrrrBasin] }>();
+  const emit = defineEmits<GrrrBasinMapEmits>();
 
   const { mapStyle } = useMapStyle();
   const mapId = useId();

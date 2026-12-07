@@ -1,19 +1,13 @@
 <script setup lang="ts">
-  import type { Observer } from '~/types/defense-viewshed';
+  import type {
+    Observer,
+    ViewshedControlPanelProps,
+    ViewshedControlPanelEmits,
+  } from '~/types/defense-viewshed';
 
-  const props = defineProps<{
-    observers: Observer[];
-    observerHeight: number;
-    heightOptions: number[];
-    maxObservers: number;
-    totalVisibleAreaKm2: number;
-  }>();
+  const props = defineProps<ViewshedControlPanelProps>();
 
-  const emit = defineEmits<{
-    setHeight: [heightM: number];
-    removeObserver: [id: string];
-    clearAll: [];
-  }>();
+  const emit = defineEmits<ViewshedControlPanelEmits>();
 
   function heightLabel(h: number): string {
     if (h <= 2) return `${h}m Standing`;

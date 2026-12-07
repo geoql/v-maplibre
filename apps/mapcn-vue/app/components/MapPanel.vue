@@ -19,16 +19,11 @@
    */
   import { motion, AnimatePresence } from 'motion-v';
   import { useMediaQuery } from '@vueuse/core';
+  import type { MapPanelProps } from '~/types/components';
 
   const { showFps } = useFpsMeter();
 
-  interface Props {
-    title?: string;
-    defaultOpen?: boolean;
-    panelWidth?: string;
-  }
-
-  const props = withDefaults(defineProps<Props>(), {
+  const props = withDefaults(defineProps<MapPanelProps>(), {
     title: '',
     defaultOpen: true,
     panelWidth: 'w-72',

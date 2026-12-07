@@ -15,6 +15,7 @@
     RouteStop,
     RouteLegInfo,
     ValhallaResponse,
+    RouteMarkerRefSetter,
   } from '~/types/route';
   import {
     useRouteUtils,
@@ -27,10 +28,8 @@
     fitMapToBounds,
   } from '~/composables/use-route-utils';
 
-  type MarkerRefSetter = (el: Element | null) => void;
-
   function wrapMarkerRef(
-    setRef: MarkerRefSetter,
+    setRef: RouteMarkerRefSetter,
   ): (el: Element | ComponentPublicInstance | null) => void {
     return (el) => {
       if (el instanceof Element) {

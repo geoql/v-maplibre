@@ -1,19 +1,8 @@
 <script setup lang="ts">
-  import type {
-    CoveragePolygon,
-    SweepLineDatum,
-    SiteDatum,
-    SiteLabelDatum,
-  } from '~/types/defense-air-defense';
+  import type { AirDefenseMapContainerProps } from '~/types/defense-air-defense';
   import { VMap, VControlNavigation, VControlScale } from '@geoql/v-maplibre';
 
-  defineProps<{
-    coveragePolygons: CoveragePolygon[];
-    sweepLines: SweepLineDatum[];
-    siteData: SiteDatum[];
-    labelData: SiteLabelDatum[];
-    sweepAngle: number;
-  }>();
+  defineProps<AirDefenseMapContainerProps>();
 
   const mapId = useId();
   const { mapStyle } = useMapStyle();

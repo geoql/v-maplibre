@@ -1,11 +1,10 @@
 <script setup lang="ts">
   import { useClipboard } from '@vueuse/core';
   import type { PackageManagerId } from '~/types/analytics';
+  import type { PackageManagerTabsProps } from '~/types/components';
   import type { PackageManager } from '~/types/examples';
 
-  const props = defineProps<{
-    registry: string;
-  }>();
+  const props = defineProps<PackageManagerTabsProps>();
 
   const managers: PackageManager[] = [
     { id: 'npm', label: 'npm', prefix: 'npx' },

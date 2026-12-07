@@ -1,23 +1,13 @@
 <script setup lang="ts">
   import type {
-    SarSector,
-    SarHelicopter,
-    SarHelicopterPosition,
-    SarTripDatum,
+    SarMapContainerProps,
+    SarMapContainerEmits,
   } from '~/types/defense-sar';
   import { VMap, VControlNavigation, VControlScale } from '@geoql/v-maplibre';
 
-  defineProps<{
-    sectors: SarSector[];
-    helicopters: SarHelicopter[];
-    positions: Record<string, SarHelicopterPosition>;
-    tripData: SarTripDatum[];
-    loopedTime: number;
-  }>();
+  defineProps<SarMapContainerProps>();
 
-  const emit = defineEmits<{
-    sectorClick: [sectorId: string];
-  }>();
+  const emit = defineEmits<SarMapContainerEmits>();
 
   const mapId = useId();
   const { mapStyle } = useMapStyle();

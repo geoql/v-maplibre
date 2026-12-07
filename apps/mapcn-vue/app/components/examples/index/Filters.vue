@@ -1,8 +1,7 @@
 <script setup lang="ts">
-  defineProps<{
-    chips: { id: string; title: string; count: number }[];
-    matchCount: number;
-  }>();
+  import type { ExampleFiltersProps } from '~/types/examples';
+
+  defineProps<ExampleFiltersProps>();
 
   const query = defineModel<string>('query', { required: true });
   const active = defineModel<string>('active', { required: true });

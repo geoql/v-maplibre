@@ -4,6 +4,7 @@
   import { VLayerStarfield } from '@geoql/v-maplibre/starfield';
   import { MapboxOverlay } from '@deck.gl/mapbox';
   import AnimatedArcLayer from '~/utils/animated-arc-layer';
+  import type { DeliveryDemoRoute } from '~/types/components';
 
   const colorMode = useColorMode();
   const { isHeadlessScanner } = useIsHeadlessScanner();
@@ -11,14 +12,6 @@
   const overlayRef = shallowRef<MapboxOverlay | null>(null);
   const currentTime = ref(0);
   let animationFrame: number | null = null;
-
-  interface DeliveryRoute {
-    source: [number, number];
-    target: [number, number];
-    deliveries: number;
-    startTime: number;
-    endTime: number;
-  }
 
   const TIME_WINDOW = 3;
   const ANIMATION_SPEED = 0.015;
@@ -65,13 +58,15 @@
     auckland: [174.7633, -36.8485],
   } as const satisfies Record<string, [number, number]>;
 
-  type CityName = keyof typeof cities;
-
-  const generateRoutes = (): DeliveryRoute[] => {
-    const routes: DeliveryRoute[] = [];
+  const generateRoutes = (): DeliveryDemoRoute[] => {
+    const routes: DeliveryDemoRoute[] = [];
     let timeOffset = 0;
 
-    const addRoute = (from: CityName, to: CityName, weight: number) => {
+    const addRoute = (
+      from: keyof typeof cities,
+      to: keyof typeof cities,
+      weight: number,
+    ) => {
       routes.push({
         source: [...cities[from]] as [number, number],
         target: [...cities[to]] as [number, number],
@@ -254,16 +249,16 @@
       new AnimatedArcLayer({
         id: 'delivery-arcs',
         data: deliveryRoutes,
-        getSourcePosition: (d: DeliveryRoute) => d.source,
-        getTargetPosition: (d: DeliveryRoute) => d.target,
+        getSourcePosition: (d: DeliveryDemoRoute) => d.source,
+        getTargetPosition: (d: DeliveryDemoRoute) => d.target,
         getSourceColor: sourceColor.value,
         getTargetColor: targetColor.value,
-        getWidth: (d: DeliveryRoute) => Math.sqrt(d.deliveries) * 0.3,
+        getWidth: (d: DeliveryDemoRoute) => Math.sqrt(d.deliveries) * 0.3,
         widthMinPixels: 1,
         widthMaxPixels: 6,
         getHeight: 0.3,
-        getSourceTimestamp: (d: DeliveryRoute) => d.startTime,
-        getTargetTimestamp: (d: DeliveryRoute) => d.endTime,
+        getSourceTimestamp: (d: DeliveryDemoRoute) => d.startTime,
+        getTargetTimestamp: (d: DeliveryDemoRoute) => d.endTime,
         timeRange,
         parameters: { cullMode: 'none' },
       }),

@@ -64,3 +64,31 @@ export interface ExamplePreviewProps {
   /** Iconify name shown until the preview gets a live slot (and on the server). */
   icon: string;
 }
+
+/** Props of `examples/index/Card.vue`. */
+export interface ExampleCardProps {
+  example: Example;
+  /** Bento tiles span 2×2 grid cells and use a taller preview. */
+  size?: 'sm' | 'lg';
+}
+
+/** Props of `examples/index/Filters.vue`. */
+export interface ExampleFiltersProps {
+  chips: { id: string; title: string; count: number }[];
+  matchCount: number;
+}
+
+/** Props of `examples/index/Featured.vue`. */
+export interface ExampleFeaturedProps {
+  examples: Example[];
+}
+
+/** Props of `examples/index/Section.vue`. */
+export interface ExampleSectionProps {
+  category: ExampleCategory;
+}
+
+/** Props of `examples/index/Header.vue`. */
+export interface ExampleHeaderProps {
+  totalExamples: number;
+}

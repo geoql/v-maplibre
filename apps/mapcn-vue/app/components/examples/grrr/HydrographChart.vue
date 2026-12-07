@@ -1,11 +1,7 @@
 <script setup lang="ts">
-  import type { GrrrBasin, GrrrDailyValue } from '~/types/grrr';
+  import type { GrrrHydrographChartProps } from '~/types/grrr';
 
-  const props = defineProps<{
-    basin: GrrrBasin;
-    year: number;
-    values: GrrrDailyValue[];
-  }>();
+  const props = defineProps<GrrrHydrographChartProps>();
 
   const WIDTH = 280;
   const HEIGHT = 90;

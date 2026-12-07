@@ -1,14 +1,7 @@
 <script setup lang="ts">
-  import type { GrrrAnnualPeak, GrrrBasin, GrrrDailyValue } from '~/types/grrr';
+  import type { GrrrBasinPanelProps } from '~/types/grrr';
 
-  defineProps<{
-    basin: GrrrBasin | null;
-    record: GrrrAnnualPeak | null;
-    peaks: GrrrAnnualPeak[];
-    yearValues: GrrrDailyValue[];
-    loading: boolean;
-    error: string | null;
-  }>();
+  defineProps<GrrrBasinPanelProps>();
 
   const year = defineModel<number | null>('year', { required: true });
 </script>

@@ -3,6 +3,7 @@
     CableSegment,
     EezZone,
     LandingPoint,
+    CablesLayersProps,
   } from '~/types/maritime-cables';
   import type { Position, Color } from '@deck.gl/core';
   import {
@@ -12,12 +13,7 @@
     VLayerDeckglText,
   } from '@geoql/v-maplibre/deck.gl';
 
-  defineProps<{
-    filteredSegments: CableSegment[];
-    landingPoints: LandingPoint[];
-    eezZones: EezZone[];
-    showEez: boolean;
-  }>();
+  defineProps<CablesLayersProps>();
 
   function getSegmentColor(d: unknown): Color {
     const seg = d as CableSegment;

@@ -1,13 +1,8 @@
 <script setup lang="ts">
   import { VMap, VControlNavigation, VControlScale } from '@geoql/v-maplibre';
+  import type { MapDemoProps } from '~/types/components';
 
-  interface Props {
-    center?: [number, number];
-    zoom?: number;
-    showScale?: boolean;
-  }
-
-  const props = withDefaults(defineProps<Props>(), {
+  const props = withDefaults(defineProps<MapDemoProps>(), {
     center: () => [0, 0],
     zoom: 2,
     showScale: false,

@@ -1,15 +1,7 @@
 <script setup lang="ts">
-  interface Source {
-    name: string;
-    url: string;
-    type?: 'dataset' | 'paper' | 'standard' | 'tool';
-  }
+  import type { SourcesProps } from '~/types/components';
 
-  interface Props {
-    sources: Source[];
-  }
-
-  defineProps<Props>();
+  defineProps<SourcesProps>();
 
   const typeIcons = {
     dataset: 'database',

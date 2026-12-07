@@ -1,17 +1,12 @@
 <script setup lang="ts">
-  import type { Cable, CableStats } from '~/types/maritime-cables';
+  import type {
+    CablesControlPanelProps,
+    CablesControlPanelEmits,
+  } from '~/types/maritime-cables';
 
-  const props = defineProps<{
-    cables: Cable[];
-    selectedCableId: string | null;
-    showEez: boolean;
-    stats: CableStats;
-  }>();
+  const props = defineProps<CablesControlPanelProps>();
 
-  const emit = defineEmits<{
-    selectCable: [id: string | null];
-    toggleEez: [];
-  }>();
+  const emit = defineEmits<CablesControlPanelEmits>();
 
   function riskLabel(score: number): string {
     if (score >= 70) return 'HIGH';

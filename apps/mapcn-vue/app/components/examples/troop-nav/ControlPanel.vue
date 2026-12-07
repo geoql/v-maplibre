@@ -1,20 +1,12 @@
 <script setup lang="ts">
   import type {
-    TroopWaypoint,
-    ElevationPoint,
-    RouteStats,
+    TroopNavControlPanelProps,
+    TroopNavControlPanelEmits,
   } from '~/types/defense-troop-nav';
 
-  const props = defineProps<{
-    waypoints: TroopWaypoint[];
-    routeStats: RouteStats | null;
-    elevationProfile: ElevationPoint[];
-  }>();
+  const props = defineProps<TroopNavControlPanelProps>();
 
-  const emit = defineEmits<{
-    removeWaypoint: [id: string];
-    clearRoute: [];
-  }>();
+  const emit = defineEmits<TroopNavControlPanelEmits>();
 
   const svgWidth = 220;
   const svgHeight = 80;

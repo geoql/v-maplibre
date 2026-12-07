@@ -1,4 +1,5 @@
 <script setup lang="ts">
+  import type { AppSidebarProps } from '~/types/components';
   import type { ExampleCategory } from '~/types/examples';
   import {
     Sidebar,
@@ -14,9 +15,7 @@
     useSidebar,
   } from '#shell/components/ui/sidebar';
 
-  defineProps<{
-    categories: ExampleCategory[];
-  }>();
+  defineProps<AppSidebarProps>();
 
   const route = useRoute();
   const { setOpenMobile } = useSidebar();

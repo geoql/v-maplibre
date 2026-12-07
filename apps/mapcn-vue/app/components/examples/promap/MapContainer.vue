@@ -7,8 +7,8 @@
     VControlScale,
     VControlLegend,
     VPopup,
-    type CategoryLegendItem,
   } from '@geoql/v-maplibre';
+  import type { CategoryLegendItem } from '@geoql/v-maplibre';
   import { VLayerDeckglScatterplot } from '@geoql/v-maplibre/deck.gl';
   import type {
     ZipRenderPoint,

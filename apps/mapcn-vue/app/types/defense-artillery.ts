@@ -39,3 +39,39 @@ export interface ArtilleryLabelDatum {
   position: [number, number];
   text: string;
 }
+
+/** Props of `examples/artillery/MapContainer.vue`. */
+export interface ArtilleryMapContainerProps {
+  positions: ArtilleryPosition[];
+  rangeFans: RangeFanPolygon[];
+  selectedPositionId: string | null;
+}
+
+/** Events of `examples/artillery/MapContainer.vue`. */
+export interface ArtilleryMapContainerEmits {
+  mapClick: [position: [number, number]];
+}
+
+/** Props of `examples/artillery/Layers.vue`. */
+export interface ArtilleryLayersProps {
+  positions: ArtilleryPosition[];
+  rangeFans: RangeFanPolygon[];
+  selectedPositionId: string | null;
+}
+
+/** Props of `examples/artillery/ControlPanel.vue`. */
+export interface ArtilleryControlPanelProps {
+  positions: ArtilleryPosition[];
+  selectedPositionId: string | null;
+  activeWeaponType: WeaponType;
+  weaponConfigs: WeaponConfig[];
+}
+
+/** Events of `examples/artillery/ControlPanel.vue`. */
+export interface ArtilleryControlPanelEmits {
+  selectPosition: [id: string | null];
+  setWeaponType: [type: WeaponType];
+  updateBearing: [bearing: number];
+  removePosition: [id: string];
+  clearAll: [];
+}

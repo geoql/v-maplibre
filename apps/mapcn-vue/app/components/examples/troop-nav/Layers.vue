@@ -1,15 +1,12 @@
 <script setup lang="ts">
   import type {
-    TroopWaypoint,
     TroopWaypointDatum,
     TroopLabelDatum,
+    TroopNavLayersProps,
   } from '~/types/defense-troop-nav';
   import { useDeckLayers } from '@geoql/v-maplibre/deck.gl';
 
-  const props = defineProps<{
-    waypoints: TroopWaypoint[];
-    routeCoords: [number, number][];
-  }>();
+  const props = defineProps<TroopNavLayersProps>();
 
   let pathLayerClass: typeof import('@deck.gl/layers').PathLayer | null = null;
   let scatterplotLayerClass:

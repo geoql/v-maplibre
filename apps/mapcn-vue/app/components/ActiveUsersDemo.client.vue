@@ -2,6 +2,7 @@
   import { VMap, VPopup, VControlScale } from '@geoql/v-maplibre';
   import { VLayerDeckglScatterplot } from '@geoql/v-maplibre/deck.gl';
   import type { PickingInfo } from '@deck.gl/core';
+  import type { ActiveUsersDemoUserData } from '~/types/components';
 
   const { mapStyle } = useMapStyle();
   const { isHeadlessScanner } = useIsHeadlessScanner();
@@ -13,14 +14,8 @@
     zoom: 1.2,
   }));
 
-  interface UserData {
-    coordinates: [number, number];
-    weight: number;
-    city: string;
-  }
-
   // Major cities with good global distribution
-  const usersData: UserData[] = [
+  const usersData: ActiveUsersDemoUserData[] = [
     { coordinates: [-74.006, 40.7128], weight: 847, city: 'New York' },
     { coordinates: [-0.1276, 51.5074], weight: 623, city: 'London' },
     { coordinates: [139.6917, 35.6895], weight: 512, city: 'Tokyo' },
@@ -60,22 +55,23 @@
   });
 
   // Hover state for popup
-  const hoveredCity = ref<UserData | null>(null);
+  const hoveredCity = ref<ActiveUsersDemoUserData | null>(null);
 
   const handleHover = (info: PickingInfo) => {
     if (info.object) {
-      hoveredCity.value = info.object as UserData;
+      hoveredCity.value = info.object as ActiveUsersDemoUserData;
     } else {
       hoveredCity.value = null;
     }
   };
 
   // Accessors
-  const getPosition = (d: unknown) => (d as UserData).coordinates;
+  const getPosition = (d: unknown) =>
+    (d as ActiveUsersDemoUserData).coordinates;
 
   // Scale radius based on weight (user count): 4px min, 12px max
   const getRadius = (d: unknown) => {
-    const weight = (d as UserData).weight;
+    const weight = (d as ActiveUsersDemoUserData).weight;
     const minRadius = 4;
     const maxRadius = 12;
     const minWeight = 45;
@@ -87,7 +83,7 @@
   // Tech Utility primary accent: oklch(0.70 0.16 254) ≈ rgb(64, 168, 247)
   // Weight ↑ → alpha ↑ for subtle data emphasis without color drift
   const getFillColor = (d: unknown): [number, number, number, number] => {
-    const weight = (d as UserData).weight;
+    const weight = (d as ActiveUsersDemoUserData).weight;
     const alpha = Math.min(220, 140 + (weight / 847) * 80);
     return [64, 168, 247, alpha];
   };
