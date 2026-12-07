@@ -56,6 +56,12 @@
       "type": "registry:ui",
       "title": "LiDAR Control",
       "description": "LiDAR point cloud viewer with LAS/LAZ/COPC support and dynamic streaming."
+    },
+    {
+      "name": "map-panel",
+      "type": "registry:ui",
+      "title": "Map Panel",
+      "description": "Control panel for a map: a side panel on wide screens, a bottom sheet with a drag handle on phones, and an optional one-row peek bar."
     }
   ]
 }

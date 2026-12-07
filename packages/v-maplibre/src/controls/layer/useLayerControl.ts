@@ -10,7 +10,7 @@ import {
   type Ref,
 } from 'vue';
 import type { Map } from 'maplibre-gl';
-import { MapKey } from '../../utils';
+import { MapKey, isStyleReady } from '../../utils';
 import { DeckLayersKey } from '../../layers/deckgl/_shared/deckOverlayContext';
 import { createLayerApplier } from './applyLayerState';
 import type {
@@ -19,8 +19,18 @@ import type {
   LayerControlDeckRegistry,
   LayerControlGroupState,
   LayerControlLayerState,
+  LayerGroupConfig,
   UseLayerControlOptions,
 } from './types';
+
+type LayerValue = { visible: boolean; opacity: number };
+type GroupValue = { visible: boolean; collapsed: boolean };
+
+const NO_GROUPS: LayerGroupConfig[] = [];
+
+/** The opacity a layer starts with: its config, else its adapter, else 1. */
+const startOpacity = (layer: LayerConfig): number =>
+  layer.opacity ?? layer.adapter?.getOpacity?.() ?? 1;
 
 /**
  * Inject key for a shared `LayerControl`. `provideLayerControl()` sets it;
@@ -36,7 +46,7 @@ export const LayerControlKey: InjectionKey<LayerControl> =
  * group's switch are on.
  */
 export function useLayerControl(options: UseLayerControlOptions): LayerControl {
-  const injectedMap = inject(MapKey, null) as Ref<Map | null> | null;
+  const injectedMap = inject(MapKey, null);
   const injectedDeck = inject(DeckLayersKey, null);
 
   // Wrapped so the inner ref is not unwrapped by shallowRef.
@@ -60,41 +70,103 @@ export function useLayerControl(options: UseLayerControlOptions): LayerControl {
   );
 
   const configs = computed(() => toValue(options.layers));
-  const groupConfigs = computed(() => toValue(options.groups) ?? []);
+  const groupConfigs = computed(() => toValue(options.groups) ?? NO_GROUPS);
 
-  const layerValues = ref<
-    Record<string, { visible: boolean; opacity: number }>
-  >({});
-  const groupValues = ref<
-    Record<string, { visible: boolean; collapsed: boolean }>
-  >({});
+  const layerValues = ref<Record<string, LayerValue>>({});
+  const groupValues = ref<Record<string, GroupValue>>({});
 
-  // A changed config (re)sets the state from its values, as before.
+  // The config values each state came from. When the config changes, a layer
+  // takes a value only if that value changed in the config. So a change to
+  // one row (or a removed row) does not reset what the user set on the others.
+  let seenLayers: Record<string, Pick<LayerConfig, 'visible' | 'opacity'>> = {};
+  let seenGroups: Record<
+    string,
+    Pick<LayerGroupConfig, 'visible' | 'collapsed'>
+  > = {};
+
   watch(
     configs,
-    (list) => {
-      const next: Record<string, { visible: boolean; opacity: number }> = {};
+    (list, previousList) => {
+      const next: Record<string, LayerValue> = {};
+      const nextSeen: typeof seenLayers = {};
+      const changed: string[] = [];
       for (const layer of list) {
-        next[layer.id] = {
-          visible: layer.visible ?? true,
-          opacity: layer.opacity ?? layer.adapter?.getOpacity?.() ?? 1,
-        };
+        const current = layerValues.value[layer.id];
+        const seen = seenLayers[layer.id];
+        const value: LayerValue =
+          current && seen
+            ? {
+                visible:
+                  layer.visible === seen.visible
+                    ? current.visible
+                    : (layer.visible ?? true),
+                opacity:
+                  layer.opacity === seen.opacity
+                    ? current.opacity
+                    : startOpacity(layer),
+              }
+            : { visible: layer.visible ?? true, opacity: startOpacity(layer) };
+        if (
+          current &&
+          (current.visible !== value.visible ||
+            current.opacity !== value.opacity)
+        ) {
+          changed.push(layer.id);
+        }
+        next[layer.id] = value;
+        nextSeen[layer.id] = { visible: layer.visible, opacity: layer.opacity };
       }
       layerValues.value = next;
+      seenLayers = nextSeen;
+      // The first run only reads the config; the map is written on mount.
+      if (previousList === undefined) return;
+      for (const id of changed) writeLayer(id);
+      reconcile();
     },
     { immediate: true, deep: true },
   );
   watch(
     groupConfigs,
-    (list) => {
-      const next: Record<string, { visible: boolean; collapsed: boolean }> = {};
+    (list, previousList) => {
+      const next: Record<string, GroupValue> = {};
+      const nextSeen: typeof seenGroups = {};
+      const changed: string[] = [];
       for (const group of list) {
-        next[group.id] = {
-          visible: group.visible ?? true,
-          collapsed: group.collapsed ?? false,
+        const current = groupValues.value[group.id];
+        const seen = seenGroups[group.id];
+        const value: GroupValue =
+          current && seen
+            ? {
+                visible:
+                  group.visible === seen.visible
+                    ? current.visible
+                    : (group.visible ?? true),
+                collapsed:
+                  group.collapsed === seen.collapsed
+                    ? current.collapsed
+                    : (group.collapsed ?? false),
+              }
+            : {
+                visible: group.visible ?? true,
+                collapsed: group.collapsed ?? false,
+              };
+        if (current && current.visible !== value.visible) {
+          changed.push(group.id);
+        }
+        next[group.id] = value;
+        nextSeen[group.id] = {
+          visible: group.visible,
+          collapsed: group.collapsed,
         };
       }
       groupValues.value = next;
+      seenGroups = nextSeen;
+      if (previousList === undefined) return;
+      for (const layer of layers.value) {
+        if (layer.config.group && changed.includes(layer.config.group)) {
+          writeVisibility(layer.id);
+        }
+      }
     },
     { immediate: true, deep: true },
   );
@@ -143,6 +215,40 @@ export function useLayerControl(options: UseLayerControlOptions): LayerControl {
       : false;
   };
 
+  /** Writes the visibility and the opacity of one layer. */
+  function writeLayer(id: string): void {
+    const state = getState(id);
+    if (!state || !map.value) return;
+    applier.applyVisibility(state.config, state.effectiveVisible);
+    applier.applyOpacity(state.config, state.opacity);
+  }
+
+  // The MapLibre layer object that has each layer's state. A layer that is
+  // added later, or added again after `map.setStyle()`, is a new object.
+  const reached = new globalThis.Map<string, unknown>();
+
+  /**
+   * Gives the state to each layer that is new on the map. A layer that has
+   * the state already is not written again, so another writer (for example
+   * the layer's own `layout` prop) is not overruled.
+   */
+  function reconcile(): void {
+    const instance = map.value;
+    if (!instance || !isStyleReady(instance)) return;
+    for (const layer of layers.value) {
+      const styleLayer = instance.getLayer(layer.id);
+      if (!styleLayer) {
+        reached.delete(layer.id);
+        continue;
+      }
+      if (reached.get(layer.id) === styleLayer) continue;
+      reached.set(layer.id, styleLayer);
+      const options = { quiet: true, onlyIfDifferent: true };
+      applier.applyVisibility(layer.config, layer.effectiveVisible, options);
+      applier.applyOpacity(layer.config, layer.opacity, options);
+    }
+  }
+
   const setVisible = (id: string, visible: boolean) => {
     const value = layerValues.value[id];
     if (!value) return;
@@ -188,12 +294,22 @@ export function useLayerControl(options: UseLayerControlOptions): LayerControl {
   const apply = () => {
     const result: Record<string, { visible: boolean; opacity: boolean }> = {};
     // No map yet: nothing to write. The watch below applies when it arrives.
-    if (!map.value) return result;
+    const instance = map.value;
+    if (!instance) return result;
+    // A layer that is not on the map yet is normal here (no warning): it gets
+    // the state when it is added.
+    const options = { quiet: true };
     for (const layer of layers.value) {
       result[layer.id] = {
-        visible: applier.applyVisibility(layer.config, layer.effectiveVisible),
-        opacity: applier.applyOpacity(layer.config, layer.opacity),
+        visible: applier.applyVisibility(
+          layer.config,
+          layer.effectiveVisible,
+          options,
+        ),
+        opacity: applier.applyOpacity(layer.config, layer.opacity, options),
       };
+      const styleLayer = instance.getLayer(layer.id);
+      if (styleLayer) reached.set(layer.id, styleLayer);
     }
     return result;
   };
@@ -203,10 +319,20 @@ export function useLayerControl(options: UseLayerControlOptions): LayerControl {
     if (deckLayers && !connectedDeck.value) connectedDeck.value = deckLayers;
   };
 
-  // A map that arrives later (from `@loaded`) gets the current state.
-  watch(map, (next, previous) => {
-    if (next && !previous) apply();
-  });
+  watch(
+    map,
+    (next, previous, onCleanup) => {
+      if (!next) return;
+      // A map that arrives later (from `@loaded`) gets the current state.
+      if (previous === null) apply();
+      // Layers are added after the control has the map (layer components wait
+      // for the style), and again after `setStyle()`. MapLibre fires
+      // `styledata` for each of these.
+      next.on('styledata', reconcile);
+      onCleanup(() => next.off('styledata', reconcile));
+    },
+    { immediate: true },
+  );
 
   return {
     layers,

@@ -21,9 +21,13 @@ function createMap(layers: Record<string, string>) {
       layers[id] ? { id, type: layers[id] } : undefined,
     ),
     setLayoutProperty: vi.fn(),
+    getLayoutProperty: vi.fn(),
     setPaintProperty: vi.fn(),
+    getPaintProperty: vi.fn(),
     addControl: vi.fn(),
     removeControl: vi.fn(),
+    on: vi.fn(),
+    off: vi.fn(),
   };
 }
 

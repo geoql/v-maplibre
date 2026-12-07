@@ -89,10 +89,9 @@ export function useLayerPanelExample() {
 
   function onLoaded(instance: MaplibreMap): void {
     if (!instance.getLayer(field.layer.id)) instance.addLayer(field.layer);
-    // The GeoJSON layers mount after load; hand the map over once they exist.
-    instance.once('idle', () => {
-      map.value = instance;
-    });
+    // The GeoJSON layers are added after this; the control gives each layer
+    // its state when the layer appears on the map.
+    map.value = instance;
   }
 
   function zoomTo(layerId: string): void {

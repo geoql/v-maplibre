@@ -13,6 +13,16 @@ const OPACITY_PROPERTY: Record<string, PaintPropertyName> = {
   raster: 'raster-opacity',
 };
 
+export interface ApplyOptions {
+  /**
+   * No warning when the layer is not found. For the passes the control runs
+   * by itself: a layer that is not on the map yet is normal there.
+   */
+  quiet?: boolean;
+  /** Write only when the layer does not have the value already. */
+  onlyIfDifferent?: boolean;
+}
+
 /**
  * Writes visibility and opacity to MapLibre style layers, MapLibre custom
  * layers (through the adapter) and deck.gl layers. Each function returns
@@ -24,6 +34,14 @@ export function createLayerApplier(
   getDeck: () => LayerControlDeckRegistry | null,
 ) {
   const warnCustomOpacity = createCustomOpacityWarning(scope);
+
+  // One warning per layer: a click on each row must not repeat it.
+  const warned = new Set<string>();
+  const warnNotFound = (id: string, message: string, options: ApplyOptions) => {
+    if (options.quiet || warned.has(id)) return;
+    warned.add(id);
+    console.warn(`[${scope}] ${message}: ${id}`);
+  };
 
   const findDeckLayer = (id: string): DeckLayerLike | undefined =>
     (getDeck()?.getLayers() as DeckLayerLike[] | undefined)?.find(
@@ -39,15 +57,19 @@ export function createLayerApplier(
     return null;
   };
 
-  const cloneDeck = (id: string, props: object): boolean => {
+  const cloneDeck = (
+    id: string,
+    props: object,
+    options: ApplyOptions,
+  ): boolean => {
     const deck = getDeck();
     if (!deck) {
-      console.warn(`[${scope}] deck.gl overlay not available for layer: ${id}`);
+      warnNotFound(id, 'deck.gl overlay not available for layer', options);
       return false;
     }
     const layer = findDeckLayer(id);
     if (!layer) {
-      console.warn(`[${scope}] deck.gl layer not found: ${id}`);
+      warnNotFound(id, 'deck.gl layer not found', options);
       return false;
     }
     if (typeof layer.clone === 'function') {
@@ -56,7 +78,11 @@ export function createLayerApplier(
     return true;
   };
 
-  const applyVisibility = (config: LayerConfig, visible: boolean): boolean => {
+  const applyVisibility = (
+    config: LayerConfig,
+    visible: boolean,
+    options: ApplyOptions = {},
+  ): boolean => {
     if (config.adapter?.setVisible) {
       config.adapter.setVisible(visible);
       return true;
@@ -66,22 +92,27 @@ export function createLayerApplier(
       const map = getMap();
       if (!map) return false;
       if (!map.getLayer(config.id)) {
-        console.warn(`[${scope}] MapLibre layer not found: ${config.id}`);
+        warnNotFound(config.id, 'MapLibre layer not found', options);
         return false;
       }
-      map.setLayoutProperty(
-        config.id,
-        'visibility',
-        visible ? 'visible' : 'none',
-      );
+      const value = visible ? 'visible' : 'none';
+      if (options.onlyIfDifferent) {
+        const current = map.getLayoutProperty(config.id, 'visibility');
+        if ((current ?? 'visible') === value) return true;
+      }
+      map.setLayoutProperty(config.id, 'visibility', value);
       return true;
     }
-    if (type === 'deckgl') return cloneDeck(config.id, { visible });
-    console.warn(`[${scope}] Layer not found: ${config.id}`);
+    if (type === 'deckgl') return cloneDeck(config.id, { visible }, options);
+    warnNotFound(config.id, 'Layer not found', options);
     return false;
   };
 
-  const applyOpacity = (config: LayerConfig, opacity: number): boolean => {
+  const applyOpacity = (
+    config: LayerConfig,
+    opacity: number,
+    options: ApplyOptions = {},
+  ): boolean => {
     if (config.adapter?.setOpacity) {
       config.adapter.setOpacity(opacity);
       return true;
@@ -96,11 +127,17 @@ export function createLayerApplier(
       const layer = map?.getLayer(config.id);
       const property = layer ? OPACITY_PROPERTY[layer.type] : undefined;
       if (!map || !property) return false;
+      if (
+        options.onlyIfDifferent &&
+        (map.getPaintProperty(config.id, property) ?? 1) === opacity
+      ) {
+        return true;
+      }
       map.setPaintProperty(config.id, property, opacity);
       return true;
     }
-    if (type === 'deckgl') return cloneDeck(config.id, { opacity });
-    console.warn(`[${scope}] Layer not found: ${config.id}`);
+    if (type === 'deckgl') return cloneDeck(config.id, { opacity }, options);
+    warnNotFound(config.id, 'Layer not found', options);
     return false;
   };
 

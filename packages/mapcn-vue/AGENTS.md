@@ -35,15 +35,15 @@ Registry components ship into the **user's** project via `npx shadcn-vue add ...
 
 ### Known Conflicts (AGENTS.md wins)
 
-| Skill Says                                                                   | AGENTS.md Says (Use This)                                                                                                                                               |
-| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Extract reusable logic into shared composables                               | **Don't.** Each component must be self-contained — see Rule #1 below. Shared composables become broken imports in the user's project.                                   |
-| Use `useColorMode` from `#imports` (Nuxt auto-import)                        | Use **`useColorMode` from `@vueuse/core`** — registry components must work in plain Vue, not just Nuxt — see Rule #2 below                                              |
-| Import from sibling registry components (`import Map from '../map/Map.vue'`) | **Forbidden.** When the user copies one component, they don't get the sibling. Inline what you need — see Rule #1 below                                                 |
-| Use `<style scoped>` for component-local styling                             | **Tailwind only**, no `<style>` blocks (one exception: `MapPopup.vue` needs raw CSS because MapLibre renders popups outside Vue's reactivity scope — see Rule #3 below) |
-| Hardcode style URLs / colors / configuration                                 | Always **expose customization via props** with sensible defaults — see Rule #4 below                                                                                    |
-| Default-export component (`export default Component`)                        | **Named export only** in `index.ts` (`export { default as Map } from './Map.vue'`) — required by shadcn-vue registry builder                                            |
-| Use any standard component naming                                            | Components MUST follow `Map{Feature}.vue` pattern — required by the registry builder script                                                                             |
+| Skill Says                                                                   | AGENTS.md Says (Use This)                                                                                                                                                            |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Extract reusable logic into shared composables                               | **Don't.** Each component must be self-contained — see Rule #1 below. Shared composables become broken imports in the user's project.                                                |
+| Use `useColorMode` from `#imports` (Nuxt auto-import)                        | Use **`useColorMode` from `@vueuse/core`** — registry components must work in plain Vue, not just Nuxt — see Rule #2 below                                                           |
+| Import from sibling registry components (`import Map from '../map/Map.vue'`) | **Forbidden.** When the user copies one component, they don't get the sibling. Inline what you need — see Rule #1 below                                                              |
+| Use `<style scoped>` for component-local styling                             | **Tailwind only**, no `<style>` blocks (two exceptions, both for DOM that MapLibre renders and Tailwind classes cannot reach: `MapPopup.vue` and `MapPanel.vue` — see Rule #3 below) |
+| Hardcode style URLs / colors / configuration                                 | Always **expose customization via props** with sensible defaults — see Rule #4 below                                                                                                 |
+| Default-export component (`export default Component`)                        | **Named export only** in `index.ts` (`export { default as Map } from './Map.vue'`) — required by shadcn-vue registry builder                                                         |
+| Use any standard component naming                                            | Components MUST follow `Map{Feature}.vue` pattern — required by the registry builder script                                                                                          |
 
 ### What Skills Add (Not in AGENTS.md)
 
@@ -108,6 +108,8 @@ import { useColorMode } from '#imports';
 ```
 
 **Accepted exception:** `MapPopup.vue` uses a `<style>` block because MapLibre renders popup DOM outside Vue's reactivity scope. The popup container is injected by MapLibre GL JS into its own DOM tree, so Tailwind classes applied in `<template>` cannot reach it — raw CSS targeting `.maplibregl-popup-content` is required.
+
+**Accepted exception:** `MapPanel.vue` uses a `<style>` block for one rule that lifts MapLibre's bottom control containers (`.maplibregl-ctrl-bottom-left`, `.maplibregl-ctrl-bottom-right`) above its peek bar. MapLibre creates those containers inside the map element, so a class in the panel's `<template>` cannot reach them. Without the rule the peek bar covers the scale and the attribution.
 
 ### Rule #4: Props Must Support Customization
 
@@ -539,7 +541,7 @@ Before every code change:
    - [ ] Light/dark styles configurable via props?
 
 3. **Is styling Tailwind-only?**
-   - [ ] No `<style>` blocks (except MapPopup exception)?
+   - [ ] No `<style>` blocks (except the MapPopup and MapPanel exceptions)?
    - [ ] All styling via class attributes?
 
 4. **Are props customizable?**

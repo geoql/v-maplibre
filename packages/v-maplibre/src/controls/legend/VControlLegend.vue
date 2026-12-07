@@ -1,12 +1,13 @@
 <script setup lang="ts">
-  import { ref, watch, computed, inject, onMounted, type Ref } from 'vue';
+  import { ref, watch, computed, inject, onMounted } from 'vue';
   import type { Map as MaplibreMap } from 'maplibre-gl';
   import { MapKey } from '../../utils';
   import type { PaintPropertyName } from '../../utils';
   import { DeckLayersKey } from '../../layers/deckgl/_shared/deckOverlayContext';
   import { useMapControl } from '../_shared';
   import { LayerControlKey } from '../layer/useLayerControl';
-  import type { ControlPlacement, LayerControl } from '../layer/types';
+  import type { ControlPlacement } from '../_shared';
+  import type { LayerControl } from '../layer/types';
   import type {
     LegendType,
     CategoryLegendItem,
@@ -57,7 +58,7 @@
     'update:filter': [filter: FilterState];
   }>();
 
-  const injectedMap = inject(MapKey, null) as Ref<MaplibreMap | null> | null;
+  const injectedMap = inject(MapKey, null);
   const providedControl = inject(LayerControlKey, null);
   const layerControl = computed(() => props.control ?? providedControl);
   // Inside a VMap: its map. Inline outside one: the shared control's map.

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import { computed, ref, watch, inject, onMounted } from 'vue';
+  import { computed, ref, watch, inject, onMounted, onUnmounted } from 'vue';
   import { MapKey, injectStrict } from '../../utils';
   import type { PaintPropertyName } from '../../utils';
   import { DeckLayersKey } from '../../layers/deckgl/_shared/deckOverlayContext';
@@ -213,6 +213,8 @@
     },
   );
 
+  let retryTimer: ReturnType<typeof setTimeout> | undefined;
+
   // Wait for layer to be available, then apply initial settings
   onMounted(() => {
     let applied = false;
@@ -240,13 +242,17 @@
 
     const retry = () => {
       if (checkAndApply() || index >= delays.length) return;
-      setTimeout(() => {
+      retryTimer = setTimeout(() => {
         index++;
         retry();
       }, delays[index]);
     };
 
     retry();
+  });
+
+  onUnmounted(() => {
+    if (retryTimer !== undefined) clearTimeout(retryTimer);
   });
 </script>
 

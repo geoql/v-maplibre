@@ -2,9 +2,7 @@ import type { ComputedRef, MaybeRefOrGetter, Ref } from 'vue';
 import type { ControlPosition, Map } from 'maplibre-gl';
 
 export type { ControlPosition };
-
-/** A map corner, or `'inline'` to render where the component is placed. */
-export type ControlPlacement = ControlPosition | 'inline';
+export type { ControlPlacement } from '../_shared/types';
 
 /**
  * - `maplibre`: a style layer (fill, line, circle, symbol, raster, …)
@@ -128,7 +126,8 @@ export interface LayerControl {
   toggleGroupCollapsed: (groupId: string) => void;
   /**
    * Write the current state of every layer to the map. Runs by itself when
-   * the map becomes available; call it after you add layers later.
+   * the map becomes available. A MapLibre layer that is added later gets its
+   * state by itself; call this after you add a deck.gl layer later.
    * Returns, per layer id, whether visibility / opacity reached the layer.
    */
   apply: () => Record<string, { visible: boolean; opacity: boolean }>;

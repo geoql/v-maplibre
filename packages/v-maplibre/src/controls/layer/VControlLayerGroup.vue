@@ -1,6 +1,5 @@
 <script setup lang="ts">
-  import { computed, inject, onMounted, ref, watch, type Ref } from 'vue';
-  import type { Map } from 'maplibre-gl';
+  import { computed, inject, onMounted, ref, watch } from 'vue';
   import { MapKey } from '../../utils';
   import { DeckLayersKey } from '../../layers/deckgl/_shared/deckOverlayContext';
   import { useMapControl } from '../_shared';
@@ -16,6 +15,9 @@
   } from './types';
 
   export type { LayerConfig } from './types';
+
+  const NO_LAYERS: LayerConfig[] = [];
+  const NO_GROUPS: LayerGroupConfig[] = [];
 
   const props = withDefaults(
     defineProps<{
@@ -49,28 +51,52 @@
     'update:layers': [layers: LayerConfig[]];
   }>();
 
-  const map = inject(MapKey, null) as Ref<Map | null> | null;
+  const map = inject(MapKey, null);
   const deckLayers = inject(DeckLayersKey, null);
   const provided = inject(LayerControlKey, null);
 
-  // Own state unless a control is passed in (or provided and no layers given).
-  const ownsControl = !props.control && !(provided && !props.layers);
+  // The `control` prop wins. Without it, own `layers` make own state; with
+  // neither, a provided control is used.
+  const sharedControl = props.control ?? (props.layers ? null : provided);
+  const ownsControl = sharedControl === null;
   const control: LayerControl =
-    props.control ??
-    (ownsControl
-      ? useLayerControl({
-          layers: () => props.layers ?? [],
-          groups: () => props.groups ?? [],
-        })
-      : provided!);
+    sharedControl ??
+    useLayerControl({
+      layers: () => props.layers ?? NO_LAYERS,
+      groups: () => props.groups ?? NO_GROUPS,
+    });
   control.connect(map, deckLayers);
 
   const containerRef = ref<HTMLElement | null>(null);
   const isCollapsed = ref(props.collapsed);
 
-  if (map && props.position !== 'inline') {
+  // `useMapControl` does nothing for `'inline'`.
+  if (map) {
     useMapControl(map, containerRef, props.position);
+  } else if (props.position !== 'inline') {
+    console.warn(
+      `[VControlLayerGroup] position="${props.position}" needs a VMap parent. Outside a map, use position="inline".`,
+    );
   }
+
+  const rootClass = computed(() => ({
+    'maplibregl-ctrl': props.position !== 'inline' && map !== null,
+    'is-collapsed': isCollapsed.value,
+    'is-inline': props.position === 'inline',
+  }));
+
+  // Class objects for the rows come from functions: one object per call and
+  // no object literal in the list template.
+  const collapsedClass = (collapsed: boolean) => ({
+    'is-collapsed': collapsed,
+  });
+  const hiddenClass = (visible: boolean) => ({ 'is-hidden': !visible });
+  const sectionClass = (group: LayerControlGroupState | null) => ({
+    'v-layer-group-section': group !== null,
+  });
+  const rowClass = (layer: LayerControlLayerState) => ({
+    'is-group-hidden': layer.visible && !layer.effectiveVisible,
+  });
 
   /** Groups first, then layers without a known group. */
   const sections = computed(() => {
@@ -149,15 +175,7 @@
 </script>
 
 <template>
-  <div
-    ref="containerRef"
-    class="v-layer-group"
-    :class="{
-      'maplibregl-ctrl': position !== 'inline' && !!map,
-      'is-collapsed': isCollapsed,
-      'is-inline': position === 'inline',
-    }"
-  >
+  <div ref="containerRef" class="v-layer-group" :class="rootClass">
     <button
       v-if="collapsible"
       type="button"
@@ -168,7 +186,7 @@
       <span class="v-layer-group-title">{{ title }}</span>
       <svg
         class="v-layer-group-chevron"
-        :class="{ 'is-collapsed': isCollapsed }"
+        :class="collapsedClass(isCollapsed)"
         width="14"
         height="14"
         viewBox="0 0 14 14"
@@ -192,7 +210,7 @@
       <div
         v-for="section in sections"
         :key="section.group?.id ?? '__ungrouped__'"
-        :class="{ 'v-layer-group-section': section.group }"
+        :class="sectionClass(section.group)"
         :role="section.group ? 'group' : undefined"
         :aria-label="section.group?.config.title"
       >
@@ -205,7 +223,7 @@
           >
             <svg
               class="v-layer-group-chevron"
-              :class="{ 'is-collapsed': section.group.collapsed }"
+              :class="collapsedClass(section.group.collapsed)"
               width="12"
               height="12"
               viewBox="0 0 14 14"
@@ -231,7 +249,7 @@
           <button
             type="button"
             class="v-layer-group-toggle"
-            :class="{ 'is-hidden': !section.group.visible }"
+            :class="hiddenClass(section.group.visible)"
             :aria-pressed="section.group.visible"
             :aria-label="`${section.group.visible ? 'Hide' : 'Show'} ${section.group.config.title}`"
             @click="toggleGroup(section.group)"
@@ -245,9 +263,7 @@
             v-for="layer in section.rows"
             :key="layer.id"
             class="v-layer-group-item"
-            :class="{
-              'is-group-hidden': layer.visible && !layer.effectiveVisible,
-            }"
+            :class="rowClass(layer)"
           >
             <div class="v-layer-group-item-header">
               <span class="v-layer-group-item-title">{{
@@ -257,7 +273,7 @@
               <button
                 type="button"
                 class="v-layer-group-toggle"
-                :class="{ 'is-hidden': !layer.visible }"
+                :class="hiddenClass(layer.visible)"
                 :aria-pressed="layer.visible"
                 :title="layer.visible ? 'Hide layer' : 'Show layer'"
                 @click="toggleVisibility(layer)"

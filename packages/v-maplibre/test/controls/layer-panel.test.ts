@@ -25,17 +25,62 @@ import type {
 import { MapKey } from '../../src/utils/symbols';
 import '../setup';
 
-function createMap(layers: Record<string, string>) {
+/**
+ * A map that keeps its layers and their properties, like MapLibre does:
+ * `getLayer` returns the same object for a layer until the layer is removed,
+ * a new layer starts with default properties, and a change fires `styledata`.
+ */
+function createMap(initial: Record<string, string>) {
+  const layers = new globalThis.Map<string, { id: string; type: string }>();
+  const layout = new globalThis.Map<string, unknown>();
+  const paint = new globalThis.Map<string, unknown>();
+  const listeners = new globalThis.Map<string, Set<() => void>>();
+  for (const [id, type] of Object.entries(initial))
+    layers.set(id, { id, type });
+
+  const fire = (type: string) => {
+    for (const listener of [...(listeners.get(type) ?? [])]) listener();
+  };
   return {
-    getLayer: vi.fn((id: string) =>
-      layers[id] ? { id, type: layers[id] } : undefined,
+    getLayer: vi.fn((id: string) => layers.get(id)),
+    setLayoutProperty: vi.fn((id: string, _name: string, value: unknown) => {
+      layout.set(id, value);
+      fire('styledata');
+    }),
+    getLayoutProperty: vi.fn((id: string) => layout.get(id)),
+    setPaintProperty: vi.fn((id: string, name: string, value: unknown) => {
+      paint.set(`${id}:${name}`, value);
+      fire('styledata');
+    }),
+    getPaintProperty: vi.fn((id: string, name: string) =>
+      paint.get(`${id}:${name}`),
     ),
-    setLayoutProperty: vi.fn(),
-    setPaintProperty: vi.fn(),
-    getPaintProperty: vi.fn(),
     setFilter: vi.fn(),
     addControl: vi.fn(),
     removeControl: vi.fn(),
+    isStyleLoaded: () => true,
+    on: vi.fn((type: string, listener: () => void) => {
+      if (!listeners.has(type)) listeners.set(type, new Set());
+      listeners.get(type)?.add(listener);
+    }),
+    off: vi.fn((type: string, listener: () => void) => {
+      listeners.get(type)?.delete(listener);
+    }),
+    /** Test helper: what a layer component does when it adds its layer. */
+    addLayer(id: string, type: string) {
+      layers.set(id, { id, type });
+      fire('styledata');
+    },
+    /** Test helper: `setStyle()` drops a layer and its properties. */
+    removeLayer(id: string) {
+      layers.delete(id);
+      layout.delete(id);
+      for (const key of [...paint.keys()]) {
+        if (key.startsWith(`${id}:`)) paint.delete(key);
+      }
+      fire('styledata');
+    },
+    listenerCount: (type: string) => listeners.get(type)?.size ?? 0,
   };
 }
 
@@ -152,6 +197,139 @@ describe('useLayerControl', () => {
     expect(lastVisibility(map, 'rain')).toBe('none');
     expect(lastVisibility(map, 'temp')).toBe('visible');
   });
+
+  // Layer components add their layers after the style loads, which is after
+  // the control gets the map.
+  it('applies the state to a layer that is added to the map later', () => {
+    const map = createMap({ temp: 'fill' });
+    const c = mountControl(map, {
+      layers: [
+        { id: 'temp', title: 'Temperature' },
+        { id: 'rain', title: 'Rain', visible: false, opacity: 0.4 },
+      ],
+    });
+    c.apply();
+    expect(lastVisibility(map, 'rain')).toBeUndefined();
+
+    map.addLayer('rain', 'fill');
+    expect(lastVisibility(map, 'rain')).toBe('none');
+    expect(map.setPaintProperty).toHaveBeenCalledWith(
+      'rain',
+      'fill-opacity',
+      0.4,
+    );
+  });
+
+  it('applies a switch that was changed while the layer was not on the map', () => {
+    const map = createMap({});
+    const c = mountControl(map, {
+      layers: [{ id: 'rain', title: 'Rain' }],
+    });
+    c.setVisible('rain', false);
+    map.addLayer('rain', 'fill');
+    expect(lastVisibility(map, 'rain')).toBe('none');
+  });
+
+  // `map.setStyle()` drops the layers; the layer components add them again.
+  it('applies the state again to a layer that comes back after setStyle', () => {
+    const map = createMap(MAP_LAYERS);
+    const c = mountControl(map, { layers: LAYERS, groups: GROUPS });
+    c.apply();
+    c.setVisible('roads', false);
+    map.removeLayer('roads');
+    map.addLayer('roads', 'line');
+    expect(map.getLayoutProperty('roads')).toBe('none');
+  });
+
+  it('writes a layer once, not on each later style change', () => {
+    const map = createMap({});
+    mountControl(map, {
+      layers: [{ id: 'rain', title: 'Rain', visible: false }],
+    });
+    map.addLayer('rain', 'fill');
+    const writes = map.setLayoutProperty.mock.calls.length;
+    map.addLayer('other', 'line');
+    map.addLayer('another', 'line');
+    expect(map.setLayoutProperty.mock.calls.length).toBe(writes);
+  });
+
+  it('leaves a layer alone when another writer changes it later', () => {
+    const map = createMap(MAP_LAYERS);
+    const c = mountControl(map, { layers: LAYERS, groups: GROUPS });
+    c.apply();
+    map.setLayoutProperty('temp', 'visibility', 'none');
+    expect(map.getLayoutProperty('temp')).toBe('none');
+  });
+
+  it('stops listening to the map on unmount', () => {
+    const map = createMap(MAP_LAYERS);
+    const wrapper = mount(
+      defineComponent({
+        setup() {
+          useLayerControl({
+            layers: LAYERS,
+            map: shallowRef(map as unknown as Map),
+          });
+          return () => h('div');
+        },
+      }),
+    );
+    expect(map.listenerCount('styledata')).toBe(1);
+    wrapper.unmount();
+    expect(map.listenerCount('styledata')).toBe(0);
+  });
+
+  it('keeps the switches of the other layers when a layer leaves the list', async () => {
+    const map = createMap(MAP_LAYERS);
+    const layers = ref<LayerConfig[]>([...LAYERS]);
+    const c = mountControl(map, { layers, groups: GROUPS });
+    c.apply();
+    c.setVisible('temp', false);
+    c.setOpacity('districts', 0.3);
+
+    layers.value = layers.value.filter((l) => l.id !== 'roads');
+    await nextTick();
+    expect(c.getState('temp')?.visible).toBe(false);
+    expect(c.getState('districts')?.opacity).toBe(0.3);
+    expect(c.getState('roads')).toBeUndefined();
+  });
+
+  it('takes a config value that changes and writes it to the map', async () => {
+    const map = createMap(MAP_LAYERS);
+    const layers = ref<LayerConfig[]>([
+      { id: 'temp', title: 'Temperature' },
+      { id: 'roads', title: 'Roads' },
+    ]);
+    const c = mountControl(map, { layers });
+    c.apply();
+    c.setVisible('roads', false);
+
+    layers.value = [
+      { id: 'temp', title: 'Temperature', visible: false, opacity: 0.5 },
+      { id: 'roads', title: 'Roads' },
+    ];
+    await nextTick();
+    expect(c.getState('temp')?.visible).toBe(false);
+    expect(map.getLayoutProperty('temp')).toBe('none');
+    expect(map.getPaintProperty('temp', 'fill-opacity')).toBe(0.5);
+    // roads did not change in the config: it keeps the user's switch
+    expect(c.getState('roads')?.visible).toBe(false);
+  });
+
+  it('warns once when the user switches a layer that is not on the map', () => {
+    const map = createMap({});
+    const c = mountControl(map, {
+      layers: [{ id: 'typo', title: 'Typo' }],
+    });
+    c.apply();
+    expect(warn).not.toHaveBeenCalled();
+    c.setVisible('typo', false);
+    c.setVisible('typo', true);
+    const notFound = warn.mock.calls.filter((call) =>
+      String(call[0]).includes('typo'),
+    );
+    expect(notFound).toHaveLength(1);
+  });
 });
 
 describe('VControlLayerGroup with groups and actions', () => {
@@ -245,6 +423,14 @@ describe('VControlLayerGroup with groups and actions', () => {
     });
     expect(wrapper.find('.v-layer-group-section').exists()).toBe(false);
     expect(wrapper.find('.v-layer-group-item-title').text()).toBe('Roads');
+  });
+
+  it('says so when a corner position has no VMap parent', () => {
+    mount(VControlLayerGroup, {
+      props: { layers: LAYERS, position: 'top-left' },
+    });
+    const messages = warn.mock.calls.map((call) => String(call[0]));
+    expect(messages.some((m) => m.includes('position="inline"'))).toBe(true);
   });
 
   it('position inline does not add a map control', () => {

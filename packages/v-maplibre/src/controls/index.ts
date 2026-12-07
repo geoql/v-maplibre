@@ -25,6 +25,13 @@ export type {
   UseLayerControlOptions,
 } from './layer';
 export { VControlLegend } from './legend';
+export { VControlTime, useTimeSteps, timeStepLabel } from './time';
+export type {
+  TimeStep,
+  TimeStepChange,
+  UseTimeStepsOptions,
+  UseTimeStepsReturn,
+} from './time';
 export type {
   LegendType,
   CategoryLegendItem,

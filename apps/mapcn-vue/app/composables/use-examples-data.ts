@@ -470,11 +470,27 @@ export function useExamplesData() {
           badge: 'New',
         },
         {
+          title: 'Time Control',
+          description:
+            'Step through forecast days with a slider and play/pause, as a corner control or inline.',
+          href: '/examples/maplibre-time-control',
+          icon: 'lucide:clock',
+          badge: 'New',
+        },
+        {
           title: 'Map Compare',
           description:
             'Swipe-style comparison control to view two map styles side by side.',
           href: '/examples/maplibre-compare',
           icon: 'lucide:columns-2',
+          badge: 'New',
+        },
+        {
+          title: 'Map Panel',
+          description:
+            'Side panel on wide screens, bottom sheet with a one-row peek bar on phones.',
+          href: '/examples/map-panel',
+          icon: 'lucide:panel-bottom',
           badge: 'New',
         },
       ],

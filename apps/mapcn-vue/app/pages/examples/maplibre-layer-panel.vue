@@ -5,7 +5,6 @@
     VControlScale,
     VControlLayerGroup,
     VControlLegend,
-    VLayerMaplibreGeojson,
   } from '@geoql/v-maplibre';
 
   usePageGeo({
@@ -82,33 +81,7 @@
         >
           <VControlNavigation position="top-right" />
           <VControlScale position="bottom-left" />
-          <VLayerMaplibreGeojson
-            source-id="layer-panel-outline"
-            layer-id="field-outline"
-            :source="{ type: 'geojson', data: outline }"
-            :layer="{
-              id: 'field-outline',
-              type: 'line',
-              source: 'layer-panel-outline',
-              paint: { 'line-color': '#d53e4f', 'line-width': 2 },
-            }"
-          />
-          <VLayerMaplibreGeojson
-            source-id="layer-panel-cities"
-            layer-id="cities"
-            :source="{ type: 'geojson', data: cities }"
-            :layer="{
-              id: 'cities',
-              type: 'circle',
-              source: 'layer-panel-cities',
-              paint: {
-                'circle-radius': 6,
-                'circle-color': '#111827',
-                'circle-stroke-color': '#ffffff',
-                'circle-stroke-width': 2,
-              },
-            }"
-          />
+          <ExamplesLayerPanelDataLayers :outline="outline" :cities="cities" />
         </VMap>
         <MapPanel title="Layers" panel-width="w-80">
           <div class="flex flex-col gap-3">
