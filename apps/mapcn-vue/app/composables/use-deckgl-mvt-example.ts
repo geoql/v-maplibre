@@ -1,7 +1,10 @@
 import type { CategoryLegendItem } from '@geoql/v-maplibre';
 import type { MVTFeature } from '~/types/mvt';
 
-const MVT_URL = 'https://tiles.openfreemap.org/planet/{z}/{x}/{y}.pbf';
+// The TileJSON of OpenFreeMap. Its tile URL has a release name that changes
+// each week; `planet/{z}/{x}/{y}.pbf` without the name answers with an empty
+// tile. deck.gl reads the tile URL from the TileJSON.
+const MVT_URL = 'https://tiles.openfreemap.org/planet';
 
 const getFillColor = (f: unknown): [number, number, number, number] => {
   const feature = f as MVTFeature;
@@ -33,8 +36,9 @@ const CODE_EXAMPLE = `<script setup lang="ts">
                   pitch: 45,
                   };
 
-                  // OpenFreeMap vector tiles (OpenMapTiles schema)
-                  const MVT_URL = 'https://tiles.openfreemap.org/planet/{z}/{x}/{y}.pbf';
+                  // OpenFreeMap vector tiles (OpenMapTiles schema). This is the TileJSON:
+                  // the tile URL in it has a release name that changes each week.
+                  const MVT_URL = 'https://tiles.openfreemap.org/planet';
 
                   // Serve the loaders.gl worker from your app, not from unpkg.com.
                   import mvtWorkerUrl from '@loaders.gl/mvt/mvt-worker.js?url';
