@@ -66,3 +66,18 @@ export interface CablesControlPanelEmits {
   selectCable: [id: string | null];
   toggleEez: [];
 }
+/** Props of `examples/cables/CableList.vue`. */
+export interface CablesCableListProps {
+  cables: Cable[];
+  selectedCableId: string | null;
+}
+
+/** Events of `examples/cables/CableList.vue`. */
+export interface CablesCableListEmits {
+  selectCable: [id: string | null];
+}
+
+/** Props of `examples/cables/InfraStats.vue`. */
+export interface CablesInfraStatsProps {
+  stats: CableStats;
+}

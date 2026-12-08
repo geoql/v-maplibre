@@ -86,3 +86,18 @@ export interface AirDefenseControlPanelEmits {
   toggleTier: [tier: RadarTier];
   'update:sweepSpeed': [speed: number[]];
 }
+/** Props of `examples/air-defense/RadarTiers.vue`. */
+export interface AirDefenseRadarTiersProps {
+  tierConfigs: RadarTierConfig[];
+  activeTiers: Set<RadarTier>;
+}
+
+/** Events of `examples/air-defense/RadarTiers.vue`. */
+export interface AirDefenseRadarTiersEmits {
+  toggleTier: [tier: RadarTier];
+}
+
+/** Props of `examples/air-defense/Stats.vue`. */
+export interface AirDefenseStatsProps {
+  stats: AirDefenseStats;
+}

@@ -39,3 +39,7 @@ export interface SpectralDemoProps {
   beforeBand: SpectralBand;
   afterBand: SpectralBand;
 }
+/** Props of `examples/spectral/BandLegend.vue`. */
+export interface SpectralBandLegendProps {
+  selectedPair: SpectralPair;
+}

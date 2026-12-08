@@ -9,7 +9,6 @@
   const emit = defineEmits<DroneControlPanelEmits>();
 
   const fileInputRef = ref<HTMLInputElement | null>(null);
-  const speedOptions = [0.5, 1, 2, 4];
 
   function handleFileChange(event: Event): void {
     const input = event.target as HTMLInputElement;
@@ -49,64 +48,16 @@
       </p>
     </div>
 
-    <!-- Playback -->
-    <div v-if="hasFlightPath" class="space-y-3">
-      <h3 class="text-sm font-semibold">Playback</h3>
-
-      <!-- Progress bar -->
-      <div class="space-y-1">
-        <div class="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-          <div
-            class="h-full rounded-full bg-primary transition-all"
-            :style="{ width: `${progress}%` }"
-          ></div>
-        </div>
-        <p class="text-right text-xs text-muted-foreground">
-          {{ Math.round(progress) }}%
-        </p>
-      </div>
-
-      <!-- Controls -->
-      <div class="flex items-center justify-center gap-2">
-        <button
-          class="rounded-md p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-          title="Reset"
-          @click="emit('reset')"
-        >
-          <Icon name="lucide:rotate-ccw" class="size-4" />
-        </button>
-        <button
-          class="flex size-10 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
-          :title="isPlaying ? 'Pause' : 'Play'"
-          @click="isPlaying ? emit('pause') : emit('play')"
-        >
-          <Icon
-            :name="isPlaying ? 'lucide:pause' : 'lucide:play'"
-            class="size-4"
-          />
-        </button>
-      </div>
-
-      <!-- Speed -->
-      <div class="space-y-1">
-        <h4 class="text-xs font-medium text-muted-foreground">Speed</h4>
-        <div class="flex gap-1">
-          <button
-            v-for="s in speedOptions"
-            :key="s"
-            class="flex-1 rounded-md px-2 py-1 text-xs font-medium transition-colors"
-            :class="
-              speed === s
-                ? 'bg-primary text-primary-foreground'
-                : 'bg-muted text-muted-foreground hover:bg-accent'
-            "
-            @click="emit('setSpeed', s)"
-          >
-            {{ s }}x
-          </button>
-        </div>
-      </div>
-    </div>
+    <ExamplesDronePlayback
+      :has-flight-path="hasFlightPath"
+      :progress="progress"
+      :is-playing="isPlaying"
+      :speed="speed"
+      @reset="emit('reset')"
+      @play="emit('play')"
+      @pause="emit('pause')"
+      @set-speed="emit('setSpeed', $event)"
+    />
 
     <div class="rounded-lg border border-border bg-muted/50 p-3">
       <p class="text-xs text-muted-foreground">

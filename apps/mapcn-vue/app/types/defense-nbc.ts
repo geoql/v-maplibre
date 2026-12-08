@@ -78,3 +78,31 @@ export interface NbcPlumeControlPanelEmits {
   'update:hazardType': [value: HazardType];
   reset: [];
 }
+/** Props of `examples/nbc-plume/HazardPicker.vue`. */
+export interface NbcHazardPickerProps {
+  hazardType: HazardType;
+}
+
+/** Events of `examples/nbc-plume/HazardPicker.vue`. */
+export interface NbcHazardPickerEmits {
+  'update:hazardType': [value: HazardType];
+}
+
+/** Props of `examples/nbc-plume/WindControls.vue`. */
+export interface NbcWindControlsProps {
+  windDirection: number;
+  windSpeed: number;
+}
+
+/** Events of `examples/nbc-plume/WindControls.vue`. */
+export interface NbcWindControlsEmits {
+  'update:windDirection': [value: number];
+  'update:windSpeed': [value: number];
+}
+
+/** Props of `examples/nbc-plume/SimulationStats.vue`. */
+export interface NbcSimulationStatsProps {
+  hasSource: boolean;
+  expansion: number;
+  stats: NbcStats;
+}

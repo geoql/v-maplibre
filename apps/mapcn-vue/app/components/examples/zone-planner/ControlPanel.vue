@@ -16,13 +16,6 @@
     { value: 'hazard', label: 'Hazard', dotClass: 'bg-yellow-500' },
   ];
 
-  const DRAW_MODES: { value: DrawMode; icon: string; label: string }[] = [
-    { value: 'polygon', icon: 'lucide:pentagon', label: 'Draw polygon' },
-    { value: 'rectangle', icon: 'lucide:square', label: 'Draw rectangle' },
-    { value: 'select', icon: 'lucide:mouse-pointer-2', label: 'Select & edit' },
-    { value: 'static', icon: 'lucide:eye', label: 'View only' },
-  ];
-
   function dotClassForType(type: ZoneType): string {
     const opt = ZONE_TYPE_OPTIONS.find((o) => o.value === type);
     return opt?.dotClass ?? 'bg-gray-400';
@@ -31,41 +24,16 @@
 
 <template>
   <div class="flex flex-col gap-3 p-4">
-    <div class="text-sm font-semibold">Draw Mode</div>
-    <div class="flex items-center gap-1">
-      <button
-        v-for="mode in DRAW_MODES"
-        :key="mode.value"
-        class="flex size-8 items-center justify-center rounded-md transition-colors"
-        :class="
-          drawMode === mode.value
-            ? 'bg-primary text-primary-foreground'
-            : 'hover:bg-accent'
-        "
-        :title="mode.label"
-        @click="emit('setMode', mode.value)"
-      >
-        <Icon :name="mode.icon" class="size-4" />
-      </button>
-    </div>
+    <ExamplesZonePlannerDrawModePicker
+      :draw-mode="drawMode"
+      @set-mode="emit('setMode', $event)"
+    />
 
-    <div class="text-sm font-semibold">Zone Type</div>
-    <div class="flex flex-wrap items-center gap-1.5">
-      <button
-        v-for="opt in ZONE_TYPE_OPTIONS"
-        :key="opt.value"
-        class="flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium transition-colors"
-        :class="
-          activeZoneType === opt.value
-            ? 'bg-primary text-primary-foreground'
-            : 'hover:bg-accent'
-        "
-        @click="emit('setZoneType', opt.value)"
-      >
-        <span class="size-2 rounded-full" :class="opt.dotClass"></span>
-        {{ opt.label }}
-      </button>
-    </div>
+    <ExamplesZonePlannerZoneTypePicker
+      :options="ZONE_TYPE_OPTIONS"
+      :active-zone-type="activeZoneType"
+      @set-zone-type="emit('setZoneType', $event)"
+    />
 
     <Separator />
 
