@@ -1,131 +1,130 @@
-import { defineAsyncComponent, type Component } from 'vue';
+import type { Component } from 'vue';
+import { defineDeckLayer } from './_shared/defineDeckLayer';
 
-export const VLayerDeckgl: Component = defineAsyncComponent(() =>
+export const VLayerDeckgl: Component = defineDeckLayer(() =>
   import('./generic').then((m) => m.VLayerDeckgl),
 );
 
-export const VLayerDeckglScatterplot: Component = defineAsyncComponent(() =>
+export const VLayerDeckglScatterplot: Component = defineDeckLayer(() =>
   import('./scatterplot').then((m) => m.VLayerDeckglScatterplot),
 );
-export const VLayerDeckglArc: Component = defineAsyncComponent(() =>
+export const VLayerDeckglArc: Component = defineDeckLayer(() =>
   import('./arc').then((m) => m.VLayerDeckglArc),
 );
-export const VLayerDeckglGeojson: Component = defineAsyncComponent(() =>
+export const VLayerDeckglGeojson: Component = defineDeckLayer(() =>
   import('./geojson').then((m) => m.VLayerDeckglGeojson),
 );
-export const VLayerDeckglPath: Component = defineAsyncComponent(() =>
+export const VLayerDeckglPath: Component = defineDeckLayer(() =>
   import('./path').then((m) => m.VLayerDeckglPath),
 );
-export const VLayerDeckglLine: Component = defineAsyncComponent(() =>
+export const VLayerDeckglLine: Component = defineDeckLayer(() =>
   import('./line').then((m) => m.VLayerDeckglLine),
 );
-export const VLayerDeckglPolygon: Component = defineAsyncComponent(() =>
+export const VLayerDeckglPolygon: Component = defineDeckLayer(() =>
   import('./polygon').then((m) => m.VLayerDeckglPolygon),
 );
-export const VLayerDeckglSolidPolygon: Component = defineAsyncComponent(() =>
+export const VLayerDeckglSolidPolygon: Component = defineDeckLayer(() =>
   import('./solid-polygon').then((m) => m.VLayerDeckglSolidPolygon),
 );
-export const VLayerDeckglIcon: Component = defineAsyncComponent(() =>
+export const VLayerDeckglIcon: Component = defineDeckLayer(() =>
   import('./icon').then((m) => m.VLayerDeckglIcon),
 );
-export const VLayerDeckglText: Component = defineAsyncComponent(() =>
+export const VLayerDeckglText: Component = defineDeckLayer(() =>
   import('./text').then((m) => m.VLayerDeckglText),
 );
-export const VLayerDeckglColumn: Component = defineAsyncComponent(() =>
+export const VLayerDeckglColumn: Component = defineDeckLayer(() =>
   import('./column').then((m) => m.VLayerDeckglColumn),
 );
-export const VLayerDeckglBitmap: Component = defineAsyncComponent(() =>
+export const VLayerDeckglBitmap: Component = defineDeckLayer(() =>
   import('./bitmap').then((m) => m.VLayerDeckglBitmap),
 );
-export const VLayerDeckglGridCell: Component = defineAsyncComponent(() =>
+export const VLayerDeckglGridCell: Component = defineDeckLayer(() =>
   import('./grid-cell').then((m) => m.VLayerDeckglGridCell),
 );
-export const VLayerDeckglPointCloud: Component = defineAsyncComponent(() =>
+export const VLayerDeckglPointCloud: Component = defineDeckLayer(() =>
   import('./point-cloud').then((m) => m.VLayerDeckglPointCloud),
 );
 
-export const VLayerDeckglHeatmap: Component = defineAsyncComponent(() =>
+export const VLayerDeckglHeatmap: Component = defineDeckLayer(() =>
   import('./heatmap').then((m) => m.VLayerDeckglHeatmap),
 );
-export const VLayerDeckglHexagon: Component = defineAsyncComponent(() =>
+export const VLayerDeckglHexagon: Component = defineDeckLayer(() =>
   import('./hexagon').then((m) => m.VLayerDeckglHexagon),
 );
-export const VLayerDeckglGrid: Component = defineAsyncComponent(() =>
+export const VLayerDeckglGrid: Component = defineDeckLayer(() =>
   import('./grid').then((m) => m.VLayerDeckglGrid),
 );
-export const VLayerDeckglContour: Component = defineAsyncComponent(() =>
+export const VLayerDeckglContour: Component = defineDeckLayer(() =>
   import('./contour').then((m) => m.VLayerDeckglContour),
 );
-export const VLayerDeckglScreenGrid: Component = defineAsyncComponent(() =>
+export const VLayerDeckglScreenGrid: Component = defineDeckLayer(() =>
   import('./screen-grid').then((m) => m.VLayerDeckglScreenGrid),
 );
 
-export const VLayerDeckglTrips: Component = defineAsyncComponent(() =>
+export const VLayerDeckglTrips: Component = defineDeckLayer(() =>
   import('./trips').then((m) => m.VLayerDeckglTrips),
 );
-export const VLayerDeckglH3Hexagon: Component = defineAsyncComponent(() =>
+export const VLayerDeckglH3Hexagon: Component = defineDeckLayer(() =>
   import('./h3-hexagon').then((m) => m.VLayerDeckglH3Hexagon),
 );
-export const VLayerDeckglH3Cluster: Component = defineAsyncComponent(() =>
+export const VLayerDeckglH3Cluster: Component = defineDeckLayer(() =>
   import('./h3-cluster').then((m) => m.VLayerDeckglH3Cluster),
 );
-export const VLayerDeckglMVT: Component = defineAsyncComponent(() =>
+export const VLayerDeckglMVT: Component = defineDeckLayer(() =>
   import('./mvt').then((m) => m.VLayerDeckglMVT),
 );
-export const VLayerDeckglTile: Component = defineAsyncComponent(() =>
+export const VLayerDeckglTile: Component = defineDeckLayer(() =>
   import('./tile').then((m) => m.VLayerDeckglTile),
 );
-export const VLayerDeckglTile3D: Component = defineAsyncComponent(() =>
+export const VLayerDeckglTile3D: Component = defineDeckLayer(() =>
   import('./tile-3d').then((m) => m.VLayerDeckglTile3D),
 );
-export const VLayerDeckglTerrain: Component = defineAsyncComponent(() =>
+export const VLayerDeckglTerrain: Component = defineDeckLayer(() =>
   import('./terrain').then((m) => m.VLayerDeckglTerrain),
 );
-export const VLayerDeckglGreatCircle: Component = defineAsyncComponent(() =>
+export const VLayerDeckglGreatCircle: Component = defineDeckLayer(() =>
   import('./great-circle').then((m) => m.VLayerDeckglGreatCircle),
 );
-export const VLayerDeckglS2: Component = defineAsyncComponent(() =>
+export const VLayerDeckglS2: Component = defineDeckLayer(() =>
   import('./s2').then((m) => m.VLayerDeckglS2),
 );
-export const VLayerDeckglGeohash: Component = defineAsyncComponent(() =>
+export const VLayerDeckglGeohash: Component = defineDeckLayer(() =>
   import('./geohash').then((m) => m.VLayerDeckglGeohash),
 );
-export const VLayerDeckglQuadkey: Component = defineAsyncComponent(() =>
+export const VLayerDeckglQuadkey: Component = defineDeckLayer(() =>
   import('./quadkey').then((m) => m.VLayerDeckglQuadkey),
 );
-export const VLayerDeckglWMS: Component = defineAsyncComponent(() =>
+export const VLayerDeckglWMS: Component = defineDeckLayer(() =>
   import('./wms').then((m) => m.VLayerDeckglWMS),
 );
 
-export const VLayerDeckglSimpleMesh: Component = defineAsyncComponent(() =>
+export const VLayerDeckglSimpleMesh: Component = defineDeckLayer(() =>
   import('./simple-mesh').then((m) => m.VLayerDeckglSimpleMesh),
 );
-export const VLayerDeckglScenegraph: Component = defineAsyncComponent(() =>
+export const VLayerDeckglScenegraph: Component = defineDeckLayer(() =>
   import('./scenegraph').then((m) => m.VLayerDeckglScenegraph),
 );
 
-export const VLayerDeckglGeoArrowScatterplot: Component = defineAsyncComponent(
-  () =>
-    import('./geoarrow-scatterplot').then(
-      (m) => m.VLayerDeckglGeoArrowScatterplot,
-    ),
+export const VLayerDeckglGeoArrowScatterplot: Component = defineDeckLayer(() =>
+  import('./geoarrow-scatterplot').then(
+    (m) => m.VLayerDeckglGeoArrowScatterplot,
+  ),
 );
-export const VLayerDeckglGeoArrowPath: Component = defineAsyncComponent(() =>
+export const VLayerDeckglGeoArrowPath: Component = defineDeckLayer(() =>
   import('./geoarrow-path').then((m) => m.VLayerDeckglGeoArrowPath),
 );
-export const VLayerDeckglGeoArrowPolygon: Component = defineAsyncComponent(() =>
+export const VLayerDeckglGeoArrowPolygon: Component = defineDeckLayer(() =>
   import('./geoarrow-polygon').then((m) => m.VLayerDeckglGeoArrowPolygon),
 );
-export const VLayerDeckglGeoArrowSolidPolygon: Component = defineAsyncComponent(
-  () =>
-    import('./geoarrow-solid-polygon').then(
-      (m) => m.VLayerDeckglGeoArrowSolidPolygon,
-    ),
+export const VLayerDeckglGeoArrowSolidPolygon: Component = defineDeckLayer(() =>
+  import('./geoarrow-solid-polygon').then(
+    (m) => m.VLayerDeckglGeoArrowSolidPolygon,
+  ),
 );
-export const VLayerDeckglGeoArrowText: Component = defineAsyncComponent(() =>
+export const VLayerDeckglGeoArrowText: Component = defineDeckLayer(() =>
   import('./geoarrow-text').then((m) => m.VLayerDeckglGeoArrowText),
 );
-export const VLayerDeckglGeoArrowTrips: Component = defineAsyncComponent(() =>
+export const VLayerDeckglGeoArrowTrips: Component = defineDeckLayer(() =>
   import('./geoarrow-trips').then((m) => m.VLayerDeckglGeoArrowTrips),
 );
 
