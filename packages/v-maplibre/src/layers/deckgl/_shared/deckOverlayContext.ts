@@ -29,6 +29,9 @@ type MapboxOverlayModule = Pick<
  */
 let overlayModuleLoader: (() => Promise<MapboxOverlayModule>) | null = null;
 
+/** True after the "no loader" warning, so it is logged once. */
+let warnedNoLoader = false;
+
 /**
  * Registers the loader the overlay uses to import `@deck.gl/mapbox`.
  *
@@ -230,8 +233,15 @@ export function provideDeckOverlay(
         }
         if (disposed) return null;
         if (!overlayModuleLoader) {
-          // Only a deck.gl layer wrapper registers layers, and it registers
-          // the loader first. Reset so a later addLayer() can retry.
+          // `useDeckOverlay()` and `useDeckLayers()` of the `/deck.gl` subpath
+          // register the loader. A layer with no loader cannot draw, so say
+          // so once. Reset so a later addLayer() can retry.
+          if (!warnedNoLoader) {
+            warnedNoLoader = true;
+            console.warn(
+              "[deck.gl] A deck.gl layer was added, but nothing loads '@deck.gl/mapbox', so the layer is not drawn. Add the layer with a layer component or with useDeckLayers() from '@geoql/v-maplibre/deck.gl'.",
+            );
+          }
           initPromise = null;
           return null;
         }
@@ -506,7 +516,11 @@ export function provideDeckOverlay(
   };
 }
 
-export function useDeckLayers() {
+/**
+ * Returns the deck.gl layer registry that `VMap` provides. The `/deck.gl`
+ * subpath wraps this as `useDeckLayers()` and registers the loader there.
+ */
+export function injectDeckLayers() {
   const registry = inject(DeckLayersKey, null);
   const overlay = inject(DeckOverlayKey, null);
 
