@@ -8,7 +8,7 @@
   const mapId = useId();
   const config = useRuntimeConfig();
   const colorMode = useColorMode();
-  const mapRef = ref<MaplibreMap | null>(null);
+  const mapRef = shallowRef<MaplibreMap | null>(null);
 
   const droneMapStyle = computed(() => {
     const key = config.public.mapsguruApiKey;

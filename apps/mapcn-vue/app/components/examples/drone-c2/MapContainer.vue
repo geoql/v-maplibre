@@ -16,7 +16,7 @@
 
   const mapId = useId();
   const { mapStyle } = useMapStyle();
-  const mapRef = ref<MaplibreMap | null>(null);
+  const mapRef = shallowRef<MaplibreMap | null>(null);
 
   const mapOptions = computed(() => ({
     container: `drone-c2-${mapId}`,

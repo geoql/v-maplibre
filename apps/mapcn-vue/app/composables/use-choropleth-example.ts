@@ -248,7 +248,7 @@ export function useChoroplethExample() {
   const router = useRouter();
   const { mapStyle, colorMode } = useMapStyle();
   const mapId = useId();
-  const mapRef = ref<MaplibreMap | null>(null);
+  const mapRef = shallowRef<MaplibreMap | null>(null);
 
   function getInitialTab(): ChoroplethTabType {
     const tabQuery = route.query.tab as string;

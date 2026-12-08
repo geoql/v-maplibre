@@ -180,7 +180,7 @@ export function useLayerControlExample() {
   const router = useRouter();
   const { mapStyle } = useMapStyle();
   const mapId = useId();
-  const mapRef = ref<MaplibreMap | null>(null);
+  const mapRef = shallowRef<MaplibreMap | null>(null);
 
   function getInitialTab(): LayerControlTab {
     const tabQuery = route.query.tab as string;

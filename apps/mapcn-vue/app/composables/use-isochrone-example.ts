@@ -88,7 +88,7 @@ const CODE_EXAMPLE = `<script setup lang="ts">
 export function useIsochroneExample() {
   const { mapStyle } = useMapStyle();
   const mapId = useId();
-  const mapRef = ref<MaplibreMap | null>(null);
+  const mapRef = shallowRef<MaplibreMap | null>(null);
   const mapLoaded = ref(false);
   const isLoading = ref(false);
   const error = ref<string | null>(null);
