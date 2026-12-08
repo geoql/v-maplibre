@@ -98,3 +98,17 @@ export interface SarControlPanelEmits {
   reset: [];
   setSpeed: [speed: number];
 }
+
+/** Props of `examples/sar/PlaybackControls.vue`. */
+export interface SarPlaybackControlsProps {
+  isPlaying: boolean;
+  speed: number;
+}
+
+/** Events of `examples/sar/PlaybackControls.vue`. */
+export interface SarPlaybackControlsEmits {
+  play: [];
+  pause: [];
+  reset: [];
+  setSpeed: [speed: number];
+}

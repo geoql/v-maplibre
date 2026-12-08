@@ -83,3 +83,34 @@ export type ChokepointsLayersProps = Omit<
   ChokepointsMapContainerProps,
   'chokepoint'
 >;
+
+/** Props of `examples/chokepoints/RadiusControls.vue`. */
+export interface ChokepointsRadiusControlsProps {
+  hexagonRadius: number;
+  elevationScale: number;
+}
+
+/** Events of `examples/chokepoints/RadiusControls.vue`. */
+export interface ChokepointsRadiusControlsEmits {
+  setHexagonRadius: [value: number];
+  setElevationScale: [value: number];
+}
+
+/** Props of `examples/chokepoints/PlaybackControls.vue`. */
+export interface ChokepointsPlaybackControlsProps {
+  showSts: boolean;
+  isPlaying: boolean;
+}
+
+/** Events of `examples/chokepoints/PlaybackControls.vue`. */
+export interface ChokepointsPlaybackControlsEmits {
+  toggleSts: [];
+  play: [];
+  pause: [];
+  reset: [];
+}
+
+/** Props of `examples/chokepoints/StatsGrid.vue`. */
+export interface ChokepointsStatsGridProps {
+  stats: ChokepointStats;
+}

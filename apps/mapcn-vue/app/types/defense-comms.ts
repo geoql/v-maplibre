@@ -64,3 +64,24 @@ export interface CommsMapContainerProps {
   nodes: CommNode[];
   links: CommLink[];
 }
+
+/** Props of `examples/comms/NodeTypeList.vue`. */
+export interface CommsNodeTypeListProps {
+  activeNodeTypes: Set<NodeType>;
+  nodeTypes: CommNodeTypeConfig[];
+}
+
+/** Events of `examples/comms/NodeTypeList.vue`. */
+export interface CommsNodeTypeListEmits {
+  toggleType: [type: NodeType];
+}
+
+/** Props of `examples/comms/StatsGrid.vue`. */
+export interface CommsStatsGridProps {
+  stats: CommNetworkStats;
+}
+
+/** Props of `examples/comms/LinkHealth.vue`. */
+export interface CommsLinkHealthProps {
+  links: CommLink[];
+}

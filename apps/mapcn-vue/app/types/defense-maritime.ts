@@ -95,3 +95,32 @@ export interface MaritimeMapContainerProps {
 
 /** Props of `examples/maritime/Layers.vue`. */
 export type MaritimeLayersProps = MaritimeMapContainerProps;
+
+/** Props of `examples/maritime/ShipTypeList.vue`. */
+export interface MaritimeShipTypeListProps {
+  activeShipTypes: Set<ShipType>;
+}
+
+/** Events of `examples/maritime/ShipTypeList.vue`. */
+export interface MaritimeShipTypeListEmits {
+  toggleShipType: [type: ShipType];
+}
+
+/** Props of `examples/maritime/PlaybackControls.vue`. */
+export interface MaritimePlaybackControlsProps {
+  isPlaying: boolean;
+  speed: number;
+}
+
+/** Events of `examples/maritime/PlaybackControls.vue`. */
+export interface MaritimePlaybackControlsEmits {
+  play: [];
+  pause: [];
+  reset: [];
+  setSpeed: [speed: number];
+}
+
+/** Props of `examples/maritime/StatsGrid.vue`. */
+export interface MaritimeStatsGridProps {
+  stats: MaritimeStats;
+}

@@ -76,3 +76,19 @@ export interface SensorNetworkLayersEmits {
 
 /** Props of `examples/sensor-network/MapContainer.vue`. */
 export type SensorNetworkMapContainerProps = SensorNetworkLayersProps;
+
+/** Props of `examples/sensor-network/TypeList.vue`. */
+export interface SensorNetworkTypeListProps {
+  activeSensorTypes: Set<SensorType>;
+  sensorTypes: SensorTypeConfig[];
+}
+
+/** Events of `examples/sensor-network/TypeList.vue`. */
+export interface SensorNetworkTypeListEmits {
+  toggleType: [type: SensorType];
+}
+
+/** Props of `examples/sensor-network/StatusGrid.vue`. */
+export interface SensorNetworkStatusGridProps {
+  stats: SensorNetworkStats;
+}
