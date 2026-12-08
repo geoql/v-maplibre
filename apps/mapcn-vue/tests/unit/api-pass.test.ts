@@ -18,6 +18,7 @@ import {
 import {
   API_PASS_ACTION,
   fetchWithPass,
+  isEdgeChallenge,
   isPassChallenge,
   isPassRefusal,
 } from '../../app/utils/api-pass';
@@ -698,11 +699,59 @@ describe('fetchWithPass', () => {
     expect(log).toEqual(['ensure', 'call']);
   });
 
+  it('renews once when the zone firewall asks for a challenge', async () => {
+    // The firewall answers before the Worker runs: 403, an HTML page, and the
+    // header `cf-mitigated: challenge`. A new Turnstile check gives the
+    // browser a new clearance.
+    const edge = {
+      statusCode: 403,
+      data: '<!DOCTYPE html><title>Just a moment...</title>',
+      response: { headers: new Headers({ 'cf-mitigated': 'challenge' }) },
+    };
+    const log: string[] = [];
+    const answers: unknown[] = [edge, 'data'];
+    const call = async () => {
+      log.push('call');
+      const answer = answers.shift();
+      if (answer === edge) throw answer;
+      return answer;
+    };
+    const pass = {
+      ensure: async () => (log.push('ensure'), true),
+      renew: async () => (log.push('renew'), true),
+    };
+    expect(await fetchWithPass(call, pass)).toBe('data');
+    expect(log).toEqual(['ensure', 'call', 'renew', 'call']);
+  });
+
   it('does not renew for another error', async () => {
     const offline = new Error('offline');
     const { log, call, pass } = harness(true, true, [offline, 'data']);
     await expect(fetchWithPass(call, pass)).rejects.toBe(offline);
     expect(log).toEqual(['ensure', 'call']);
+  });
+});
+
+describe('isEdgeChallenge', () => {
+  const answer = (headers: Record<string, string>) => ({
+    statusCode: 403,
+    response: { headers: new Headers(headers) },
+  });
+
+  it('is the answer of the zone firewall that carries cf-mitigated: challenge', () => {
+    expect(isEdgeChallenge(answer({ 'cf-mitigated': 'challenge' }))).toBe(true);
+    expect(isEdgeChallenge(answer({ 'CF-Mitigated': 'challenge' }))).toBe(true);
+  });
+
+  it('is not a block of the firewall, a refusal of the guard or another error', () => {
+    expect(isEdgeChallenge(answer({}))).toBe(false);
+    expect(isEdgeChallenge(answer({ 'cf-mitigated': 'block' }))).toBe(false);
+    expect(isEdgeChallenge({ statusCode: 403, data: { data: {} } })).toBe(
+      false,
+    );
+    expect(isEdgeChallenge({ statusCode: 403, response: {} })).toBe(false);
+    expect(isEdgeChallenge(new Error('offline'))).toBe(false);
+    expect(isEdgeChallenge(null)).toBe(false);
   });
 });
 
