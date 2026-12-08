@@ -41,6 +41,8 @@
 
     <div class="container max-w-screen-2xl py-12 md:py-20">
       <div class="mx-auto w-full max-w-6xl px-4">
+        <ExamplesApiPassNotice variant="card" />
+
         <ExamplesIndexHeader :total-examples="totalExamples" />
 
         <ExamplesIndexFeatured v-if="showFeatured" :examples="featured" />
