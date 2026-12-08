@@ -1,7 +1,5 @@
 <script setup lang="ts">
   import type {
-    FloodMarker,
-    GoogleFloodSeverity,
     GoogleFloodStatusPanelEmits,
     GoogleFloodStatusPanelProps,
   } from '~/types/flood';
@@ -10,43 +8,8 @@
 
   const emit = defineEmits<GoogleFloodStatusPanelEmits>();
 
-  const SEVERITY_ORDER: GoogleFloodSeverity[] = [
-    'EXTREME',
-    'SEVERE',
-    'ABOVE_NORMAL',
-    'NO_FLOODING',
-    'UNKNOWN',
-    'FLOOD_SEVERITY_UNSPECIFIED',
-  ];
-
-  const SEVERITY_LABELS: Record<GoogleFloodSeverity, string> = {
-    EXTREME: 'Extreme',
-    SEVERE: 'Severe',
-    ABOVE_NORMAL: 'Above Normal',
-    NO_FLOODING: 'No Flooding',
-    UNKNOWN: 'Unknown',
-    FLOOD_SEVERITY_UNSPECIFIED: 'Unspecified',
-  };
-
-  const counts = computed(() => {
-    const map = new Map<GoogleFloodSeverity, number>();
-    for (const m of props.markers) {
-      map.set(m.severity, (map.get(m.severity) ?? 0) + 1);
-    }
-    return map;
-  });
-
-  const activeSeverities = computed(() =>
-    SEVERITY_ORDER.filter((s) => (counts.value.get(s) ?? 0) > 0),
-  );
-
-  const lastFetchLabel = computed(() => {
-    if (!props.lastFetch) return null;
-    return props.lastFetch.toLocaleTimeString([], {
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  });
+  const { counts, activeSeverities, lastFetchLabel } =
+    useGoogleFloodStatusPanel(props);
 
   function handleRefresh(): void {
     emit('refresh');

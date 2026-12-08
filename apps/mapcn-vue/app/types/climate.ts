@@ -1,4 +1,4 @@
-import type { DeepReadonly } from 'vue';
+import type { DeepReadonly, EmitFn } from 'vue';
 import type {
   ExpressionSpecification,
   Map as MaplibreMap,
@@ -228,6 +228,31 @@ export interface ClimateBottomSheetEmits {
   shuffleOne: [klass: KoppenClassId];
 }
 
+/** Props of `examples/climate/Detail.vue`. */
+export interface ClimateDetailProps {
+  detailKlass: KoppenClassId;
+  detailContext: ClassContext;
+  countryName: string;
+}
+
+/** Events of `examples/climate/Detail.vue`. */
+export interface ClimateDetailEmits {
+  shuffleOne: [klass: KoppenClassId];
+}
+
+/** Props of `examples/climate/TreemapDetail.vue`. */
+export interface ClimateTreemapDetailProps {
+  detailView: DetailView;
+  detailContext: ClassContext;
+  countryName: string;
+}
+
+/** Events of `examples/climate/TreemapDetail.vue`. */
+export interface ClimateTreemapDetailEmits {
+  closeDetail: [];
+  shuffleOne: [klass: KoppenClassId];
+}
+
 /** Props of `examples/climate/MethodologyPopover.vue`. */
 export interface ClimateMethodologyPopoverProps {
   open: boolean;
@@ -270,8 +295,23 @@ export interface ClimateMapContainerEmits {
   labelShuffle: [klass: number];
 }
 
+/** Emit function of `examples/climate/MapContainer.vue`. */
+export type ClimateMapContainerEmit = EmitFn<ClimateMapContainerEmits>;
+
 /** Marker ref setter from a `VMarker` slot. */
 export type ClimateMarkerRefSetter = (el: Element | null) => void;
+
+/** Props of `examples/climate/RegionLabel.vue`. */
+export interface ClimateRegionLabelProps {
+  label: RegionLabel;
+  setRef: ClimateMarkerRefSetter;
+}
+
+/** Events of `examples/climate/RegionLabel.vue`. */
+export interface ClimateRegionLabelEmits {
+  click: [event: Event];
+  shuffle: [event: Event];
+}
 
 /** Props of `examples/climate/LoadState.vue`. */
 export interface ClimateLoadStateProps {

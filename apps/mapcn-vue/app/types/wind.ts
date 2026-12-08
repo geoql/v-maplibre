@@ -31,6 +31,19 @@ export interface WindMapContainerEmits {
   windError: [error: Error];
 }
 
+/** Props of `examples/wind/Overlays.vue`. */
+export interface WindOverlaysProps {
+  isLoading: boolean;
+  empty: boolean;
+  error: string | null;
+  lastUpdated: Date | null;
+}
+
+/** Events of `examples/wind/Overlays.vue`. */
+export interface WindOverlaysEmits {
+  refresh: [];
+}
+
 /** Props of `examples/wind/ControlPanel.vue`. */
 export interface WindControlPanelProps {
   dataPointCount: number;

@@ -168,6 +168,12 @@ export interface ActransitMapContainerEmits {
   stopClick: [info: PickingInfo];
 }
 
+/** Props of `examples/actransit/SelectedBus.vue`. */
+export interface ActransitSelectedBusProps {
+  bus: BusFeature;
+  averageSpeed: number | undefined;
+}
+
 /** Props of `examples/actransit/BusPopup.vue`. */
 export interface ActransitBusPopupProps {
   bus: BusFeature | null;
