@@ -372,31 +372,38 @@ app/components/examples/route/PlanningTab.vue
 | `components/ui/button/`      | `Button.vue`             | `UiButtonButton` ❌ WRONG  |
 | `components/ui/button/`      | `index.vue` or re-export | `Button` via index.ts      |
 
-### Rule #12: Vue Components Must Be Under 100 Lines
+### Rule #12: Vue Files Have 100 Lines at Most
 
-**Vue component files (`.vue`) should NOT exceed ~100 lines of code.**
+**A Vue file (`.vue`) has 100 lines at most.** This is true for pages and for components. The unit test `tests/unit/vue-file-rules.test.ts` fails when a file is longer.
 
-When a component grows too large:
+When a file grows too large:
 
 1. **Extract sub-components** into the same feature folder
-2. **Move logic to composables** (`composables/feature/use-feature.ts`)
+2. **Move logic to composables** (`composables/use-<feature>-<part>.ts`)
 3. **Move constants to composables** (not in `.vue` files)
 
-**Example - Refactoring a large page:**
+**Example - a large page after the split:**
 
 ```
 BEFORE (Bad - 600+ lines in one file):
 app/pages/examples/maplibre-route.vue    # 600 lines - TOO LARGE!
 
-AFTER (Good - Split into components):
-app/pages/examples/maplibre-route.vue         # ~100 lines (orchestration only)
+AFTER (Good - each file has 100 lines at most):
+app/pages/examples/valhalla-route-planning.vue  # orchestration only
 app/components/examples/route/
-├── PlanningTab.vue                           # ~200 lines (NOT RoutePlanningTab!)
-├── DeliveryTrackingTab.vue                   # ~250 lines
-├── MultiStopTab.vue                          # ~350 lines
-└── TripPlannerTab.vue                        # ~350 lines
+├── PlanningTab.vue                           # the map and its layers (NOT RoutePlanningTab!)
+├── OptionsPanel.vue                          # one section of the panel
+├── OriginMarker.vue
+└── DestinationMarker.vue
+app/composables/use-route-planning.ts         # state and handlers of the tab
 app/composables/use-route-utils.ts            # Shared utilities (kebab-case file!)
 ```
+
+**Rules for the split** (the same unit test guards the first two):
+
+- **Use a sub-component by its auto-import name.** `components/examples/route/OptionsPanel.vue` is `<ExamplesRouteOptionsPanel />`, not `<OptionsPanel />`. A short tag does not resolve: the type checker is silent, and the browser logs "Failed to resolve component".
+- **No `reactive()`, `toRefs()` or `toRef()`.** Destructure a composable (`const { a, b } = useX()`). When a child needs many props, the composable returns ONE `computed` props object (its keys are exactly the props of the child) and ONE plain handlers object, bound with `v-bind` and `v-on`. `reactive()` makes a deep proxy of layer specs, GeoJSON and deck.gl objects.
+- **One owner of the state.** A composable with state is called once, in the component that owns the state. Sub-components get props and send events.
 
 **What goes where:**
 
