@@ -20,6 +20,15 @@ export interface MapInfoSheetProps {
   title?: string;
 }
 
+/** Props of `component-demo/DocsPanel.vue`. */
+export interface ComponentDemoDocsPanelProps {
+  title?: string;
+  description?: string;
+  registry?: string;
+  code?: string;
+  highlightedHtml: string;
+}
+
 /** A source entry rendered by `content/Sources.vue`. */
 export interface SourceItem {
   name: string;
@@ -53,6 +62,11 @@ export interface ActiveUsersDemoUserData {
   city: string;
 }
 
+/** Props of `active-users-demo/Popup.vue`. */
+export interface ActiveUsersDemoPopupProps {
+  city: ActiveUsersDemoUserData;
+}
+
 /** A delivery route of `DeliveryDemo.client.vue`. */
 export interface DeliveryDemoRoute {
   source: [number, number];
@@ -74,11 +88,41 @@ export interface AppSidebarProps {
   categories: ExampleCategory[];
 }
 
+/** Props of `app-sidebar/Category.vue`. */
+export interface AppSidebarCategoryProps {
+  category: ExampleCategory;
+}
+
+/** Events of `app-sidebar/Footer.vue`. */
+export interface AppSidebarFooterEmits {
+  toggleTheme: [];
+}
+
 /** Props of `MapPanel.vue`. */
 export interface MapPanelProps {
   title?: string;
   defaultOpen?: boolean;
   panelWidth?: string;
+}
+
+/** Props of `map-panel/ToggleButton.vue`. */
+export interface MapPanelToggleButtonProps {
+  expanded: boolean;
+}
+
+/** Events of `map-panel/ToggleButton.vue`. */
+export interface MapPanelToggleButtonEmits {
+  toggle: [];
+}
+
+/** Props of `map-panel/SheetHeader.vue`. */
+export interface MapPanelSheetHeaderProps {
+  title?: string;
+}
+
+/** Events of `map-panel/SheetHeader.vue`. */
+export interface MapPanelSheetHeaderEmits {
+  close: [];
 }
 
 /** Props of `MapDemo.client.vue`. */

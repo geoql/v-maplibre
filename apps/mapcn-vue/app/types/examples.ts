@@ -50,6 +50,28 @@ export interface ExampleDocsSectionsProps {
   size?: 'sm' | 'lg';
 }
 
+/** Props of `example-docs-sections/Usage.vue`. */
+export interface ExampleDocsSectionsUsageProps {
+  /** Dedented Vue source of the example (the Usage snippet). */
+  code: string;
+  /** Shiki HTML for `code`; empty on the server and until Shiki loads. */
+  highlightedHtml: string;
+  /** Code panel height cap: `lg` in the desktop side panel, `sm` in the mobile sheet. */
+  size: 'sm' | 'lg';
+  /** Whether the source was just copied, so the button shows a check. */
+  copied: boolean;
+}
+
+/** Events of `example-docs-sections/Usage.vue`. */
+export interface ExampleDocsSectionsUsageEmits {
+  copy: [];
+}
+
+/** Props of `example-docs-sections/Components.vue`. */
+export interface ExampleDocsSectionsComponentsProps {
+  components: ExampleComponentRef[];
+}
+
 /** One `@geoql/v-maplibre` component an example imports, with its entry point. */
 export interface ExampleComponentRef {
   name: string;
@@ -86,6 +108,16 @@ export interface ExampleFeaturedProps {
 /** Props of `examples/index/Section.vue`. */
 export interface ExampleSectionProps {
   category: ExampleCategory;
+}
+
+/** Props of `example-navigation/PrevCard.vue`. */
+export interface ExampleNavigationPrevCardProps {
+  example: Example;
+}
+
+/** Props of `example-navigation/NextCard.vue`. */
+export interface ExampleNavigationNextCardProps {
+  example: Example;
 }
 
 /** Props of `examples/index/Header.vue`. */

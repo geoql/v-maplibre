@@ -84,78 +84,10 @@
 
     <!-- Prev/Next Navigation -->
     <div class="mt-4 grid grid-cols-2 gap-4">
-      <NuxtLink
-        v-if="prevExample"
-        :to="prevExample.href"
-        :aria-label="`Previous example: ${prevExample.title}`"
-        class="group relative flex flex-col overflow-hidden rounded-xl border border-border/50 bg-card/50 p-5 backdrop-blur-md transition-all duration-300 hover:border-primary/30 hover:bg-card/80 hover:shadow-lg hover:shadow-primary/5"
-      >
-        <div
-          class="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-        >
-          <div
-            class="absolute -inset-px rounded-xl bg-linear-to-b from-primary/10 via-transparent to-transparent"
-          ></div>
-        </div>
-        <div class="relative mb-3 flex items-center gap-2">
-          <Icon
-            name="lucide:arrow-left"
-            class="size-4 text-muted-foreground transition-all duration-300 group-hover:-translate-x-1 group-hover:text-primary"
-          />
-          <span class="text-xs text-muted-foreground">Previous</span>
-        </div>
-        <div class="relative flex items-center gap-3">
-          <div
-            class="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border/50 bg-muted/50 transition-all duration-300 group-hover:border-primary/30 group-hover:bg-primary/10"
-          >
-            <Icon
-              :name="prevExample.icon"
-              class="size-4 text-muted-foreground transition-colors duration-300 group-hover:text-primary"
-            />
-          </div>
-          <span
-            class="font-medium transition-colors duration-300 group-hover:text-primary"
-            >{{ prevExample.title }}</span
-          >
-        </div>
-      </NuxtLink>
+      <ExampleNavigationPrevCard v-if="prevExample" :example="prevExample" />
       <div v-else></div>
 
-      <NuxtLink
-        v-if="nextExample"
-        :to="nextExample.href"
-        :aria-label="`Next example: ${nextExample.title}`"
-        class="group relative flex flex-col items-end overflow-hidden rounded-xl border border-border/50 bg-card/50 p-5 text-right backdrop-blur-md transition-all duration-300 hover:border-primary/30 hover:bg-card/80 hover:shadow-lg hover:shadow-primary/5"
-      >
-        <div
-          class="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-        >
-          <div
-            class="absolute -inset-px rounded-xl bg-linear-to-b from-primary/10 via-transparent to-transparent"
-          ></div>
-        </div>
-        <div class="relative mb-3 flex items-center gap-2">
-          <span class="text-xs text-muted-foreground">Next</span>
-          <Icon
-            name="lucide:arrow-right"
-            class="size-4 text-muted-foreground transition-all duration-300 group-hover:translate-x-1 group-hover:text-primary"
-          />
-        </div>
-        <div class="relative flex items-center gap-3">
-          <span
-            class="font-medium transition-colors duration-300 group-hover:text-primary"
-            >{{ nextExample.title }}</span
-          >
-          <div
-            class="flex size-9 shrink-0 items-center justify-center rounded-lg border border-border/50 bg-muted/50 transition-all duration-300 group-hover:border-primary/30 group-hover:bg-primary/10"
-          >
-            <Icon
-              :name="nextExample.icon"
-              class="size-4 text-muted-foreground transition-colors duration-300 group-hover:text-primary"
-            />
-          </div>
-        </div>
-      </NuxtLink>
+      <ExampleNavigationNextCard v-if="nextExample" :example="nextExample" />
     </div>
   </div>
 </template>
