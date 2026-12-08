@@ -33,6 +33,7 @@
   <VMap
     :key="`${mapOptions.container}-${mapOptions.style}`"
     :options="mapOptions"
+    :basemap-labels="!selectedIso"
     class="size-full"
     @loaded="handleMapLoad"
   >
