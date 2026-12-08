@@ -57,6 +57,7 @@ const CODE_EXAMPLE = `<script setup lang="ts">
 
 export function useGlobeAtmosphere(initialMode: SkyMode = 'day') {
   const currentMode = ref<SkyMode>(initialMode);
+  const { satelliteTiles } = useMapsguruTiles();
 
   const currentPreset = computed(() => SKY_PRESETS[currentMode.value]);
   const sunAzimuth = computed(() => currentPreset.value.sun.azimuth);
@@ -74,10 +75,10 @@ export function useGlobeAtmosphere(initialMode: SkyMode = 'day') {
     sources: {
       satellite: {
         type: 'raster' as const,
-        tiles: [
-          'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/g/{z}/{y}/{x}.jpg',
-        ],
+        tiles: [satelliteTiles],
         tileSize: 256,
+        maxzoom: MAPSGURU_SATELLITE_MAX_ZOOM,
+        attribution: MAPSGURU_SATELLITE_ATTRIBUTION,
       },
     },
     layers: [{ id: 'satellite', type: 'raster' as const, source: 'satellite' }],

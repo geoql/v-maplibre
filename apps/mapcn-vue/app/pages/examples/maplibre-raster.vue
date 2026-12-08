@@ -18,8 +18,7 @@
   });
 
   const { mapStyle } = useMapStyle();
-  const config = useRuntimeConfig();
-  const mapsguruApiKey = config.public.mapsguruApiKey;
+  const { satelliteTiles } = useMapsguruTiles();
   const mapId = useId();
 
   const mapOptions = computed(() => ({
@@ -38,13 +37,10 @@
   // and is already the basemap provider for this site.
   const rasterSource = {
     type: 'raster' as const,
-    tiles: [
-      `https://tiles.maps.guru/v1/planet-raster/{z}/{x}/{y}.jpg?key=${mapsguruApiKey}`,
-    ],
+    tiles: [satelliteTiles],
     tileSize: 256,
-    maxzoom: 13,
-    attribution:
-      '© <a href="https://maps.guru">maps.guru</a> © <a href="https://www.maptiler.com/copyright/">MapTiler</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    maxzoom: MAPSGURU_SATELLITE_MAX_ZOOM,
+    attribution: MAPSGURU_SATELLITE_ATTRIBUTION,
   };
 
   // Raster layer configuration

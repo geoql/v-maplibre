@@ -25,7 +25,7 @@
     zoom: 2,
   }));
 
-  const { tileUrl, codeExample } = useDeckglTileExample();
+  const { tileUrl, tileMaxZoom, codeExample } = useDeckglTileExample();
 
   const renderSubLayers = (props: unknown) => {
     const tileProps = props as TileProps;
@@ -69,7 +69,7 @@
             :data="tileUrl"
             :render-sub-layers="renderSubLayers"
             :min-zoom="0"
-            :max-zoom="19"
+            :max-zoom="tileMaxZoom"
             :tile-size="256"
           />
         </VMap>

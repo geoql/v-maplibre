@@ -34,8 +34,14 @@
     pitch: 45,
   }));
 
-  const { mvtUrl, getFillColor, getLineColor, legendItems, codeExample } =
-    useDeckglMvtExample();
+  const {
+    mvtUrl,
+    mvtMaxZoom,
+    getFillColor,
+    getLineColor,
+    legendItems,
+    codeExample,
+  } = useDeckglMvtExample();
 </script>
 
 <template>
@@ -55,6 +61,7 @@
           <VLayerDeckglMVT
             id="mvt-layer"
             :data="mvtUrl"
+            :max-zoom="mvtMaxZoom"
             :load-options="mvtLoadOptions"
             :get-fill-color="getFillColor"
             :get-line-color="getLineColor"

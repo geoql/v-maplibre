@@ -1,17 +1,25 @@
 import type { CategoryLegendItem } from '@geoql/v-maplibre';
 import type { MVTFeature } from '~/types/mvt';
 
-// The TileJSON of OpenFreeMap. Its tile URL has a release name that changes
-// each week; `planet/{z}/{x}/{y}.pbf` without the name answers with an empty
-// tile. deck.gl reads the tile URL from the TileJSON.
-const MVT_URL = 'https://tiles.openfreemap.org/planet';
+// The vector tiles of maps.guru use the Protomaps schema. These kinds of its
+// `landuse` layer are green areas.
+const GREEN_LANDUSE_KINDS = new Set([
+  'park',
+  'garden',
+  'grass',
+  'playground',
+  'pitch',
+]);
 
 const getFillColor = (f: unknown): [number, number, number, number] => {
   const feature = f as MVTFeature;
   const layer = feature.properties?.layerName;
-  if (layer === 'building') return [74, 80, 87, 200];
+  const kind = feature.properties?.kind;
+  if (layer === 'buildings') return [74, 80, 87, 200];
   if (layer === 'water') return [64, 164, 223, 200];
-  if (layer === 'park') return [76, 175, 80, 200];
+  if (layer === 'landuse' && kind && GREEN_LANDUSE_KINDS.has(kind)) {
+    return [76, 175, 80, 200];
+  }
   return [200, 200, 200, 100];
 };
 
@@ -36,9 +44,9 @@ const CODE_EXAMPLE = `<script setup lang="ts">
                   pitch: 45,
                   };
 
-                  // OpenFreeMap vector tiles (OpenMapTiles schema). This is the TileJSON:
-                  // the tile URL in it has a release name that changes each week.
-                  const MVT_URL = 'https://tiles.openfreemap.org/planet';
+                  // maps.guru vector tiles (Protomaps schema), up to zoom 15.
+                  const MVT_URL = 'https://tiles.maps.guru/v1/planet-vector/{z}/{x}/{y}.pbf?key=YOUR_MAPS_GURU_API_KEY';
+                  const GREEN_KINDS = new Set(['park', 'garden', 'grass', 'playground', 'pitch']);
 
                   // Serve the loaders.gl worker from your app, not from unpkg.com.
                   import mvtWorkerUrl from '@loaders.gl/mvt/mvt-worker.js?url';
@@ -46,9 +54,9 @@ const CODE_EXAMPLE = `<script setup lang="ts">
 
                   const getFillColor = (f) => {
                   const layer = f.properties?.layerName;
-                  if (layer === 'building') return [74, 80, 87, 200];
+                  if (layer === 'buildings') return [74, 80, 87, 200];
                   if (layer === 'water') return [64, 164, 223, 200];
-                  if (layer === 'park') return [76, 175, 80, 200];
+                  if (layer === 'landuse' && GREEN_KINDS.has(f.properties?.kind)) return [76, 175, 80, 200];
                   return [200, 200, 200, 100];
                   };
                 </script>
@@ -59,6 +67,7 @@ const CODE_EXAMPLE = `<script setup lang="ts">
                     <VLayerDeckglMVT
                       id="mvt-layer"
                       :data="MVT_URL"
+                      :max-zoom="15"
                       :load-options="loadOptions"
                       :get-fill-color="getFillColor"
                       :get-line-color="[255, 255, 255]"
@@ -69,8 +78,11 @@ const CODE_EXAMPLE = `<script setup lang="ts">
                 </template>`;
 
 export function useDeckglMvtExample() {
+  const { vectorTiles } = useMapsguruTiles();
+
   return {
-    mvtUrl: MVT_URL,
+    mvtUrl: vectorTiles,
+    mvtMaxZoom: MAPSGURU_VECTOR_MAX_ZOOM,
     getFillColor,
     getLineColor,
     legendItems: LEGEND_ITEMS,
