@@ -75,3 +75,14 @@ export interface ArtilleryControlPanelEmits {
   removePosition: [id: string];
   clearAll: [];
 }
+/** Props of `examples/artillery/PositionList.vue`. */
+export interface ArtilleryPositionListProps {
+  positions: ArtilleryPosition[];
+  selectedPositionId: string | null;
+}
+
+/** Events of `examples/artillery/PositionList.vue`. */
+export interface ArtilleryPositionListEmits {
+  selectPosition: [id: string];
+  removePosition: [id: string];
+}

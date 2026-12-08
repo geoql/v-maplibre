@@ -135,3 +135,13 @@ export interface DroneC2MapOverlaysProps {
   selectedUnit: C2Unit | null;
   selectedTelemetry: C2UnitTelemetry | null;
 }
+/** Props of `examples/drone-c2/UnitsList.vue`. */
+export interface DroneC2UnitsListProps {
+  units: C2Unit[];
+  selectedUnitId: string | null;
+}
+
+/** Events of `examples/drone-c2/UnitsList.vue`. */
+export interface DroneC2UnitsListEmits {
+  selectUnit: [unitId: string];
+}

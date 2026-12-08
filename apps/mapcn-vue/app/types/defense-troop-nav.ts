@@ -78,3 +78,22 @@ export interface TroopNavControlPanelEmits {
   removeWaypoint: [id: string];
   clearRoute: [];
 }
+/** Props of `examples/troop-nav/WaypointList.vue`. */
+export interface TroopNavWaypointListProps {
+  waypoints: TroopWaypoint[];
+}
+
+/** Events of `examples/troop-nav/WaypointList.vue`. */
+export interface TroopNavWaypointListEmits {
+  removeWaypoint: [id: string];
+}
+
+/** Props of `examples/troop-nav/RouteStats.vue`. */
+export interface TroopNavRouteStatsProps {
+  routeStats: RouteStats | null;
+}
+
+/** Props of `examples/troop-nav/ElevationProfile.vue`. */
+export interface TroopNavElevationProfileProps {
+  elevationProfile: ElevationPoint[];
+}

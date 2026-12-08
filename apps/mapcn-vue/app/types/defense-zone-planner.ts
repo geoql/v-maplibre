@@ -70,3 +70,23 @@ export interface ZonePlannerMapContainerEmits {
 export interface ZonePlannerLayersProps {
   zones: DangerZone[];
 }
+/** Props of `examples/zone-planner/DrawModePicker.vue`. */
+export interface ZonePlannerDrawModePickerProps {
+  drawMode: DrawMode;
+}
+
+/** Events of `examples/zone-planner/DrawModePicker.vue`. */
+export interface ZonePlannerDrawModePickerEmits {
+  setMode: [mode: DrawMode];
+}
+
+/** Props of `examples/zone-planner/ZoneTypePicker.vue`. */
+export interface ZonePlannerZoneTypePickerProps {
+  options: ZoneTypeOption[];
+  activeZoneType: ZoneType;
+}
+
+/** Events of `examples/zone-planner/ZoneTypePicker.vue`. */
+export interface ZonePlannerZoneTypePickerEmits {
+  setZoneType: [type: ZoneType];
+}

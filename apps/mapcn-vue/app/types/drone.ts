@@ -69,3 +69,18 @@ export interface DroneMapContainerProps {
   error: string | null;
   isPlaying: boolean;
 }
+/** Props of `examples/drone/Playback.vue`. */
+export interface DronePlaybackProps {
+  hasFlightPath: boolean;
+  progress: number;
+  isPlaying: boolean;
+  speed: number;
+}
+
+/** Events of `examples/drone/Playback.vue`. */
+export interface DronePlaybackEmits {
+  reset: [];
+  play: [];
+  pause: [];
+  setSpeed: [speed: number];
+}

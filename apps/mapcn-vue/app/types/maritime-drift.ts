@@ -109,3 +109,67 @@ export interface DriftControlPanelEmits {
   pause: [];
   reset: [];
 }
+/** Props of `examples/drift/ScenarioToggle.vue`. */
+export interface DriftScenarioToggleProps {
+  mode: DriftMode;
+}
+
+/** Events of `examples/drift/ScenarioToggle.vue`. */
+export interface DriftScenarioToggleEmits {
+  'update:mode': [mode: DriftMode];
+}
+
+/** Props of `examples/drift/PanelSlider.vue`. */
+export interface DriftPanelSliderProps {
+  id: string;
+  label: string;
+  modelValue: number;
+  min: number;
+  max: number;
+  step: number;
+  ariaLabel: string;
+  decimals?: number;
+  suffix?: string;
+}
+
+/** Events of `examples/drift/PanelSlider.vue`. */
+export interface DriftPanelSliderEmits {
+  update: [value: number];
+}
+
+/** Props of `examples/drift/BearingRow.vue`. */
+export interface DriftBearingRowProps {
+  id: string;
+  label: string;
+  value: number;
+  activeClass: string;
+}
+
+/** Events of `examples/drift/BearingRow.vue`. */
+export interface DriftBearingRowEmits {
+  update: [value: number];
+}
+
+/** Props of `examples/drift/PlaybackControls.vue`. */
+export interface DriftPlaybackControlsProps {
+  isPlaying: boolean;
+  showHeatmap: boolean;
+}
+
+/** Events of `examples/drift/PlaybackControls.vue`. */
+export interface DriftPlaybackControlsEmits {
+  reset: [];
+  play: [];
+  pause: [];
+  'update:showHeatmap': [show: boolean];
+}
+
+/** Props of `examples/drift/Legend.vue`. */
+export interface DriftLegendProps {
+  mode: DriftMode;
+}
+
+/** Props of `examples/drift/StatsCard.vue`. */
+export interface DriftStatsCardProps {
+  stats: DriftStats;
+}

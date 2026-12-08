@@ -61,3 +61,13 @@ export interface ViewshedControlPanelEmits {
   removeObserver: [id: string];
   clearAll: [];
 }
+/** Props of `examples/viewshed/ObserverList.vue`. */
+export interface ViewshedObserverListProps {
+  observers: Observer[];
+  maxObservers: number;
+}
+
+/** Events of `examples/viewshed/ObserverList.vue`. */
+export interface ViewshedObserverListEmits {
+  remove: [id: string];
+}
