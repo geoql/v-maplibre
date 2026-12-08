@@ -888,6 +888,14 @@ header.
 | Page composable | `app/composables/use-api-pass.ts`                 | `ready` for pages whose libraries fetch `/demo-assets` by themselves                      |
 | Visitor notice  | `app/components/examples/api-pass/Notice.vue`     | Says that live data is off when the check fails                                           |
 
+**Edge layer.** A WAF custom rule on the `geoql.in` zone (Managed Challenge)
+stands before the Worker for `mapcn-vue.geoql.in` paths under `/api/` and
+`/demo-assets/`, except `/api/session` and `/api/_nuxt_icon/`. The Turnstile
+widget gives the browser a clearance (pre-clearance, level `managed`), so the
+one check opens both layers. The firewall answers a request with no clearance
+with a 403 and `cf-mitigated: challenge`; `fetchWithPass` then runs the check
+again. A new open route under `/api` needs an exception in that rule too.
+
 **Rules for new code:**
 
 1. A new file under `server/routes/api/` is guarded with no extra work. Do not

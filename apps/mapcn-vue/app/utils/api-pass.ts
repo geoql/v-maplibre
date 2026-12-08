@@ -3,7 +3,8 @@
 // the first call of a visit an invisible Turnstile check buys a 30-minute pass
 // (an HttpOnly cookie; the readable `api_ready` cookie tells the page it has
 // one). A 401 "challenge" (the pass expired, or the visitor's address
-// changed) runs the check once more.
+// changed) runs the check once more, and so does a challenge of the zone
+// firewall that stands before the Worker.
 
 import type {
   ApiPassFailure,
@@ -160,9 +161,26 @@ export function isPassChallenge(error: unknown): boolean {
 }
 
 /**
- * Runs `call` with a pass: gets the pass first, and when the guard asks for
- * the check (the pass expired, or the visitor's address changed) gets a new
- * pass and calls once more. One renewal for each call, never a loop.
+ * Whether a failed `$fetch` is the zone firewall asking for a challenge. The
+ * firewall stands before the Worker and lets a browser through that holds a
+ * clearance, which the Turnstile check gives. Its answer is a 403 with the
+ * header `cf-mitigated: challenge`.
+ */
+export function isEdgeChallenge(error: unknown): boolean {
+  if (typeof error !== 'object' || error === null) return false;
+  const response: unknown = Reflect.get(error, 'response');
+  if (typeof response !== 'object' || response === null) return false;
+  const headers: unknown = Reflect.get(response, 'headers');
+  return (
+    headers instanceof Headers && headers.get('cf-mitigated') === 'challenge'
+  );
+}
+
+/**
+ * Runs `call` with a pass: gets the pass first, and when the guard or the
+ * zone firewall asks for the check (the pass or the clearance expired, or the
+ * visitor's address changed) runs it again and calls once more. One renewal
+ * for each call, never a loop.
  */
 export async function fetchWithPass<T>(
   call: () => Promise<T>,
@@ -172,7 +190,8 @@ export async function fetchWithPass<T>(
   try {
     return await call();
   } catch (error) {
-    if (!held || !isPassChallenge(error) || !(await pass.renew())) throw error;
+    const asked = isPassChallenge(error) || isEdgeChallenge(error);
+    if (!held || !asked || !(await pass.renew())) throw error;
     return call();
   }
 }
