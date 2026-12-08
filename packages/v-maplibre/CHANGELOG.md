@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.3.0](https://github.com/geoql/v-maplibre/compare/v4.2.1...v4.3.0) (2026-12-08)
+
+
+### Features
+
+* **v-maplibre:** add the basemapLabels prop to VMap ([#264](https://github.com/geoql/v-maplibre/issues/264)) ([e1063e1](https://github.com/geoql/v-maplibre/commit/e1063e110ad363e87db68512e8ba90ac710558af))
+
 ## [4.2.1](https://github.com/geoql/v-maplibre/compare/v4.2.0...v4.2.1) (2026-12-08)
 
 
