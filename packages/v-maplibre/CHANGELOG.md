@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.3.1](https://github.com/geoql/v-maplibre/compare/v4.3.0...v4.3.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* **v-maplibre:** draw the eye and eye-off icons inside their viewBox ([#266](https://github.com/geoql/v-maplibre/issues/266)) ([add59ab](https://github.com/geoql/v-maplibre/commit/add59abc8687d75c7aaa21b1d5a409728b8e6008))
+
 ## [4.3.0](https://github.com/geoql/v-maplibre/compare/v4.2.1...v4.3.0) (2026-12-08)
 
 
