@@ -66,6 +66,15 @@ export const DeckLayersKey: InjectionKey<{
   getLayers: () => unknown[];
 }> = Symbol('DeckLayers');
 
+/**
+ * Draw-order slots of the surrounding `VMap`. A layer component reserves the
+ * slot of its layer when it renders, before its chunk has loaded.
+ */
+export const DeckLayerOrderKey: InjectionKey<{
+  reserve: (layerId: string) => void;
+  release: (layerId: string) => void;
+}> = Symbol('DeckLayerOrder');
+
 export interface UseDeckOverlayOptions {
   interleaved?: boolean;
   /**
@@ -359,8 +368,29 @@ export function provideDeckOverlay(
   // in place is insertion-ordered and race-free, so every layer survives.
   const layerRegistry = new Map<string, unknown>();
 
+  // Draw order. A layer gets the next slot the first time its id is seen: when
+  // its component renders (`reserve`), or when it is added. Layer components
+  // load their chunks in any order, so the order of `addLayer()` calls is not
+  // the order of the template.
+  const layerSlots = new Map<string, number>();
+  let nextSlot = 0;
+
+  const reserveSlot = (layerId: string): void => {
+    if (!layerSlots.has(layerId)) layerSlots.set(layerId, nextSlot++);
+  };
+
+  const releaseSlot = (layerId: string): void => {
+    // A registered layer keeps its slot until removeLayer().
+    if (!layerRegistry.has(layerId)) layerSlots.delete(layerId);
+  };
+
+  const orderedLayers = (): unknown[] =>
+    [...layerRegistry.entries()]
+      .sort(([a], [b]) => (layerSlots.get(a) ?? 0) - (layerSlots.get(b) ?? 0))
+      .map(([, layer]) => layer);
+
   const syncLayers = () => {
-    layers.value = [...layerRegistry.values()];
+    layers.value = orderedLayers();
     if (overlay.value) {
       overlay.value.setProps({ layers: layers.value as never });
       // Only non-interleaved overlays need a forced composite. With
@@ -380,6 +410,7 @@ export function provideDeckOverlay(
 
   const addLayer = (rawLayer: unknown): void => {
     const layer = applyGlobeParams(rawLayer);
+    reserveSlot(getLayerId(layer));
     layerRegistry.set(getLayerId(layer), layer);
 
     if (overlay.value) {
@@ -417,6 +448,7 @@ export function provideDeckOverlay(
 
   const removeLayer = (layerId: string): void => {
     layerRegistry.delete(layerId);
+    layerSlots.delete(layerId);
     syncLayers();
   };
 
@@ -430,7 +462,7 @@ export function provideDeckOverlay(
   };
 
   const getLayers = (): unknown[] => {
-    return [...layerRegistry.values()];
+    return orderedLayers();
   };
 
   watch(
@@ -466,6 +498,7 @@ export function provideDeckOverlay(
     updateLayer,
     getLayers,
   });
+  provide(DeckLayerOrderKey, { reserve: reserveSlot, release: releaseSlot });
 
   // Hoisted so the throttled render listener can be removed on unmount.
   let throttledRenderListener: (() => void) | null = null;

@@ -1,6 +1,7 @@
-import { defineAsyncComponent, type Component } from 'vue';
+import type { Component } from 'vue';
+import { defineDeckLayer } from './_shared/defineDeckLayer';
 
-export const VLayerWindParticle: Component = defineAsyncComponent(() =>
+export const VLayerWindParticle: Component = defineDeckLayer(() =>
   import('./wind-particle').then((m) => m.VLayerWindParticle),
 );
 export type {
