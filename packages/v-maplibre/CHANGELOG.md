@@ -1,5 +1,19 @@
 # Changelog
 
+## [4.2.1](https://github.com/geoql/v-maplibre/compare/v4.2.0...v4.2.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* **v-maplibre:** a lidar map removed mid-load no longer throws ([#261](https://github.com/geoql/v-maplibre/issues/261)) ([99108d6](https://github.com/geoql/v-maplibre/commit/99108d61c676e19ae1c9faf587a5d0679d9bbab1))
+* **v-maplibre:** draw deck.gl layer components in the order of the template ([#251](https://github.com/geoql/v-maplibre/issues/251)) ([9763cb5](https://github.com/geoql/v-maplibre/commit/9763cb55d3e7a46e7bd1cc6ab69184ba97d5ffee))
+* **v-maplibre:** draw layers that useDeckLayers() adds when the map has no layer component ([#249](https://github.com/geoql/v-maplibre/issues/249)) ([cb76572](https://github.com/geoql/v-maplibre/commit/cb76572a19bf98ae9c54b7b6d3f46b4e8201e483))
+
+
+### Code Refactoring
+
+* remove dead code, unused dependencies and duplicate helpers ([#254](https://github.com/geoql/v-maplibre/issues/254)) ([405b3e1](https://github.com/geoql/v-maplibre/commit/405b3e1bf39feb0b58bdcd4303b47f73b8e3a84a))
+
 ## [4.2.0](https://github.com/geoql/v-maplibre/compare/v4.1.0...v4.2.0) (2026-12-08)
 
 
