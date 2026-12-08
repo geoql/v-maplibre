@@ -1,17 +1,21 @@
+/** The options of the one Turnstile check the API pass runs. */
+export interface TurnstileOptions {
+  sitekey: string;
+  action: string;
+  execution: 'execute';
+  retry: 'never';
+  'refresh-expired': 'never';
+  'response-field': false;
+  callback: (token: string) => void;
+  /** A true answer tells Turnstile that the page handled the error. */
+  'error-callback': (code?: string) => boolean;
+  'timeout-callback': () => void;
+  'unsupported-callback': () => void;
+}
+
 /** The part of Cloudflare's Turnstile browser API the API pass uses. */
 export interface TurnstileApi {
-  render(
-    container: HTMLElement,
-    options: {
-      sitekey: string;
-      action: string;
-      execution: 'execute';
-      'response-field': false;
-      callback: (token: string) => void;
-      'error-callback': () => void;
-      'timeout-callback': () => void;
-    },
-  ): string;
+  render(container: HTMLElement, options: TurnstileOptions): string;
   execute(widget: string): void;
   remove(widget: string): void;
 }
