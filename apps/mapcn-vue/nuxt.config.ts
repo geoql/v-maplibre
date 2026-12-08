@@ -132,13 +132,6 @@ export default defineNuxtConfig({
       plausibleApiHost: 'https://analytics.geoql.in',
       mapsguruApiKey:
         'mapx_xjfRpEuggdoqFSUQxgCpGHWSETwokQlHykEprhbPwwiOTaXdeGlqsGsxXldXhLFA',
-      // Free-tier OpenWeatherMap key powering the wind + interpolate-heatmap
-      // demos. Public by design (the browser calls api.openweathermap.org
-      // directly), so the literal ships as the default and deployments can
-      // override it with NUXT_PUBLIC_OPENWEATHERMAP_API_KEY.
-      openweathermapApiKey:
-        process.env.NUXT_PUBLIC_OPENWEATHERMAP_API_KEY ??
-        '385df3d81f3a89c1c99c115735540c6d',
       library: {
         version: libraryPkg.version,
         releasedAt: LIBRARY_RELEASED_AT,
@@ -437,8 +430,10 @@ export default defineNuxtConfig({
     preset: 'cloudflare_module',
     // Scheduled tasks: grrr:ingest loads the GRRR basins into D1 in steps and
     // becomes a one-row read once loading is done (server/tasks/grrr).
+    // weather:refresh asks the weather upstream for 40 points on each run and
+    // keeps them in D1 for /api/weather (server/tasks/weather).
     experimental: { tasks: true },
-    scheduledTasks: { '*/10 * * * *': ['grrr:ingest'] },
+    scheduledTasks: { '*/10 * * * *': ['grrr:ingest', 'weather:refresh'] },
     prerender: {
       crawlLinks: true,
       // @nuxtjs/sitemap 9 no longer prerenders the sitemap on its own; list it

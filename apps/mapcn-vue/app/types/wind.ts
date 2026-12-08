@@ -1,6 +1,9 @@
 import type { Map } from 'maplibre-gl';
 import type { WindDataPoint, ColorStop } from '@geoql/v-maplibre/wind';
 
+/** `/api/weather?grid=wind`. */
+export type { WindGridResponse } from '~~/server/types/weather';
+
 export interface WindControls {
   numParticles: number[];
   maxAge: number[];

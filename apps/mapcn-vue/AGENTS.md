@@ -1018,15 +1018,24 @@ request with no API pass is refused and that the agent surfaces answer.
 
 Worker secrets, read at request time through `useRuntimeConfig()`:
 
-| Variable                         | Purpose                                                                 |
-| -------------------------------- | ----------------------------------------------------------------------- |
-| `NUXT_API_PASS_SECRET`           | Signs the API pass. Unset: no pass is issued, guarded routes answer 401 |
-| `NUXT_API_PASS_TURNSTILE_SECRET` | Secret key of the Turnstile widget "mapcn-vue api pass"                 |
-| `NUXT_DEMO_ASSETS_API_BASE`      | Origin of the key-holding upstream of `/demo-assets`                    |
-| `NUXT_DEMO_ASSETS_API_KEY`       | Its key. Unset: the proxy answers 503                                   |
-| `NUXT_GOOGLE_FLOOD_API_KEY`      | Google Flood Forecasting API key                                        |
-| `NUXT_OPENPANEL_CLIENT_SECRET`   | Server-side OpenPanel events                                            |
-| `NUXT_APP_SECRET`                | Signs OG image URLs (`nuxt-og-image`)                                   |
+| Variable                         | Purpose                                                                                                                                            |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NUXT_API_PASS_SECRET`           | Signs the API pass. Unset: no pass is issued, guarded routes answer 401                                                                            |
+| `NUXT_API_PASS_TURNSTILE_SECRET` | Secret key of the Turnstile widget "mapcn-vue api pass"                                                                                            |
+| `NUXT_DEMO_ASSETS_API_BASE`      | Origin of the key-holding upstream of `/demo-assets`                                                                                               |
+| `NUXT_DEMO_ASSETS_API_KEY`       | Its key. Unset: the proxy answers 503                                                                                                              |
+| `NUXT_GOOGLE_FLOOD_API_KEY`      | Google Flood Forecasting API key                                                                                                                   |
+| `NUXT_OPENPANEL_CLIENT_SECRET`   | Server-side OpenPanel events                                                                                                                       |
+| `NUXT_APP_SECRET`                | Signs OG image URLs (`nuxt-og-image`)                                                                                                              |
+| `NUXT_OPENWEATHERMAP_API_KEY`    | Weather upstream key of the task `weather:refresh` (read from the Worker environment). Unset: the task does nothing and `/api/weather` answers 503 |
+
+Weather for the Wind and Interpolate Heatmap examples: the browser never
+calls the weather service. The scheduled task `weather:refresh`
+(`server/tasks/weather`, every 10 minutes) asks it for 40 points and keeps
+them in the D1 table `weather_points`; `/api/weather?grid=wind|temperature`
+only reads that table (`server/utils/weather.ts`). 40 calls each 10 minutes
+is about 180,000 calls a month, below the free plan of the service (60 calls
+a minute, 1,000,000 a month) and below the 50 subrequests of one Worker run.
 
 Build-time values (public, baked into the client bundle):
 `NUXT_PUBLIC_MAPSGURU_API_KEY`, `NUXT_PUBLIC_OPENPANEL_CLIENT_ID`, and

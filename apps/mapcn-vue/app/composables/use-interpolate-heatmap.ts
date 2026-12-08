@@ -1,6 +1,6 @@
 import type { CustomLayerInterface } from 'maplibre-gl';
 import { MaplibreInterpolateHeatmapLayer } from 'maplibre-gl-interpolate-heatmap';
-import type { WeatherPoint } from '~/types/interpolate-heatmap';
+import type { TemperatureGridResponse } from '~/types/interpolate-heatmap';
 
 /** The code sample that the example page shows. */
 const CODE_EXAMPLE = `<script setup lang="ts">
@@ -84,56 +84,20 @@ const CODE_EXAMPLE = `<script setup lang="ts">
                 </template>`;
 
 export function useInterpolateHeatmap() {
-  const config = useRuntimeConfig();
   const isLoading = ref(true);
   const error = ref<string | null>(null);
   // shallowRef: MapLibre uses the layer object itself, so no deep proxy.
   const layer = shallowRef<CustomLayerInterface | null>(null);
 
-  function generatePoints(): WeatherPoint[] {
-    const startingLatitude = -80;
-    const startingLongitude = -180;
-    const endingLatitude = 80;
-    const endingLongitude = 180;
-    const n = 10;
-    const points: WeatherPoint[] = [];
-
-    for (let i = 0; i < n; i += 1) {
-      for (let j = 0; j < n; j += 1) {
-        points.push({
-          lat: startingLatitude + (i * (endingLatitude - startingLatitude)) / n,
-          lon:
-            startingLongitude + (j * (endingLongitude - startingLongitude)) / n,
-          val: 0,
-        });
-      }
-    }
-    return points;
-  }
-
+  // The server keeps the temperature of a fixed grid of points and refreshes
+  // it on a schedule (/api/weather). The page makes one call, and the key of
+  // the weather service stays on the server.
   async function loadWeather(): Promise<void> {
     try {
-      const points = generatePoints();
-
-      const baseUrl =
-        'https://api.openweathermap.org/data/2.5/weather?units=metric';
-      const apiKey = config.public.openweathermapApiKey;
-
-      const urls = points.map(
-        ({ lat, lon }) => `${baseUrl}&lat=${lat}&lon=${lon}&appid=${apiKey}`,
+      const { points } = await apiFetch<TemperatureGridResponse>(
+        '/api/weather',
+        { query: { grid: 'temperature' } },
       );
-
-      const weathers = await Promise.all(
-        urls.map(async (url) => {
-          const response = await fetch(url);
-          return response.json();
-        }),
-      );
-
-      points.forEach((point, index) => {
-        const weather = weathers.at(index);
-        point.val = weather?.main?.temp ?? 0;
-      });
 
       layer.value = new MaplibreInterpolateHeatmapLayer({
         id: 'interpolate-temperature',
