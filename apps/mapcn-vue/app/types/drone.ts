@@ -9,14 +9,6 @@ export interface DroneFlightPath {
   totalDistance: number;
 }
 
-export interface DroneAnimationState {
-  isPlaying: boolean;
-  progress: number;
-  currentIndex: number;
-  speed: number;
-  elapsedTime: number;
-}
-
 export interface DroneFlightStats {
   totalDistance: number;
   currentSpeed: number;

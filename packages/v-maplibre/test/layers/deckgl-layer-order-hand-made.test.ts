@@ -10,7 +10,7 @@ import { flushPromises, mount } from '@vue/test-utils';
 import { defineComponent, h } from 'vue';
 import VMap from '../../src/map/VMap.vue';
 import { VLayerDeckglPolygon, useDeckLayers } from '../../src/deckgl';
-import { MockMapboxOverlay } from '../setup';
+import { defaultMapOptions, MockMapboxOverlay } from '../setup';
 import '../setup';
 
 // The chunk of the layer component arrives after the hand-made layer is added.
@@ -18,13 +18,6 @@ vi.mock('../../src/layers/deckgl/polygon', async (importOriginal) => {
   await new Promise((resolve) => setTimeout(resolve, 60));
   return importOriginal();
 });
-
-const defaultMapOptions = {
-  container: 'map',
-  style: 'https://demotiles.maplibre.org/style.json',
-  center: [0, 0] as [number, number],
-  zoom: 2,
-};
 
 describe('draw order of a hand-made deck.gl layer', () => {
   beforeEach(() => {

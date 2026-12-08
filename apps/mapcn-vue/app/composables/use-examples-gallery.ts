@@ -1,7 +1,7 @@
 import type { Example, ExampleCategory } from '~/types/examples';
 
 /** The "All" chip: every category, featured bento on top. */
-export const ALL_CATEGORIES = 'all';
+const ALL_CATEGORIES = 'all';
 
 // The first picks of the Featured category form the bento above the gallery.
 // Order matters: the bento renders `lg sm sm / sm sm lg`.

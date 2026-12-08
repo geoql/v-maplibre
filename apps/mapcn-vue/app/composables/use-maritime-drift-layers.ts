@@ -3,7 +3,7 @@ import type {
   DriftLayersProps,
   ParticlePositionDatum,
   ProbabilityHullDatum,
-  TripDatum,
+  DriftTripDatum,
   VectorDatum,
 } from '~/types/maritime-drift';
 
@@ -55,11 +55,11 @@ export function useMaritimeDriftLayers(props: () => DriftLayersProps) {
   }
 
   function getTripPath(d: unknown): Position[] {
-    return (d as TripDatum).path;
+    return (d as DriftTripDatum).path;
   }
 
   function getTripTimestamps(d: unknown): number[] {
-    return (d as TripDatum).timestamps;
+    return (d as DriftTripDatum).timestamps;
   }
 
   function getParticlePosition(d: unknown): Position {

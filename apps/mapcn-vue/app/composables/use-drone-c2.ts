@@ -6,28 +6,6 @@ import type {
   C2Waypoint,
 } from '~/types/defense-drone-c2';
 
-const DEG_TO_RAD = Math.PI / 180;
-const RAD_TO_DEG = 180 / Math.PI;
-
-function toRad(deg: number): number {
-  return deg * DEG_TO_RAD;
-}
-
-function calculateBearing(
-  lat1: number,
-  lon1: number,
-  lat2: number,
-  lon2: number,
-): number {
-  const p1 = toRad(lat1);
-  const p2 = toRad(lat2);
-  const dl = toRad(lon2 - lon1);
-  const y = Math.sin(dl) * Math.cos(p2);
-  const x =
-    Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl);
-  return (Math.atan2(y, x) * RAD_TO_DEG + 360) % 360;
-}
-
 /** Generate a closed polygon loop around a center point */
 function generatePatrolLoop(
   center: [number, number],
@@ -50,23 +28,6 @@ function generatePatrolLoop(
   // Close the loop
   points.push([...points[0]!]);
   return points;
-}
-
-/** Interpolate waypoints into smooth arc with N points */
-function catmullRom(
-  p0: number,
-  p1: number,
-  p2: number,
-  p3: number,
-  t: number,
-): number {
-  return (
-    0.5 *
-    (2 * p1 +
-      (-p0 + p2) * t +
-      (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t +
-      (-p0 + 3 * p1 - 3 * p2 + p3) * t * t * t)
-  );
 }
 
 function interpolateLoop(

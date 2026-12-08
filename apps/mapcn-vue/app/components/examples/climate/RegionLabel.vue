@@ -1,23 +1,11 @@
 <script setup lang="ts">
-  import type { ComponentPublicInstance } from 'vue';
   import type {
-    ClimateMarkerRefSetter,
     ClimateRegionLabelEmits,
     ClimateRegionLabelProps,
   } from '~/types/climate';
 
   defineProps<ClimateRegionLabelProps>();
   const emit = defineEmits<ClimateRegionLabelEmits>();
-
-  function wrapMarkerRef(
-    setRef: ClimateMarkerRefSetter,
-  ): (el: Element | ComponentPublicInstance | null) => void {
-    return (el) => {
-      if (el instanceof Element) {
-        setRef(el);
-      }
-    };
-  }
 </script>
 
 <template>

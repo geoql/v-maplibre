@@ -8,7 +8,6 @@ import {
   fitMapToBounds,
 } from '~/composables/use-route-utils';
 
-const SPEED_OPTIONS = [0.5, 1, 2, 4];
 const SPEED_ACTIVE = 'border-primary bg-primary text-primary-foreground';
 const SPEED_IDLE = `
     border-border
@@ -297,7 +296,7 @@ export function useRoutePlayback() {
     speed: speed.value,
     routeInfo: routeInfo.value,
     hasRoute: routeCoordinates.value.length > 0,
-    speedOptions: SPEED_OPTIONS,
+    speedOptions: PLAYBACK_SPEED_OPTIONS,
     speedClass: getSpeedClass,
   }));
 

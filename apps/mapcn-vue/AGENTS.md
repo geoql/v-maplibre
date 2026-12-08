@@ -243,7 +243,6 @@ import { useMapState } from '../../composables/use-map'; // NO! Use ~/composable
 
 - `lucide:*` - General purpose icons (primary)
 - `simple-icons:*` - Brand icons (GitHub, etc.)
-- `vscode-icons:*` - File type icons
 
 ### Rule #5: Use `size-*` for Square Elements
 

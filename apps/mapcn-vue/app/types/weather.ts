@@ -69,10 +69,6 @@ export interface AqiLevel {
   textColor: string;
 }
 
-export interface CityAirQuality extends CityInfo {
-  airQuality: AirQualityData;
-}
-
 export interface OpenMeteoAirQualityResponse {
   latitude: number;
   longitude: number;
@@ -177,6 +173,3 @@ export interface WeatherMapContainerEmits {
   selectCity: [city: CityWeather];
   refresh: [];
 }
-
-/** Ref setter of a marker element in `examples/weather/MapContainer.vue`. */
-export type WeatherMarkerRefSetter = (el: Element | null) => void;

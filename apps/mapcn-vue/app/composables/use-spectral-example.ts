@@ -1,8 +1,5 @@
-import type {
-  Orientation,
-  SpectralBand,
-  SpectralPair,
-} from '~/types/defense-spectral';
+import type { SpectralBand, SpectralPair } from '~/types/defense-spectral';
+import type { Orientation } from '~/types/compare';
 
 const SPECTRAL_PAIRS: [SpectralPair, ...SpectralPair[]] = [
   {

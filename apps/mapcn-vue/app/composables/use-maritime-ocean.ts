@@ -5,8 +5,6 @@ import type {
   OceanStats,
 } from '~/types/maritime-ocean';
 
-const DEG_TO_RAD = Math.PI / 180;
-
 // Bbox: Arabian Sea / Indian Ocean
 const LNG_MIN = 60;
 const LNG_MAX = 78;

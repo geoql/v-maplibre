@@ -1,6 +1,4 @@
 import type { CategoryLegendItem } from '@geoql/v-maplibre';
-import type { Table } from 'apache-arrow';
-import { tableFromIPC } from 'apache-arrow';
 
 // MultiPoint cities file (struct<x, y>)
 const GEOARROW_URL = '/geoarrow/natural-earth_cities-clusters.arrows';
@@ -40,24 +38,7 @@ const CODE_EXAMPLE = `<script setup lang="ts">
   </template>`;
 
 export function useGeoarrowScatterplotExample() {
-  const table = shallowRef<Table | null>(null);
-  const loading = ref(true);
-  const error = ref<string | null>(null);
-
-  onMounted(async () => {
-    try {
-      const response = await fetch(GEOARROW_URL);
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const buffer = await response.arrayBuffer();
-      const arrowTable = tableFromIPC(new Uint8Array(buffer));
-      if (!arrowTable.batches[0]) throw new Error('No record batches');
-      table.value = arrowTable;
-    } catch (err) {
-      error.value = err instanceof Error ? err.message : String(err);
-    } finally {
-      loading.value = false;
-    }
-  });
+  const { table, loading, error } = useGeoarrowTable(GEOARROW_URL);
 
   return {
     table,

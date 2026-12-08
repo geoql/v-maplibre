@@ -32,12 +32,7 @@ export interface VesselPositionDatum {
   dark: boolean;
 }
 
-export interface VesselLabelDatum {
-  position: [number, number];
-  text: string;
-}
-
-export interface TripDatum {
+export interface AisTripDatum {
   vesselId: string;
   path: [number, number][];
   timestamps: number[];
@@ -88,7 +83,7 @@ export interface AisGlobeControlPanelEmits {
 export interface AisGlobeMapContainerProps {
   vessels: Vessel[];
   positions: Record<string, VesselPosition>;
-  tripData: TripDatum[];
+  tripData: AisTripDatum[];
   loopedTime: number;
 }
 

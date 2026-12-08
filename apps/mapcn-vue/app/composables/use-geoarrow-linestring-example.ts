@@ -1,6 +1,3 @@
-import { tableFromIPC } from 'apache-arrow';
-import type { Table } from 'apache-arrow';
-
 const GEOARROW_URL = '/geoarrow/natural-earth_countries-bounds.arrows';
 
 const CODE_EXAMPLE = `<script setup lang="ts">
@@ -28,9 +25,7 @@ const CODE_EXAMPLE = `<script setup lang="ts">
   </template>`;
 
 export function useGeoarrowLinestringExample() {
-  const table = shallowRef<Table | null>(null);
-  const loading = ref(true);
-  const error = ref<string | null>(null);
+  const { table, loading, error } = useGeoarrowTable(GEOARROW_URL);
 
   const widthScale = ref<number[]>([1]);
   const opacity = ref<number[]>([180]);
@@ -42,21 +37,6 @@ export function useGeoarrowLinestringExample() {
   function setOpacity(value: number[]): void {
     opacity.value = value;
   }
-
-  onMounted(async () => {
-    try {
-      const response = await fetch(GEOARROW_URL);
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const buffer = await response.arrayBuffer();
-      const arrowTable = tableFromIPC(new Uint8Array(buffer));
-      if (!arrowTable.batches[0]) throw new Error('No record batches');
-      table.value = arrowTable;
-    } catch (err) {
-      error.value = err instanceof Error ? err.message : String(err);
-    } finally {
-      loading.value = false;
-    }
-  });
 
   return {
     table,

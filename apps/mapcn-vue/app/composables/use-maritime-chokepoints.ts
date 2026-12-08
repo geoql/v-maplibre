@@ -1,6 +1,6 @@
 import type {
-  VesselType,
-  VesselPosition,
+  ChokepointVesselType,
+  ChokepointVesselPosition,
   StsEvent,
   Chokepoint,
   ChokepointStats,
@@ -153,9 +153,14 @@ function hashString(value: string): number {
 function generateVesselPositions(
   cp: Chokepoint,
   random: () => number,
-): VesselPosition[] {
+): ChokepointVesselPosition[] {
   const count = Math.floor(random() * 201) + 400; // 400-600
-  const types: VesselType[] = ['tanker', 'cargo', 'container', 'patrol'];
+  const types: ChokepointVesselType[] = [
+    'tanker',
+    'cargo',
+    'container',
+    'patrol',
+  ];
   const typeWeights = [0.45, 0.3, 0.2, 0.05];
 
   return Array.from({ length: count }, (_, i) => {
@@ -188,7 +193,7 @@ function weightedPick<T>(
 }
 
 function generateStsEvents(
-  positions: VesselPosition[],
+  positions: ChokepointVesselPosition[],
   random: () => number,
 ): StsEvent[] {
   const count = Math.floor(random() * 5) + 6; // 6-10
@@ -255,7 +260,7 @@ export function useMaritimeChokepoints() {
       CHOKEPOINTS[0]!,
   );
 
-  const vesselPositions = ref<VesselPosition[]>([]);
+  const vesselPositions = ref<ChokepointVesselPosition[]>([]);
   const stsEvents = ref<StsEvent[]>([]);
 
   const showSts = ref(true);

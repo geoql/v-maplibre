@@ -66,10 +66,6 @@ export interface DeliveryRouteInfo {
   duration: number;
 }
 
-export interface DeliveryLocation {
-  coordinates: [number, number];
-}
-
 // Activity badge styling
 export interface ActivityBadgeStyle {
   bg: string;

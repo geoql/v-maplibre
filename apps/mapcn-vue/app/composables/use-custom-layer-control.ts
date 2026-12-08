@@ -1,8 +1,6 @@
 import type { LayerConfig } from '@geoql/v-maplibre';
 import type { FeatureCollection, Polygon } from 'geojson';
 
-const BBOX: [number, number, number, number] = [-125, 24, -66, 50];
-
 /** The code sample that the example page shows. */
 const CODE_EXAMPLE = `<script setup lang="ts">
     import {
@@ -41,29 +39,9 @@ const CODE_EXAMPLE = `<script setup lang="ts">
  * and a GeoJSON outline, both listed in one VControlLayerGroup.
  */
 export function useCustomLayerControl() {
-  const field = createFieldCustomLayer('temperature-field', BBOX, 0.7);
+  const field = createFieldCustomLayer('temperature-field', DEMO_BBOX, 0.7);
 
-  const outline: FeatureCollection<Polygon> = {
-    type: 'FeatureCollection',
-    features: [
-      {
-        type: 'Feature',
-        properties: {},
-        geometry: {
-          type: 'Polygon',
-          coordinates: [
-            [
-              [BBOX[0], BBOX[1]],
-              [BBOX[2], BBOX[1]],
-              [BBOX[2], BBOX[3]],
-              [BBOX[0], BBOX[3]],
-              [BBOX[0], BBOX[1]],
-            ],
-          ],
-        },
-      },
-    ],
-  };
+  const outline: FeatureCollection<Polygon> = bboxPolygon(DEMO_BBOX);
 
   const layers: LayerConfig[] = [
     {

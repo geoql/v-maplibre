@@ -12,12 +12,6 @@ export interface DangerZone {
   color: [number, number, number, number];
 }
 
-export interface SafeCorridor {
-  id: string;
-  path: [number, number][];
-  width: number; // meters
-}
-
 export interface ZonePolygonDatum {
   polygon: [number, number][];
   color: [number, number, number, number];

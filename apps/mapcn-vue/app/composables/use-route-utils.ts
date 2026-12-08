@@ -168,41 +168,6 @@ export function parseValhallaRoutes(data: ValhallaResponse): RouteOption[] {
   return routes;
 }
 
-export function parseValhallaMultiStopRoute(data: ValhallaResponse): {
-  coordinates: [number, number][];
-  legs: RouteLegInfo[];
-  totalDuration: number;
-  totalDistance: number;
-  optimizedOrder: number[];
-} {
-  const allCoordinates: [number, number][] = [];
-  const legs: RouteLegInfo[] = [];
-
-  if (data.trip?.legs) {
-    for (const leg of data.trip.legs) {
-      const legCoords = decodePolyline(leg.shape);
-      allCoordinates.push(...legCoords);
-      legs.push({
-        distance: leg.summary.length,
-        duration: leg.summary.time,
-        summary: leg.summary.name || 'Via local roads',
-      });
-    }
-  }
-
-  const optimizedOrder = data.trip?.locations
-    ? data.trip.locations.map((loc) => loc.original_index)
-    : [];
-
-  return {
-    coordinates: allCoordinates,
-    legs,
-    totalDuration: data.trip?.summary?.time || 0,
-    totalDistance: data.trip?.summary?.length || 0,
-    optimizedOrder,
-  };
-}
-
 export function fitMapToBounds(
   map: MaplibreMap,
   coordinates: [number, number][],

@@ -10,13 +10,13 @@ import type { GrrrFetchBytes, GrrrSeries } from '../types/grrr';
  * basin needs one chunk (about 7.5 MB compressed), so the server reads it and
  * the browser receives only the basin's row.
  */
-export const GRRR_STREAMFLOW_URL =
+const GRRR_STREAMFLOW_URL =
   'https://storage.googleapis.com/flood-forecasting/hydrologic_predictions/distributed_model_2026_11/reanalysis/streamflow.zarr';
-export const GRRR_BASINS = 970_005;
+const GRRR_BASINS = 970_005;
 export const GRRR_ROWS_PER_CHUNK = 128;
 export const GRRR_DAYS = 16_436;
 /** `time` is "days since 1980-12-31". */
-export const GRRR_START = '1980-12-31';
+const GRRR_START = '1980-12-31';
 
 /** The chunk key that holds `row` (default chunk key encoding, "/"). */
 export function grrrChunkKey(row: number): string {
@@ -27,10 +27,7 @@ export function grrrChunkKey(row: number): string {
  * Takes the basin's values out of a decoded chunk. NaN (the fill value)
  * becomes null, and values are rounded to 0.1 m³/s.
  */
-export function grrrSliceRow(
-  chunk: Uint8Array,
-  row: number,
-): (number | null)[] {
+function grrrSliceRow(chunk: Uint8Array, row: number): (number | null)[] {
   const view = new DataView(chunk.buffer, chunk.byteOffset, chunk.byteLength);
   const offset = (row % GRRR_ROWS_PER_CHUNK) * GRRR_DAYS * 4;
   const values: (number | null)[] = new Array(GRRR_DAYS);

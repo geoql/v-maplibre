@@ -7,21 +7,6 @@ import type {
 
 const PROTOCOL_VERSION = '2025-06-18';
 
-function success(
-  id: number | string | null,
-  result: Record<string, unknown>,
-): JsonRpcResponse {
-  return { jsonrpc: '2.0', id, result };
-}
-
-function failure(
-  id: number | string | null,
-  code: number,
-  message: string,
-): JsonRpcResponse {
-  return { jsonrpc: '2.0', id, error: { code, message } };
-}
-
 export default defineEventHandler(async (event: H3Event) => {
   setResponseHeader(event, 'access-control-allow-origin', '*');
   setResponseHeader(
@@ -61,7 +46,7 @@ export default defineEventHandler(async (event: H3Event) => {
 
   for (const message of messages) {
     if (!message || message.jsonrpc !== '2.0' || !message.method) {
-      responses.push(failure(null, -32600, 'Invalid JSON-RPC request'));
+      responses.push(jsonRpcFailure(null, -32600, 'Invalid JSON-RPC request'));
       continue;
     }
 
@@ -73,7 +58,7 @@ export default defineEventHandler(async (event: H3Event) => {
 
     if (message.method === 'initialize') {
       responses.push(
-        success(id, {
+        jsonRpcSuccess(id, {
           protocolVersion: PROTOCOL_VERSION,
           capabilities: { tools: {} },
           serverInfo: MCP_SERVER_INFO,
@@ -85,12 +70,12 @@ export default defineEventHandler(async (event: H3Event) => {
     }
 
     if (message.method === 'ping') {
-      responses.push(success(id, {}));
+      responses.push(jsonRpcSuccess(id, {}));
       continue;
     }
 
     if (message.method === 'tools/list') {
-      responses.push(success(id, { tools: MCP_TOOLS }));
+      responses.push(jsonRpcSuccess(id, { tools: MCP_TOOLS }));
       continue;
     }
 
@@ -114,11 +99,15 @@ export default defineEventHandler(async (event: H3Event) => {
         tool: toolName,
         isError: result.isError === true,
       }).catch(() => {});
-      responses.push(success(id, result as unknown as Record<string, unknown>));
+      responses.push(
+        jsonRpcSuccess(id, result as unknown as Record<string, unknown>),
+      );
       continue;
     }
 
-    responses.push(failure(id, -32601, `Method not found: ${message.method}`));
+    responses.push(
+      jsonRpcFailure(id, -32601, `Method not found: ${message.method}`),
+    );
   }
 
   if (responses.length === 0) {

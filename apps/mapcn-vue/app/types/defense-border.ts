@@ -35,11 +35,6 @@ export interface IntrusionZone {
   polygon: [number, number][];
 }
 
-export interface BorderSegment {
-  id: string;
-  path: [number, number][];
-}
-
 export interface CameraDatum {
   lng: number;
   lat: number;
@@ -51,12 +46,6 @@ export interface PatrolVehicleDatum {
   lng: number;
   lat: number;
   routeId: string;
-}
-
-export interface ZoneDatum {
-  polygon: [number, number][];
-  alertLevel: ZoneAlertLevel;
-  name: string;
 }
 
 /** One row of the layer toggle list. */

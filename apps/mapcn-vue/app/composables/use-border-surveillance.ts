@@ -6,28 +6,6 @@ import type {
   BorderLayerName,
 } from '~/types/defense-border';
 
-const DEG_TO_RAD = Math.PI / 180;
-const RAD_TO_DEG = 180 / Math.PI;
-
-function toRad(deg: number): number {
-  return deg * DEG_TO_RAD;
-}
-
-function calculateBearing(
-  lat1: number,
-  lon1: number,
-  lat2: number,
-  lon2: number,
-): number {
-  const p1 = toRad(lat1);
-  const p2 = toRad(lat2);
-  const dl = toRad(lon2 - lon1);
-  const y = Math.sin(dl) * Math.cos(p2);
-  const x =
-    Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl);
-  return (Math.atan2(y, x) * RAD_TO_DEG + 360) % 360;
-}
-
 /** Build a camera coverage cone (120° arc, ~5km range) */
 function buildCoverageCone(
   center: [number, number],

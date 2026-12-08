@@ -1,7 +1,7 @@
 import type { Position, Color } from '@deck.gl/core';
 import type {
   AisGlobeLayersProps,
-  TripDatum,
+  AisTripDatum,
   Vessel,
   VesselPositionDatum,
   WakeArcDatum,
@@ -112,7 +112,7 @@ export function useAisGlobeLayers(props: AisGlobeLayersProps) {
   // must NOT wrap to the track's end — that produced a giant arc spanning the
   // whole track from end back to start. Clamping shortens the wake at the loop
   // boundary instead, keeping it trailing correctly behind the vessel.
-  function interpAtTime(trip: TripDatum, time: number): [number, number] {
+  function interpAtTime(trip: AisTripDatum, time: number): [number, number] {
     const path = trip.path;
     const maxIdx = path.length - 1;
     const span = trip.timestamps[maxIdx] || 1;

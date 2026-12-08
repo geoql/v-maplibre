@@ -95,7 +95,7 @@ const MAX_QUERY_LENGTH = 500;
 // Stateless task identity: the task ID encodes the query (base64url), so
 // GetTask can deterministically re-derive the same completed task on any
 // isolate without a task store.
-export function taskIdForQuery(query: string): string {
+function taskIdForQuery(query: string): string {
   const bytes = new TextEncoder().encode(query.slice(0, MAX_QUERY_LENGTH));
   let binary = '';
   for (const byte of bytes) binary += String.fromCharCode(byte);

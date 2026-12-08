@@ -6,7 +6,6 @@ import type {
 import type {
   Map as MapLibreMap,
   RasterDEMSourceSpecification,
-  SkySpecification,
 } from 'maplibre-gl';
 
 // AWS Terrain Tiles (terrarium encoding) — global coverage, so it reaches
@@ -138,17 +137,6 @@ export function useBattlefieldMap(props: BattlefieldMapContainerProps) {
     maxCanvasSize: [1400, 1400] as [number, number],
   }));
 
-  // At high pitch the terrain meets empty canvas without a sky, so the
-  // horizon reads as a hard black void. fog-color requires 3D terrain.
-  const sky: SkySpecification = {
-    'sky-color': '#8fbdf0',
-    'sky-horizon-blend': 0.6,
-    'horizon-color': '#dfeaf6',
-    'horizon-fog-blend': 0.7,
-    'fog-color': '#eaf1f8',
-    'fog-ground-blend': 0.6,
-  };
-
   const demSource = (): RasterDEMSourceSpecification => ({
     type: 'raster-dem',
     tiles: [TERRARIUM_TILES],
@@ -174,7 +162,7 @@ export function useBattlefieldMap(props: BattlefieldMapContainerProps) {
 
   return {
     mapOptions,
-    sky,
+    sky: DEMO_TERRAIN_SKY,
     demSource,
     hillshadeSource,
     labelsVisible,

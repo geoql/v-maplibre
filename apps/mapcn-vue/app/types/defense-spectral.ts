@@ -1,6 +1,6 @@
-export type SpectralBand = 'visual' | 'thermal' | 'nightvision';
+import type { Orientation } from '~/types/compare';
 
-export type Orientation = 'vertical' | 'horizontal';
+export type SpectralBand = 'visual' | 'thermal' | 'nightvision';
 
 export interface SpectralPair {
   id: string;

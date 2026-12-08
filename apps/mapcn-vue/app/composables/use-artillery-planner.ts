@@ -38,31 +38,6 @@ const WEAPON_CONFIGS: WeaponConfig[] = [
 ];
 
 const MAX_POSITIONS = 6;
-const EARTH_RADIUS = 6371000;
-
-function destinationPoint(
-  origin: [number, number],
-  distanceMeters: number,
-  bearingDeg: number,
-): [number, number] {
-  const lat1 = (origin[1] * Math.PI) / 180;
-  const lon1 = (origin[0] * Math.PI) / 180;
-  const brng = (bearingDeg * Math.PI) / 180;
-  const d = distanceMeters / EARTH_RADIUS;
-
-  const lat2 = Math.asin(
-    Math.sin(lat1) * Math.cos(d) +
-      Math.cos(lat1) * Math.sin(d) * Math.cos(brng),
-  );
-  const lon2 =
-    lon1 +
-    Math.atan2(
-      Math.sin(brng) * Math.sin(d) * Math.cos(lat1),
-      Math.cos(d) - Math.sin(lat1) * Math.sin(lat2),
-    );
-
-  return [(lon2 * 180) / Math.PI, (lat2 * 180) / Math.PI];
-}
 
 function generateRangeFan(
   center: [number, number],

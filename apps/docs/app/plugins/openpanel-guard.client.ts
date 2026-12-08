@@ -1,5 +1,3 @@
-import { isAutomationBrowser } from '~/utils/automation-browser';
-
 /**
  * Keeps OpenPanel silent in automation browsers.
  *

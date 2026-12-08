@@ -2,32 +2,9 @@ import type {
   Vessel,
   VesselType,
   VesselPosition,
-  TripDatum,
+  AisTripDatum,
   MaritimeAisStats,
 } from '~/types/maritime-ais';
-
-const DEG_TO_RAD = Math.PI / 180;
-const RAD_TO_DEG = 180 / Math.PI;
-
-function toRad(deg: number): number {
-  return deg * DEG_TO_RAD;
-}
-
-function catmullRom(
-  p0: number,
-  p1: number,
-  p2: number,
-  p3: number,
-  t: number,
-): number {
-  return (
-    0.5 *
-    (2 * p1 +
-      (-p0 + p2) * t +
-      (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t +
-      (-p0 + 3 * p1 - 3 * p2 + p3) * t * t * t)
-  );
-}
 
 function interpolateTrack(
   waypoints: [number, number][],
@@ -466,7 +443,7 @@ const ALL_VESSELS: Vessel[] = generateFleet();
 const TRACK_POINTS = 50; // canonical track length used for time normalization
 const BASE_LOOP_SECONDS = 120;
 
-function buildTripData(vessels: Vessel[]): TripDatum[] {
+function buildTripData(vessels: Vessel[]): AisTripDatum[] {
   return vessels.map((v) => {
     const path = v.track;
     // Normalize every vessel's timestamps onto the SAME 0..TRACK_POINTS span,
@@ -479,7 +456,7 @@ function buildTripData(vessels: Vessel[]): TripDatum[] {
   });
 }
 
-const ALL_TRIPS: TripDatum[] = buildTripData(ALL_VESSELS);
+const ALL_TRIPS: AisTripDatum[] = buildTripData(ALL_VESSELS);
 
 // ---------------------------------------------------------------------------
 // Composable
@@ -504,7 +481,7 @@ const CODE_EXAMPLE = `<script setup lang="ts">
 
 export function useMaritimeAis() {
   const vessels = ref<Vessel[]>([...ALL_VESSELS]);
-  const tripData = ref<TripDatum[]>([...ALL_TRIPS]);
+  const tripData = ref<AisTripDatum[]>([...ALL_TRIPS]);
 
   const activeVesselTypes = ref<Set<VesselType>>(
     new Set([

@@ -1,10 +1,10 @@
-export type VesselType = 'tanker' | 'cargo' | 'container' | 'patrol';
+export type ChokepointVesselType = 'tanker' | 'cargo' | 'container' | 'patrol';
 
-export interface VesselPosition {
+export interface ChokepointVesselPosition {
   lng: number;
   lat: number;
   vesselId: string;
-  type: VesselType;
+  type: ChokepointVesselType;
 }
 
 export interface StsEvent {
@@ -69,7 +69,7 @@ export interface ChokepointsControlPanelEmits {
 /** Props of `examples/chokepoints/MapContainer.vue`. */
 export interface ChokepointsMapContainerProps {
   chokepoint: Chokepoint;
-  vesselPositions: VesselPosition[];
+  vesselPositions: ChokepointVesselPosition[];
   stsEventData: StsEventDatum[];
   lanePath: LanePathDatum;
   loopedTime: number;

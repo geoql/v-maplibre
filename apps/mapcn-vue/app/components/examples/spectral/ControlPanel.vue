@@ -1,10 +1,10 @@
 <script setup lang="ts">
   import type {
     SpectralPair,
-    Orientation,
     SpectralControlPanelEmits,
     SpectralControlPanelProps,
   } from '~/types/defense-spectral';
+  import type { Orientation } from '~/types/compare';
 
   const props = defineProps<SpectralControlPanelProps>();
   const emit = defineEmits<SpectralControlPanelEmits>();

@@ -9,10 +9,6 @@
 
   const emit = defineEmits<SensorNetworkTypeListEmits>();
 
-  function rgbaToHex(c: [number, number, number, number]): string {
-    return `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
-  }
-
   function getSensorTypeClass(type: SensorType): string {
     return props.activeSensorTypes.has(type) ? '' : 'opacity-40';
   }
@@ -21,7 +17,7 @@
   const sensorTypeRows = computed(() =>
     props.sensorTypes.map((st) => ({
       ...st,
-      dotStyle: { backgroundColor: rgbaToHex(st.color) },
+      dotStyle: { backgroundColor: rgbCss(st.color) },
     })),
   );
 </script>

@@ -15,11 +15,6 @@ export interface PlumeZone {
   label: string;
 }
 
-export interface WindConfig {
-  direction: number;
-  speed: number;
-}
-
 export interface NbcStats {
   affectedAreaKm2: number;
   windDirection: number;

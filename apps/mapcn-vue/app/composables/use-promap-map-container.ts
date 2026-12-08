@@ -40,7 +40,7 @@ export function usePromapMapContainer(
     props.legendBuckets.map((bucket, i) => ({
       value: i,
       label: bucket.label,
-      color: `rgb(${bucket.color[0]}, ${bucket.color[1]}, ${bucket.color[2]})`,
+      color: rgbCss(bucket.color),
       visible: true,
     })),
   );

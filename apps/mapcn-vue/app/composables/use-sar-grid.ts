@@ -7,8 +7,6 @@ import type {
   SectorStatus,
 } from '~/types/defense-sar';
 
-const DEG_TO_RAD = Math.PI / 180;
-
 const GRID_COLS = 6;
 const GRID_ROWS = 4;
 const SECTOR_SIZE_DEG = 0.045;
@@ -111,21 +109,6 @@ function buildFlightPath(
   }
 
   return { path, timestamps };
-}
-
-function calculateBearing(
-  lat1: number,
-  lon1: number,
-  lat2: number,
-  lon2: number,
-): number {
-  const p1 = lat1 * DEG_TO_RAD;
-  const p2 = lat2 * DEG_TO_RAD;
-  const dl = (lon2 - lon1) * DEG_TO_RAD;
-  const y = Math.sin(dl) * Math.cos(p2);
-  const x =
-    Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl);
-  return (Math.atan2(y, x) * (180 / Math.PI) + 360) % 360;
 }
 
 const HELICOPTERS: SarHelicopter[] = [

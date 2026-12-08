@@ -18,7 +18,7 @@ import type {
  */
 
 /** Public mount point of the proxy route (server/routes/demo-assets). */
-export const DEMO_ASSETS_PREFIX = '/demo-assets';
+const DEMO_ASSETS_PREFIX = '/demo-assets';
 
 const UPSTREAM_PREFIX = '/v1/';
 /** Tile answers are static data: the edge and the browser keep them 30 days. */
@@ -45,7 +45,7 @@ const ASSET_RE = new RegExp(
 );
 
 /** Response headers copied from upstream to the browser. */
-export const PASSTHROUGH_HEADERS = [
+const PASSTHROUGH_HEADERS = [
   'content-type',
   'content-length',
   'content-range',
@@ -56,7 +56,7 @@ export const PASSTHROUGH_HEADERS = [
 ] as const;
 
 /** Request headers copied from the browser to upstream. */
-export const FORWARDED_REQUEST_HEADERS = [
+const FORWARDED_REQUEST_HEADERS = [
   'range',
   'if-none-match',
   'if-range',
@@ -118,7 +118,7 @@ export function resolveDemoAssetPath(path: string): DemoAssetRoute | null {
 }
 
 /** Copy the allowlisted headers from an upstream response. */
-export function pickHeaders(
+function pickHeaders(
   source: Headers,
   names: readonly string[] = PASSTHROUGH_HEADERS,
 ): Headers {
@@ -148,7 +148,7 @@ export function rewriteTileJson(
 }
 
 /** True when `text` contains the secret (or its URL-encoded form). */
-export function leaksSecret(text: string, secret: string): boolean {
+function leaksSecret(text: string, secret: string): boolean {
   if (!secret) return false;
   return text.includes(secret) || text.includes(encodeURIComponent(secret));
 }
