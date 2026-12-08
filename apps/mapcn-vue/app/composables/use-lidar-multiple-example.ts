@@ -154,6 +154,9 @@ export function useLidarMultipleExample() {
       try {
         await lidarRef.value?.loadPointCloud(dataset.url);
       } catch (error) {
+        // The map went away mid-load (a gallery card scrolled out): that is a
+        // cancellation, and no other dataset can load on a removed control.
+        if (error instanceof Error && error.name === 'AbortError') return;
         console.error(`Failed to load ${dataset.name}:`, error);
       }
     }
