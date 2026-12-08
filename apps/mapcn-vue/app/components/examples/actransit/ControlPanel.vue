@@ -5,13 +5,8 @@
   } from '~/types/actransit';
 
   const props = defineProps<ActransitControlPanelProps>();
-
   const emit = defineEmits<ActransitControlPanelEmits>();
-
-  const filterValue = computed({
-    get: () => props.routeFilter,
-    set: (value: string) => emit('update:routeFilter', value),
-  });
+  const { filterValue } = useActransitControlPanel(props, emit);
 </script>
 
 <template>
@@ -67,18 +62,11 @@
         </p>
       </div>
 
-      <div v-if="selectedBus" class="rounded-md border bg-muted/50 p-2">
-        <p class="text-xs font-medium">Selected Bus</p>
-        <p class="text-sm"><strong>Route:</strong> {{ selectedBus.routeId }}</p>
-        <p class="text-sm"><strong>Trip:</strong> {{ selectedBus.tripId }}</p>
-        <p class="text-sm">
-          <strong>Speed:</strong> {{ Math.round(selectedBus.speed) }} mph
-        </p>
-        <p v-if="tripAverageSpeeds[selectedBus.tripId]" class="text-sm">
-          <strong>Avg:</strong>
-          {{ tripAverageSpeeds[selectedBus.tripId] }} mph
-        </p>
-      </div>
+      <ExamplesActransitSelectedBus
+        v-if="selectedBus"
+        :bus="selectedBus"
+        :average-speed="tripAverageSpeeds[selectedBus.tripId]"
+      />
 
       <div class="flex gap-2">
         <button

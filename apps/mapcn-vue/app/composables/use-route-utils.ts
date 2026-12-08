@@ -1,3 +1,4 @@
+import type { ComponentPublicInstance } from 'vue';
 import type { Map as MaplibreMap } from 'maplibre-gl';
 import type {
   TripActivityType,
@@ -5,6 +6,7 @@ import type {
   ValhallaResponse,
   RouteOption,
   RouteLegInfo,
+  RouteMarkerRefSetter,
 } from '~/types/route';
 
 export function useRouteUtils() {
@@ -12,6 +14,19 @@ export function useRouteUtils() {
 
   return {
     mapStyle,
+  };
+}
+
+/**
+ * Adapts a `VMarker` slot's `setRef` to the element-only setter the markers use.
+ */
+export function wrapMarkerRef(
+  setRef: RouteMarkerRefSetter,
+): (el: Element | ComponentPublicInstance | null) => void {
+  return (el) => {
+    if (el instanceof Element) {
+      setRef(el);
+    }
   };
 }
 

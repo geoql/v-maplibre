@@ -9,27 +9,22 @@
 
   const emit = defineEmits<WeatherControlPanelEmits>();
 
-  const searchQuery = ref('');
-  const isSearchFocused = ref(false);
-
-  const debouncedSearch = useDebounceFn((query: string) => {
-    emit('search', query);
-  }, 300);
-
-  function handleInput(event: Event): void {
-    const value = (event.target as HTMLInputElement).value;
-    searchQuery.value = value;
-    debouncedSearch(value);
-  }
+  const {
+    searchQuery,
+    isSearchFocused,
+    handleInput,
+    setSearchQuery,
+    setSearchFocused,
+  } = useWeatherControlPanel(emit);
 
   function handleSelectResult(result: GeocodingResult): void {
-    searchQuery.value = result.name;
-    isSearchFocused.value = false;
+    setSearchQuery(result.name);
+    setSearchFocused(false);
     emit('selectResult', result);
   }
 
   function handleClear(): void {
-    searchQuery.value = '';
+    setSearchQuery('');
     emit('clear');
   }
 </script>

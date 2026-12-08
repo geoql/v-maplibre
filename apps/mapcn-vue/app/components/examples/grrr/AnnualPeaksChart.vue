@@ -5,47 +5,7 @@
 
   const year = defineModel<number | null>('year', { required: true });
 
-  const WIDTH = 280;
-  const HEIGHT = 110;
-
-  const yMax = computed(
-    () => Math.max(props.basin.rp100, ...props.peaks.map((p) => p.peak)) * 1.05,
-  );
-
-  function y(value: number): number {
-    return HEIGHT - (value / yMax.value) * HEIGHT;
-  }
-
-  const FILL: Record<string, string> = {
-    rp100: 'fill-destructive',
-    rp20: 'fill-destructive',
-    rp5: 'fill-warning',
-    rp2: 'fill-primary',
-  };
-
-  const bars = computed(() => {
-    const step = WIDTH / Math.max(props.peaks.length, 1);
-    return props.peaks.map((p, i) => ({
-      year: p.year,
-      x: i * step + step * 0.15,
-      width: step * 0.7,
-      y: y(p.peak),
-      height: HEIGHT - y(p.peak),
-      classes: [
-        p.reached ? FILL[p.reached] : 'fill-muted-foreground/40',
-        p.year === year.value ? 'stroke-foreground' : '',
-      ],
-      title: `${p.year}: ${Math.round(p.peak).toLocaleString('en-US')} m³/s`,
-    }));
-  });
-
-  const lines = computed(() =>
-    (['rp2', 'rp20', 'rp100'] as const).map((key) => ({
-      key,
-      label: key.replace('rp', '') + '-yr',
-      y: y(props.basin[key]),
-    })),
-  );
+  const { width, height, bars, lines } = useGrrrAnnualPeaksChart(props, year);
 
   function selectYear(value: number): void {
     year.value = value;
@@ -60,7 +20,7 @@
       Annual peaks · click a year
     </p>
     <svg
-      :viewBox="`-2 0 ${WIDTH + 6} ${HEIGHT + 12}`"
+      :viewBox="`-2 0 ${width + 6} ${height + 12}`"
       class="w-full overflow-visible"
       role="img"
       aria-label="Highest daily flow per year, with 2, 20 and 100-year flood levels"
@@ -69,7 +29,7 @@
         v-for="line in lines"
         :key="line.key"
         :y="line.y"
-        :width="WIDTH"
+        :width="width"
         :label="line.label"
       />
       <rect
@@ -86,12 +46,12 @@
       >
         <title>{{ bar.title }}</title>
       </rect>
-      <text :y="HEIGHT + 10" class="fill-muted-foreground font-mono text-4xs">
+      <text :y="height + 10" class="fill-muted-foreground font-mono text-4xs">
         {{ peaks[0]?.year }}
       </text>
       <text
-        :x="WIDTH"
-        :y="HEIGHT + 10"
+        :x="width"
+        :y="height + 10"
         text-anchor="end"
         class="fill-muted-foreground font-mono text-4xs"
       >

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-  import type { GradientLegendItem } from '@geoql/v-maplibre';
   import type {
     WindMapContainerEmits,
     WindMapContainerProps,
@@ -17,26 +16,7 @@
 
   const emit = defineEmits<WindMapContainerEmits>();
 
-  const mapId = useId();
-  const { mapStyle } = useMapStyle();
-
-  const mapOptions = computed(() => ({
-    container: `wind-example-${mapId}`,
-    style: mapStyle.value,
-    center: [0, 30] as [number, number],
-    zoom: 1.5,
-    minZoom: 0,
-  }));
-
-  const legendItems: GradientLegendItem[] = [
-    {
-      min: 0,
-      max: 30,
-      minLabel: '0 m/s',
-      maxLabel: '30 m/s',
-      colors: ['#3b82bd', '#abdda4', '#fee08b', '#f46d43', '#d53e4f'],
-    },
-  ];
+  const { mapStyle, mapOptions, legendItems } = useWindMapContainer();
 
   function handleMapLoad(map: Map): void {
     emit('load', map);
@@ -54,45 +34,13 @@
 <template>
   <div class="relative size-full min-w-0 overflow-hidden">
     <ClientOnly>
-      <div
-        v-if="isLoading && windData.length === 0"
-        class="absolute inset-0 z-10 flex items-center justify-center bg-muted"
-      >
-        <div class="flex items-center gap-2 text-muted-foreground">
-          <Icon name="lucide:loader-2" class="size-5 animate-spin" />
-          <span>Fetching wind data...</span>
-        </div>
-      </div>
-
-      <div
-        v-if="error"
-        class="absolute inset-0 z-10 flex items-center justify-center bg-muted"
-      >
-        <div class="text-center text-destructive">
-          <Icon name="lucide:alert-circle" class="mx-auto mb-2 size-8" />
-          <p>{{ error }}</p>
-        </div>
-      </div>
-
-      <div
-        v-if="lastUpdated"
-        class="absolute top-2 right-2 z-10 rounded-sm bg-background/80 px-2 py-1 text-xs text-muted-foreground backdrop-blur-sm"
-      >
-        <div class="flex items-center gap-2">
-          <span>Updated: {{ lastUpdated.toLocaleTimeString() }}</span>
-          <button
-            class="hover:text-foreground"
-            title="Refresh now"
-            @click="emit('refresh')"
-          >
-            <Icon
-              name="lucide:refresh-cw"
-              class="size-3"
-              :class="{ 'animate-spin': isLoading }"
-            />
-          </button>
-        </div>
-      </div>
+      <ExamplesWindOverlays
+        :is-loading="isLoading"
+        :empty="windData.length === 0"
+        :error="error"
+        :last-updated="lastUpdated"
+        @refresh="emit('refresh')"
+      />
 
       <VMap
         :key="mapStyle"

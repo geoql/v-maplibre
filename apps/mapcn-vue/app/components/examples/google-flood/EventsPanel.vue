@@ -3,37 +3,16 @@
 
   const props = defineProps<GoogleFloodEventsPanelProps>();
 
-  const showAll = ref(false);
-  const PREVIEW_COUNT = 4;
-
-  const visibleEvents = computed(() =>
-    showAll.value ? props.events : props.events.slice(0, PREVIEW_COUNT),
-  );
-
-  const hasMore = computed(() => props.events.length > PREVIEW_COUNT);
-
-  function formatPopulation(n: number): string {
-    if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
-    if (n >= 1_000) return `${(n / 1_000).toFixed(0)}K`;
-    return n.toString();
-  }
-
-  function formatArea(km2: number): string {
-    return km2 >= 1000
-      ? `${(km2 / 1000).toFixed(0)}K km²`
-      : `${km2.toFixed(0)} km²`;
-  }
-
-  function formatDate(iso: string): string {
-    return new Date(iso).toLocaleDateString([], {
-      month: 'short',
-      day: 'numeric',
-    });
-  }
-
-  function toggleShowAll(): void {
-    showAll.value = !showAll.value;
-  }
+  const {
+    showAll,
+    previewCount,
+    visibleEvents,
+    hasMore,
+    formatPopulation,
+    formatArea,
+    formatDate,
+    toggleShowAll,
+  } = useGoogleFloodEventsPanel(props);
 </script>
 
 <template>
@@ -103,7 +82,7 @@
         @click="toggleShowAll"
       >
         {{
-          showAll ? 'Show less' : `Show ${events.length - PREVIEW_COUNT} more`
+          showAll ? 'Show less' : `Show ${events.length - previewCount} more`
         }}
       </button>
     </div>

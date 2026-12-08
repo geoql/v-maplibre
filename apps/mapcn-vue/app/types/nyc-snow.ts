@@ -99,6 +99,17 @@ export interface NycSnowControlPanelEmits {
   'update:snowfallRate': [value: number];
 }
 
+/** Props of `examples/nyc-snow/RateSlider.vue`. */
+export interface NycSnowRateSliderProps {
+  rate: number;
+  label: string;
+}
+
+/** Events of `examples/nyc-snow/RateSlider.vue`. */
+export interface NycSnowRateSliderEmits {
+  'update:rate': [value: number];
+}
+
 /** Props of `examples/nyc-snow/PlowingPanel.vue`. */
 export interface NycSnowPlowingPanelProps {
   borough: NYCBorough;

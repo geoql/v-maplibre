@@ -14,6 +14,12 @@ export interface ClusterMapContainerProps {
   popupContent: { id: number } | null;
 }
 
+/** Props of `examples/cluster/PopupCard.vue`. */
+export interface ClusterPopupCardProps {
+  pointId: number;
+  coordinates: [number, number];
+}
+
 /** Events of `examples/cluster/MapContainer.vue`. */
 export interface ClusterMapContainerEmits {
   loaded: [map: Map];

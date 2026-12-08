@@ -137,6 +137,37 @@ export interface PromapControlPanelEmits {
   selectResult: [result: PromapSearchResult];
 }
 
+/** Props of `examples/promap/ViewControls.vue`. */
+export interface PromapViewControlsProps {
+  viewMode: ViewMode;
+  localView: boolean;
+}
+
+/** Events of `examples/promap/ViewControls.vue`. */
+export interface PromapViewControlsEmits {
+  setMode: [mode: ViewMode];
+  toggleLocalView: [];
+}
+
+/** Props of `examples/promap/ViewportStats.vue`. */
+export interface PromapViewportStatsProps {
+  stats: ViewportStats;
+}
+
+/** Props of `examples/promap/HoverPopup.vue`. */
+export interface PromapHoverPopupProps {
+  zip: ZipDataPoint;
+  viewMode: ViewMode;
+}
+
+/** Emit function of `examples/promap/MapContainer.vue`. */
+export type PromapMapContainerEmit = ((
+  event: 'map-load',
+  map: MaplibreMap,
+) => void) &
+  ((event: 'viewport-change', bounds: ViewportBounds) => void) &
+  ((event: 'hover-zip', zip: ZipDataPoint | null) => void);
+
 /** Props of `examples/promap/StatusOverlay.vue`. */
 export interface PromapStatusOverlayProps {
   isLoading: boolean;

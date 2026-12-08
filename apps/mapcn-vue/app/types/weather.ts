@@ -108,6 +108,57 @@ export interface WeatherControlPanelEmits {
   clear: [];
 }
 
+/** One day row of the 7-day forecast in `examples/weather/CityCard.vue`. */
+export interface WeatherForecastDay {
+  day: string;
+  dayName: string;
+  icon: string;
+  maxTemp: number;
+  minTemp: number;
+  maxStyle: { color: string };
+}
+
+/** Props of `examples/weather/AirQualityCard.vue`. */
+export interface WeatherAirQualityCardProps {
+  airQuality: AirQualityData;
+  getAqiLevel: (aqi: number) => AqiLevel;
+}
+
+/** Props of `examples/weather/ForecastList.vue`. */
+export interface WeatherForecastListProps {
+  forecast: CityForecast | null;
+  isForecastLoading: boolean;
+  forecastDays: WeatherForecastDay[];
+}
+
+/** Props of `examples/weather/Overlays.vue`. */
+export interface WeatherOverlaysProps {
+  isLoading: boolean;
+  empty: boolean;
+  error: string | null;
+  lastUpdated: Date | null;
+}
+
+/** Events of `examples/weather/Overlays.vue`. */
+export interface WeatherOverlaysEmits {
+  refresh: [];
+}
+
+/** Props of `examples/weather/CityMarker.vue`. */
+export interface WeatherCityMarkerProps {
+  city: CityWeather;
+  tempStyle: { color: string };
+  aqi: AirQualityData | undefined;
+  aqiStyle: { backgroundColor: string; color: string };
+  buttonClass: string;
+  getWeatherIcon: (code: number) => string;
+}
+
+/** Events of `examples/weather/CityMarker.vue`. */
+export interface WeatherCityMarkerEmits {
+  select: [];
+}
+
 /** Props of `examples/weather/MapContainer.vue`. */
 export interface WeatherMapContainerProps {
   citiesWeather: CityWeather[];

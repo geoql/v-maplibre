@@ -288,6 +288,28 @@ export interface GoogleFloodGaugeForecastChartProps {
   selected: boolean;
 }
 
+/** Props of `examples/google-flood/NoForecast.vue`. */
+export interface GoogleFloodNoForecastProps {
+  selected: boolean;
+}
+
+/** Emit function of `examples/google-flood/FloodMap.vue`. */
+export type GoogleFloodMapEmit = ((
+  event: 'select-gauge',
+  marker: FloodMarker,
+) => void) &
+  ((event: 'close-popup') => void);
+
+/** Props of `examples/google-flood/GaugePopup.vue`. */
+export interface GoogleFloodGaugePopupProps {
+  gauge: SelectedGauge;
+}
+
+/** Props of `examples/google-flood/GaugeMeta.vue`. */
+export interface GoogleFloodGaugeMetaProps {
+  gauge: SelectedGauge;
+}
+
 /** Props of `examples/google-flood/InundationLayer.vue`. */
 export interface GoogleFloodInundationLayerProps {
   polygons: ParsedFloodPolygon[];
@@ -338,6 +360,56 @@ export interface FloodTimeSliderProps {
 /** Events of `examples/flood/TimeSlider.vue`. */
 export interface FloodTimeSliderEmits {
   'update:modelValue': [value: number[]];
+}
+
+/** One bar of the year histogram in `examples/flood/TimeChart.vue`. */
+export interface FloodChartBar {
+  year: number;
+  x: number;
+  width: number;
+  y: number;
+  height: number;
+  selected: boolean;
+}
+
+/** Props of `examples/flood/TimeChart.vue`. */
+export interface FloodTimeChartProps {
+  bars: FloodChartBar[];
+  yearCounts: number[];
+  modelValue: number[];
+  min: number;
+  max: number;
+  minSpan: number;
+}
+
+/** Events of `examples/flood/TimeChart.vue`. */
+export interface FloodTimeChartEmits {
+  slide: [value: number[] | undefined];
+}
+
+/** Props of `examples/flood/TimeHeader.vue`. */
+export interface FloodTimeHeaderProps {
+  rangeLabel: string;
+  loading: boolean;
+  isPlaying: boolean;
+  playbackProgress: number;
+  isFiltered: boolean;
+}
+
+/** Props of `examples/flood/PlaybackControls.vue`. */
+export interface FloodPlaybackControlsProps {
+  isPlaying: boolean;
+  speed: number;
+  speedOptions: number[];
+  min: number;
+  max: number;
+}
+
+/** Events of `examples/flood/PlaybackControls.vue`. */
+export interface FloodPlaybackControlsEmits {
+  togglePlay: [];
+  reset: [];
+  setSpeed: [speed: number];
 }
 
 /** Props of `examples/flood/MapContainer.vue`. */

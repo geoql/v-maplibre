@@ -4,7 +4,6 @@
     NycSnowControlPanelEmits,
     NycSnowControlPanelProps,
   } from '~/types/nyc-snow';
-  import { BOROUGH_MAP } from '~/types/nyc-snow';
   import {
     Select,
     SelectContent,
@@ -12,32 +11,11 @@
     SelectTrigger,
     SelectValue,
   } from '#shell/components/ui/select';
-  import { Slider } from '#shell/components/ui/slider';
 
   const props = defineProps<NycSnowControlPanelProps>();
-
   const emit = defineEmits<NycSnowControlPanelEmits>();
-
-  const boroughEntries = Object.entries(BOROUGH_MAP) as [
-    NYCBorough,
-    (typeof BOROUGH_MAP)[NYCBorough],
-  ][];
-
-  const snowfallLabel = computed(() => {
-    const rate = props.snowfallRate;
-    return `${rate.toFixed(1)} in/hr`;
-  });
-
-  function getBoroughLabel(code: NYCBorough): string {
-    return BOROUGH_MAP[code]?.name ?? code;
-  }
-
-  function handleSliderUpdate(value: number[] | undefined): void {
-    const first = value?.[0];
-    if (first !== undefined) {
-      emit('update:snowfallRate', first);
-    }
-  }
+  const { boroughEntries, snowfallLabel, getBoroughLabel } =
+    useNycSnowControlPanel(props);
 </script>
 
 <template>
@@ -71,24 +49,11 @@
       </Select>
     </div>
 
-    <div>
-      <label class="mb-1.5 block text-xs font-medium">
-        Snowfall Rate: {{ snowfallLabel }}
-      </label>
-      <Slider
-        :model-value="[snowfallRate]"
-        :min="0"
-        :max="4"
-        :step="0.1"
-        @update:model-value="handleSliderUpdate"
-      />
-      <div class="mt-1 flex justify-between text-2xs text-muted-foreground">
-        <span>None</span>
-        <span>Light</span>
-        <span>Heavy</span>
-        <span>Blizzard</span>
-      </div>
-    </div>
+    <ExamplesNycSnowRateSlider
+      :rate="snowfallRate"
+      :label="snowfallLabel"
+      @update:rate="emit('update:snowfallRate', $event)"
+    />
 
     <Separator />
 
