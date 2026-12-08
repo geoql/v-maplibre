@@ -193,6 +193,7 @@ function generateRoutes(): DeliveryDemoRoute[] {
  */
 export function useDeliveryDemo() {
   const colorMode = useColorMode();
+  const { satelliteTiles } = useMapsguruTiles();
   const { isHeadlessScanner } = useIsHeadlessScanner();
   const mapRef = shallowRef<Map | null>(null);
   const overlayRef = shallowRef<MapboxOverlay | null>(null);
@@ -217,10 +218,10 @@ export function useDeliveryDemo() {
       sources: {
         satellite: {
           type: 'raster',
-          tiles: [
-            'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/g/{z}/{y}/{x}.jpg',
-          ],
+          tiles: [satelliteTiles],
           tileSize: 256,
+          maxzoom: MAPSGURU_SATELLITE_MAX_ZOOM,
+          attribution: MAPSGURU_SATELLITE_ATTRIBUTION,
         },
       },
       layers: [{ id: 'satellite', type: 'raster', source: 'satellite' }],

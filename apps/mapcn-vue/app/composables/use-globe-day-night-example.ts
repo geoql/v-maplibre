@@ -23,6 +23,7 @@ const CODE_EXAMPLE = `<script setup lang="ts">
 
 export function useGlobeDayNightExample() {
   const mapId = useId();
+  const { satelliteTiles } = useMapsguruTiles();
   const { sunAzimuth, sunAltitude, localSunAltitude, skyMode } =
     useSunPosition();
 
@@ -34,10 +35,10 @@ export function useGlobeDayNightExample() {
       sources: {
         satellite: {
           type: 'raster' as const,
-          tiles: [
-            'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/g/{z}/{y}/{x}.jpg',
-          ],
+          tiles: [satelliteTiles],
           tileSize: 256,
+          maxzoom: MAPSGURU_SATELLITE_MAX_ZOOM,
+          attribution: MAPSGURU_SATELLITE_ATTRIBUTION,
         },
       },
       layers: [

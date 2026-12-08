@@ -503,19 +503,38 @@ export interface ComponentProps {
 - They can confuse IDE tooling and auto-import features
 - Top-level imports are consistent with the rest of the codebase
 
-### Rule #15: Map Style URLs Must Support Color Mode
+### Rule #15: Basemaps Come From maps.guru and Follow the Color Mode
 
-**Always use color mode aware styles:**
+**Every map that an example draws uses maps.guru.** No basemap style and no basemap tiles (vector or satellite) from another provider: no CARTO, OpenFreeMap, OpenStreetMap, OpenTopoMap, EOX or Esri. The unit test `tests/unit/maps-guru-tiles-only.test.ts` fails when rendering code gets a `style.json` or `{z}/{x}/{y}` tiles from another host.
+
+**The style** comes from `useMapStyle()`. It follows the color mode:
 
 ```typescript
-const colorMode = useColorMode();
+const { mapStyle } = useMapStyle();
 
-const mapStyle = computed(() =>
-  colorMode.value === 'dark'
-    ? 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json'
-    : 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json',
-);
+const mapOptions = computed(() => ({
+  style: mapStyle.value,
+  center: [-74.5, 40] as [number, number],
+  zoom: 9,
+}));
 ```
+
+**Tiles that an example draws itself** (a raster source, a globe with satellite imagery, a deck.gl tile layer) come from `useMapsguruTiles()`:
+
+```typescript
+const { satelliteTiles, vectorTiles } = useMapsguruTiles();
+
+const satellite = {
+  type: 'raster' as const,
+  tiles: [satelliteTiles],
+  tileSize: 256,
+  maxzoom: MAPSGURU_SATELLITE_MAX_ZOOM,
+  attribution: MAPSGURU_SATELLITE_ATTRIBUTION,
+};
+```
+
+- **Never put the maps.guru key in a code sample.** A sample that shows a tile URL uses `?key=YOUR_MAPS_GURU_API_KEY`.
+- maps.guru has no elevation tiles. A terrain mesh may use the open terrarium tiles; the test lists this exception.
 
 ### Rule #16: pnpm Catalog Dependencies (CRITICAL)
 
@@ -689,13 +708,7 @@ npx shadcn-vue@latest add https://mapcn-vue.geoql.in/r/map
     VControlScale,
   } from '@geoql/v-maplibre';
 
-  const colorMode = useColorMode();
-
-  const mapStyle = computed(() =>
-    colorMode.value === 'dark'
-      ? 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json'
-      : 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json',
-  );
+  const { mapStyle } = useMapStyle();
 
   const mapOptions = computed(() => ({
     style: mapStyle.value,

@@ -29,8 +29,9 @@ const CODE_EXAMPLE = `<script setup lang="ts">
                   sources: {
                     satellite: {
                       type: 'raster',
-                      tiles: ['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/g/{z}/{y}/{x}.jpg'],
+                      tiles: ['https://tiles.maps.guru/v1/planet-raster/{z}/{x}/{y}.jpg?key=YOUR_MAPS_GURU_API_KEY'],
                       tileSize: 256,
+                      maxzoom: 13,
                     },
                   },
                   layers: [{ id: 'satellite', type: 'raster', source: 'satellite' }],
@@ -70,6 +71,7 @@ const CODE_EXAMPLE = `<script setup lang="ts">
 
 export function useEarthquakeGlobe() {
   const mapId = useId();
+  const { satelliteTiles } = useMapsguruTiles();
   const { sunAzimuth, sunAltitude, localSunAltitude } = useSunPosition();
 
   const mapOptions = computed<MapOptions>(() => ({
@@ -80,10 +82,10 @@ export function useEarthquakeGlobe() {
       sources: {
         satellite: {
           type: 'raster' as const,
-          tiles: [
-            'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2020_3857/default/g/{z}/{y}/{x}.jpg',
-          ],
+          tiles: [satelliteTiles],
           tileSize: 256,
+          maxzoom: MAPSGURU_SATELLITE_MAX_ZOOM,
+          attribution: MAPSGURU_SATELLITE_ATTRIBUTION,
         },
       },
       layers: [

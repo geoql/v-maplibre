@@ -1,9 +1,3 @@
-// OpenTopoMap raster tiles (256 px, CORS enabled, no API key).
-// The previous OpenStreetMap tile endpoint rejects requests without a
-// Referer (the app sends none) and answers with the "Access blocked"
-// placeholder tile, so the layer had nothing to draw.
-const TILE_URL = 'https://a.tile.opentopomap.org/{z}/{x}/{y}.png';
-
 /** The code sample that the example page shows. */
 const CODE_EXAMPLE = `<script setup lang="ts">
                     import { VMap, VControlNavigation } from '@geoql/v-maplibre';
@@ -16,7 +10,8 @@ const CODE_EXAMPLE = `<script setup lang="ts">
                     zoom: 2,
                     };
 
-                    const TILE_URL = 'https://a.tile.opentopomap.org/{z}/{x}/{y}.png';
+                    // maps.guru satellite tiles (256 px), up to zoom 13.
+                    const TILE_URL = 'https://tiles.maps.guru/v1/planet-raster/{z}/{x}/{y}.jpg?key=YOUR_MAPS_GURU_API_KEY';
 
                     const renderSubLayers = (props) => {
                     const { tile: { boundingBox }, data } = props;
@@ -39,12 +34,18 @@ const CODE_EXAMPLE = `<script setup lang="ts">
                         :data="TILE_URL"
                         :render-sub-layers="renderSubLayers"
                         :min-zoom="0"
-                        :max-zoom="19"
+                        :max-zoom="13"
                         :tile-size="256"
                       />
                     </VMap>
                   </template>`;
 
 export function useDeckglTileExample() {
-  return { tileUrl: TILE_URL, codeExample: CODE_EXAMPLE };
+  const { satelliteTiles } = useMapsguruTiles();
+
+  return {
+    tileUrl: satelliteTiles,
+    tileMaxZoom: MAPSGURU_SATELLITE_MAX_ZOOM,
+    codeExample: CODE_EXAMPLE,
+  };
 }

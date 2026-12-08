@@ -15,8 +15,7 @@
   });
 
   const { mapStyle } = useMapStyle();
-  const config = useRuntimeConfig();
-  const mapsguruApiKey = config.public.mapsguruApiKey;
+  const { satelliteTiles } = useMapsguruTiles();
   const mapId = useId();
 
   const mapOptions = computed(() => ({
@@ -31,14 +30,9 @@
   // Terrain tile URL (using Mapzen/AWS terrain tiles)
   const TERRAIN_IMAGE =
     'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
-  // Surface texture tiles — maps.guru satellite raster.
-  //
-  // NOT tile.openstreetmap.org: the OSM tile usage policy (§3.1) requires a
-  // valid HTTP Referer from web pages and forbids a Referrer-Policy that
-  // suppresses it, so OSM answers those requests with a 403 "Access blocked"
-  // page. maps.guru serves satellite imagery from its own tile service and is
-  // already the basemap provider for this site.
-  const SURFACE_IMAGE = `https://tiles.maps.guru/v1/planet-raster/{z}/{x}/{y}.jpg?key=${mapsguruApiKey}`;
+  // The surface texture is the satellite imagery of maps.guru
+  // (`satelliteTiles`). maps.guru has no elevation tiles, so the terrain mesh
+  // uses the open terrarium tiles above.
 
   // loaders.gl gets its mesh-building worker from unpkg.com by default. This
   // serves the same file from the installed npm package.
@@ -64,7 +58,7 @@
           <VLayerDeckglTerrain
             id="terrain-layer"
             :elevation-data="TERRAIN_IMAGE"
-            :texture="SURFACE_IMAGE"
+            :texture="satelliteTiles"
             :load-options="TERRAIN_LOAD_OPTIONS"
             :elevation-decoder="{
               rScaler: 256,
