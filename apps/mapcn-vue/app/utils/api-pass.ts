@@ -1,0 +1,186 @@
+// The browser side of the API pass (server/utils/api-pass.ts). The routes
+// under /api and /demo-assets answer only a browser that holds a pass. Before
+// the first call of a visit an invisible Turnstile check buys a 30-minute pass
+// (an HttpOnly cookie; the readable `api_ready` cookie tells the page it has
+// one). A 401 "challenge" (the pass expired, or the visitor's address
+// changed) runs the check once more.
+
+import type {
+  ApiPassFailure,
+  ApiPassKeeper,
+  TurnstileApi,
+  TurnstileOutcome,
+} from '~/types/api-pass';
+
+const TURNSTILE_SRC =
+  'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+const READY_COOKIE = 'api_ready=1';
+
+/** The Turnstile action of the pass; the server accepts no other. */
+export const API_PASS_ACTION = 'api-pass';
+
+/** When a page that stays open gets a new pass: 5 minutes before the 30 are over. */
+export const API_PASS_RENEW_MS = 25 * 60 * 1000;
+
+/** How long the check may take (script load and challenge together). */
+export const API_PASS_WAIT_MS = 8000;
+
+let script: Promise<TurnstileApi | null> | null = null;
+let buying: Promise<ApiPassFailure | null> | null = null;
+
+function loadTurnstile(): Promise<TurnstileApi | null> {
+  script ??= new Promise((resolve) => {
+    if (window.turnstile) return resolve(window.turnstile);
+    const tag = document.createElement('script');
+    tag.src = TURNSTILE_SRC;
+    tag.async = true;
+    tag.onload = () => resolve(window.turnstile ?? null);
+    tag.onerror = () => {
+      script = null;
+      resolve(null);
+    };
+    document.head.append(tag);
+  });
+  return script;
+}
+
+/**
+ * One invisible Turnstile check. It gives up after `waitMs`: a blocked or
+ * stalled challenge must not leave a page waiting with no answer.
+ */
+export async function turnstileAttempt(
+  siteKey: string,
+  waitMs = API_PASS_WAIT_MS,
+): Promise<TurnstileOutcome> {
+  const started = Date.now();
+  const slow = Symbol('slow');
+  const api = await Promise.race([
+    loadTurnstile(),
+    new Promise<typeof slow>((resolve) =>
+      setTimeout(() => resolve(slow), waitMs),
+    ),
+  ]);
+  if (api === slow) return { failure: 'timeout' };
+  if (api === null || siteKey === '') return { failure: 'blocked' };
+  return new Promise((resolve) => {
+    const host = document.createElement('div');
+    host.hidden = true;
+    document.body.append(host);
+    let widget = '';
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const done = (outcome: TurnstileOutcome) => {
+      clearTimeout(timer);
+      if (widget !== '') api.remove(widget);
+      host.remove();
+      resolve(outcome);
+    };
+    timer = setTimeout(
+      () => done({ failure: 'timeout' }),
+      Math.max(0, waitMs - (Date.now() - started)),
+    );
+    try {
+      widget = api.render(host, {
+        sitekey: siteKey,
+        action: API_PASS_ACTION,
+        // The widget is of the Invisible type (set where the widget is
+        // made), so it shows nothing; `size` has no "invisible" value.
+        execution: 'execute',
+        'response-field': false,
+        callback: (token) => done({ token }),
+        'error-callback': () => done({ failure: 'challenge' }),
+        'timeout-callback': () => done({ failure: 'challenge' }),
+      });
+      api.execute(widget);
+    } catch {
+      // Turnstile throws on a browser it does not support.
+      done({ failure: 'challenge' });
+    }
+  });
+}
+
+/** Whether the page holds the marker of a pass. */
+export function hasApiPass(): boolean {
+  return document.cookie.split('; ').includes(READY_COOKIE);
+}
+
+/** Buys a pass: null when it is in hand, else why not. */
+async function buyPass(siteKey: string): Promise<ApiPassFailure | null> {
+  const outcome = await turnstileAttempt(siteKey);
+  if ('failure' in outcome) return outcome.failure;
+  const response = await $fetch
+    .raw('/api/session', {
+      method: 'POST',
+      body: { token: outcome.token },
+      ignoreResponseError: true,
+    })
+    .catch(() => null);
+  if (response === null) return 'network';
+  if (response.status === 429) return 'resting';
+  if (!response.ok) return 'rejected';
+  // A browser that keeps no cookie would be refused on every call.
+  return hasApiPass() ? null : 'cookies';
+}
+
+/**
+ * Buys a pass, one purchase at a time: calls that arrive while a check runs
+ * share its outcome.
+ */
+export function buyApiPass(siteKey: string): Promise<ApiPassFailure | null> {
+  buying ??= buyPass(siteKey).finally(() => {
+    buying = null;
+  });
+  return buying;
+}
+
+/**
+ * Whether a failed `$fetch` is a refusal of the guard: the status, and error
+ * data that says `{ pass: <reason> }`. A 403 of another layer (a firewall
+ * page) is not one.
+ */
+export function isPassRefusal(
+  error: unknown,
+  status: number,
+  reason: string,
+): boolean {
+  if (typeof error !== 'object' || error === null) return false;
+  if (Reflect.get(error, 'statusCode') !== status) return false;
+  const body: unknown = Reflect.get(error, 'data');
+  if (typeof body !== 'object' || body === null) return false;
+  const data: unknown = Reflect.get(body, 'data');
+  return (
+    typeof data === 'object' &&
+    data !== null &&
+    Reflect.get(data, 'pass') === reason
+  );
+}
+
+/** Whether a failed `$fetch` is the guard asking for the Turnstile check. */
+export function isPassChallenge(error: unknown): boolean {
+  return isPassRefusal(error, 401, 'challenge');
+}
+
+/**
+ * Runs `call` with a pass: gets the pass first, and when the guard asks for
+ * the check (the pass expired, or the visitor's address changed) gets a new
+ * pass and calls once more. One renewal for each call, never a loop.
+ */
+export async function fetchWithPass<T>(
+  call: () => Promise<T>,
+  pass: ApiPassKeeper,
+): Promise<T> {
+  const held = await pass.ensure();
+  try {
+    return await call();
+  } catch (error) {
+    if (!held || !isPassChallenge(error) || !(await pass.renew())) throw error;
+    return call();
+  }
+}
+
+/**
+ * Whether calls from here need a pass. The server needs none: a page that
+ * renders calls the API in the same process. `nuxt dev` has no guard.
+ */
+export function apiPassRequired(): boolean {
+  return import.meta.client && !import.meta.dev;
+}

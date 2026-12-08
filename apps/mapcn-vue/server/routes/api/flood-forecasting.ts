@@ -8,23 +8,6 @@
  * The `serializedPolygons/{id}` resource is handled via GET with the ID in the endpoint string.
  */
 
-const VALID_ENDPOINT_PREFIXES = [
-  'floodStatus:queryLatestFloodStatusByGaugeIds',
-  'floodStatus:searchLatestFloodStatusByArea',
-  'gauges:searchGaugesByArea',
-  'gauges:queryGaugeForecasts',
-  'gaugeModels:batchGet',
-  'significantEvents:search',
-  'serializedPolygons',
-] as const;
-
-/** POST endpoints require a JSON body instead of query params */
-const POST_ENDPOINTS = new Set([
-  'floodStatus:searchLatestFloodStatusByArea',
-  'gauges:searchGaugesByArea',
-  'significantEvents:search',
-]);
-
 /**
  * POST bodies are proxied verbatim to Google (the shape varies per endpoint),
  * so validation only asserts a plain JSON object before forwarding.
@@ -37,13 +20,6 @@ function parseProxyBody(data: unknown): Record<string, unknown> {
     });
   }
   return data as Record<string, unknown>;
-}
-
-function isValidEndpoint(endpoint: string): boolean {
-  return VALID_ENDPOINT_PREFIXES.some(
-    (prefix) =>
-      endpoint === prefix || endpoint.startsWith('serializedPolygons/'),
-  );
 }
 
 export default defineEdgeCachedHandler(
@@ -60,18 +36,25 @@ export default defineEdgeCachedHandler(
     }
 
     const query = getQuery(event);
-    const endpoint = (query.endpoint as string) || 'significantEvents:search';
+    const endpoint = floodEndpoint(
+      query.endpoint ?? 'significantEvents:search',
+    );
 
-    if (!isValidEndpoint(endpoint)) {
+    if (endpoint === null) {
       throw createError({
         statusCode: 400,
-        message: `Invalid endpoint "${endpoint}". Supported prefixes: ${VALID_ENDPOINT_PREFIXES.join(', ')}`,
+        message: 'Unknown endpoint of the Flood Forecasting API',
       });
     }
 
     const apiUrl = `https://floodforecasting.googleapis.com/v1/${endpoint}`;
 
-    if (POST_ENDPOINTS.has(endpoint)) {
+    if (FLOOD_POST_ENDPOINTS.has(endpoint)) {
+      if (
+        Number(getRequestHeader(event, 'content-length') ?? 0) >
+        FLOOD_BODY_BYTES
+      )
+        throw createError({ statusCode: 413, message: 'Body too large' });
       // Read JSON body from the incoming request for POST endpoints
       const body = await readValidatedBody(event, parseProxyBody).catch(
         (): Record<string, unknown> => ({}),
@@ -90,16 +73,14 @@ export default defineEdgeCachedHandler(
       return data;
     }
 
-    // GET endpoint — pass query params (minus 'endpoint' key)
-    const { endpoint: _endpoint, ...apiParams } = query;
-
+    // GET endpoint: only the parameters this endpoint takes go upstream.
     const data = await $fetch(apiUrl, {
       method: 'GET',
       headers: {
         Accept: 'application/json',
       },
       query: {
-        ...apiParams,
+        ...floodQuery(endpoint, query),
         key: apiKey,
       },
     });

@@ -116,7 +116,7 @@ export function useRouteMultiStop() {
       };
 
       const url = `/api/valhalla?endpoint=optimized_route&json=${encodeURIComponent(JSON.stringify(params))}`;
-      const data = await $fetch<ValhallaResponse>(url);
+      const data = await apiFetch<ValhallaResponse>(url);
 
       const allCoordinates: [number, number][] = [];
       const legs: RouteLegInfo[] = [];

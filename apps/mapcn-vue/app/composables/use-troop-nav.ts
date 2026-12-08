@@ -100,7 +100,7 @@ export function useTroopNav() {
       };
 
       const url = `/api/valhalla?json=${encodeURIComponent(JSON.stringify(params))}`;
-      const data = await $fetch<ValhallaRouteResponse>(url);
+      const data = await apiFetch<ValhallaRouteResponse>(url);
 
       const allCoords: [number, number][] = [];
       let totalDistance = 0;

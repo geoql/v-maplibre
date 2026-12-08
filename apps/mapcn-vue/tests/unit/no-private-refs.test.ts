@@ -5,8 +5,8 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vite-plus/test';
 
 /**
- * Guard: no tracked file in this public repo may name a private repo or a
- * product built from one. The forbidden names are stored ONLY as SHA-256
+ * Guard: no tracked file and no new file in this public repo may name a
+ * private repo or a product built from one. The forbidden names are stored ONLY as SHA-256
  * digests of their lowercase form (words, hostnames, owner/repo slugs), so
  * this file never spells them out. Every lowercase word, hostname (and each
  * of its parent domains) and slug in every tracked text file is hashed and
@@ -58,16 +58,22 @@ const repoRoot = execFileSync('git', ['rev-parse', '--show-toplevel'], {
   encoding: 'utf8',
 }).trim();
 
-const trackedFiles = execFileSync('git', ['ls-files', '-z'], {
-  cwd: repoRoot,
-  encoding: 'utf8',
-  maxBuffer: 64 * 1024 * 1024,
-})
+// Tracked files and new files that git does not ignore: a new file must fail
+// here before its first commit, not in CI after the push.
+const trackedFiles = execFileSync(
+  'git',
+  ['ls-files', '-z', '--cached', '--others', '--exclude-standard'],
+  {
+    cwd: repoRoot,
+    encoding: 'utf8',
+    maxBuffer: 64 * 1024 * 1024,
+  },
+)
   .split('\0')
   .filter(Boolean);
 
 describe('private repo references', () => {
-  it('tracked files never name a private repo or product', () => {
+  it('tracked and new files never name a private repo or product', () => {
     const hits: string[] = [];
     for (const file of trackedFiles) {
       let buffer: Buffer;

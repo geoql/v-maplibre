@@ -79,7 +79,7 @@ export function useRouteTripPlanner() {
     let data: TripData;
     try {
       const seed = regenerate ? Date.now() : 'default';
-      data = await $fetch<TripData>(`/api/trip-planner?seed=${seed}`, {
+      data = await apiFetch<TripData>(`/api/trip-planner?seed=${seed}`, {
         // The route waits up to 20s on the primary Overpass instance and 5s
         // on the mirror, so 30s leaves room for the slowest possible answer.
         timeout: 30_000,
@@ -108,7 +108,7 @@ export function useRouteTripPlanner() {
       };
       const url = `/api/valhalla?json=${encodeURIComponent(JSON.stringify(params))}`;
       try {
-        const routeData = await $fetch<ValhallaResponse>(url, {
+        const routeData = await apiFetch<ValhallaResponse>(url, {
           timeout: 20_000,
         });
 

@@ -17,6 +17,7 @@
 
   const { mapStyle } = useMapStyle();
   const mapId = useId();
+  const { ready: passReady } = useApiPass();
   const { cactusSplat: splatUrl } = useDemoAssets();
 
   // Converted demo asset: an outward-facing CC0
@@ -66,7 +67,12 @@
   >
     <div class="relative size-full min-w-0 overflow-hidden">
       <ClientOnly>
-        <VMap :key="mapStyle" :options="mapOptions" class="size-full">
+        <VMap
+          v-if="passReady"
+          :key="mapStyle"
+          :options="mapOptions"
+          class="size-full"
+        >
           <VControlNavigation position="top-right" />
           <VControlScale position="bottom-left" />
           <VLayerSplat

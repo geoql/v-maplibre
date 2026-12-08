@@ -165,7 +165,7 @@ export function usePromapData() {
       loadingMessage.value = 'Loading viewport…';
 
       const bbox = `${bounds.west},${bounds.south},${bounds.east},${bounds.north}`;
-      const response = await $fetch<PromapApiResponse>('/api/promap', {
+      const response = await apiFetch<PromapApiResponse>('/api/promap', {
         query: { bbox, limit: QUERY_LIMIT },
         signal: controller.signal,
       });

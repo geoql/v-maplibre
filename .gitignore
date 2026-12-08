@@ -35,6 +35,9 @@ dist-ssr
 coverage
 
 .env
+# Local secrets of `wrangler dev`
+.dev.vars
+.dev.vars.*
 
 # Temporary files
 tmp/

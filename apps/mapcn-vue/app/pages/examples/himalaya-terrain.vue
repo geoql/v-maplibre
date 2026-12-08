@@ -26,6 +26,7 @@
   // so the 3D terrain is effectively invisible in dark mode.
   const { mapsguruLightStyle } = useMapStyle();
   const mapId = useId();
+  const { ready: passReady } = useApiPass();
 
   const mapOptions = computed(() => ({
     container: `himalaya-terrain-${mapId}`,
@@ -59,7 +60,12 @@
   >
     <div class="relative size-full min-w-0 overflow-hidden">
       <ClientOnly>
-        <VMap :options="mapOptions" class="size-full" @loaded="onMapLoaded">
+        <VMap
+          v-if="passReady"
+          :options="mapOptions"
+          class="size-full"
+          @loaded="onMapLoaded"
+        >
           <VControlNavigation position="top-right" />
           <VControlScale position="bottom-left" />
           <VSky :sky="sky" />

@@ -118,7 +118,7 @@ export async function reverseGeocode(
   coords: [number, number],
 ): Promise<string> {
   try {
-    const data = await $fetch<{ name: string }>(
+    const data = await apiFetch<{ name: string }>(
       `/api/geocode?lat=${coords[1]}&lon=${coords[0]}`,
     );
     return data.name;

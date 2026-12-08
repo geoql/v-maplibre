@@ -131,6 +131,8 @@ catalogs:
     # numcodecs, whose Emscripten build needs `unsafe-eval` and therefore
     # cannot run under this app's Content-Security-Policy.
     fzstd: ^0.1.1
+    # Test only: tests/unit/api-guard.test.ts runs the API guard on the real router.
+    h3: ^1.15.11
     hyparquet: ^1.34.1
     zarrita: ^0.7.7
     '@geoql/maplibre-gl-starfield': ^0.1.4

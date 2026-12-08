@@ -70,3 +70,75 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      # The API pass (apps/mapcn-vue/server/utils/api-pass.ts): the routes
+      # under /api and /demo-assets answer only a browser that holds a pass.
+      # A request with forged browser headers and no pass must be refused by
+      # the guard itself (401 with `"pass": "challenge"`), or by the zone
+      # firewall in front of it (403 with `cf-mitigated: challenge`). The
+      # surfaces for agents and tools must stay open.
+      - name: Check the API pass on production
+        run: |
+          sleep 20
+          origin=https://mapcn-vue.geoql.in
+          failed=0
+          fail() {
+            echo "::error::$1"
+            failed=1
+          }
+          # Prints "<status> <guard|firewall|other>" for a request that
+          # forges the headers of a page of this site.
+          probe() {
+            local headers body code kind=other
+            headers=$(mktemp)
+            body=$(mktemp)
+            code=$(curl -s -m 30 -o "$body" -D "$headers" -w '%{http_code}' \
+              --path-as-is -H "Origin: $origin" \
+              -H "Referer: $origin/examples" \
+              -H 'Sec-Fetch-Site: same-origin' "$@" || true)
+            if grep -q '"pass": *"challenge"' "$body"; then kind=guard; fi
+            if grep -qi '^cf-mitigated: *challenge' "$headers"; then kind=firewall; fi
+            rm -f "$headers" "$body"
+            echo "${code:-000} $kind"
+          }
+          # The percent-encoded paths are the same routes to the router.
+          for path in /api/grrr/basins /api/promap /api/%63onvoy-routes \
+            /%61pi/convoy-routes '/api/groundsource?cursor=0'; do
+            answer=$(probe "$origin$path")
+            echo "$path -> $answer"
+            case "$answer" in
+              '401 guard' | '403 firewall') ;;
+              *) fail "$path answered '$answer' to a request with no API pass" ;;
+            esac
+          done
+          answer=$(probe "$origin/demo-assets/tiles/garhwal-himalaya.json")
+          echo "/demo-assets -> $answer"
+          case "$answer" in
+            '401 other' | '403 firewall') ;;
+            *) fail "/demo-assets answered '$answer' to a request with no API pass" ;;
+          esac
+          # The pass route refuses a request that is not a fetch of a page.
+          code=$(curl -s -m 30 -o /dev/null -w '%{http_code}' -X POST \
+            -H 'content-type: application/json' -d '{"token":"x"}' \
+            "$origin/api/session" || true)
+          echo "POST /api/session with no Sec-Fetch-Site -> $code"
+          if [ "$code" != "403" ]; then
+            fail "POST /api/session answered $code to a script"
+          fi
+          for path in /r/registry.json /.well-known/api-catalog /llms.txt \
+            /.well-known/agent-card.json '/api/_nuxt_icon/lucide.json?icons=map'; do
+            code=$(curl -s -m 30 -o /dev/null -w '%{http_code}' "$origin$path" || true)
+            echo "$path -> $code (must be 200)"
+            if [ "$code" != "200" ]; then
+              fail "$path answered $code; it must stay open"
+            fi
+          done
+          code=$(curl -s -m 30 -o /dev/null -w '%{http_code}' -X POST \
+            -H 'content-type: application/json' \
+            -H 'accept: application/json, text/event-stream' \
+            -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' "$origin/mcp" || true)
+          echo "POST /mcp tools/list -> $code (must be 200)"
+          if [ "$code" != "200" ]; then
+            fail "/mcp answered $code; it must stay open"
+          fi
+          exit "$failed"

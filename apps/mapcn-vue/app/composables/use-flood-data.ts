@@ -87,7 +87,7 @@ export function useFloodData() {
       let allPoints: FloodPoint[] = [];
 
       while (hasMore) {
-        const response = await $fetch<GroundsourceResponse>(
+        const response = await apiFetch<GroundsourceResponse>(
           `/api/groundsource?cursor=${cursor}&limit=500000`,
         );
 
@@ -142,7 +142,7 @@ export function useFloodData() {
       selectedPoint.value?.coordinates[1] === coords[1];
 
     try {
-      const geo = await $fetch<ReverseGeocodeResult>('/api/geocode', {
+      const geo = await apiFetch<ReverseGeocodeResult>('/api/geocode', {
         query: { lat: point[1], lon: point[0] },
       });
       const current = selectedPoint.value;

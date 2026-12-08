@@ -70,7 +70,7 @@ export function useRouteDeliveryTracking() {
       };
 
       const url = `/api/valhalla?json=${encodeURIComponent(JSON.stringify(params))}`;
-      const data = await $fetch<ValhallaResponse>(url);
+      const data = await apiFetch<ValhallaResponse>(url);
       const firstLeg = data.trip.legs[0];
       if (firstLeg) {
         deliveryRouteCoordinates.value = decodePolyline(firstLeg.shape);

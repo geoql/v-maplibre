@@ -1,13 +1,14 @@
 export default defineEdgeCachedHandler(
   async (event) => {
     const query = getQuery(event);
-    const json = query.json as string;
+    const json = valhallaJson(query.json);
     const endpoint = (query.endpoint as string) || 'route';
 
-    if (!json) {
+    if (json === null) {
       throw createError({
         statusCode: 400,
-        message: 'Missing json parameter',
+        message:
+          'The json parameter must be a JSON object of at most 8192 characters and 25 places',
       });
     }
 

@@ -243,7 +243,7 @@ export function useGoogleFlood() {
   }
 
   async function fetchFloodStatuses(code: string): Promise<void> {
-    const response = await $fetch<GoogleFloodStatusResponse>(
+    const response = await apiFetch<GoogleFloodStatusResponse>(
       '/api/flood-forecasting',
       {
         method: 'POST',
@@ -259,7 +259,7 @@ export function useGoogleFlood() {
   }
 
   async function fetchGauges(code: string): Promise<void> {
-    const response = await $fetch<GoogleGaugesSearchResponse>(
+    const response = await apiFetch<GoogleGaugesSearchResponse>(
       '/api/flood-forecasting',
       {
         method: 'POST',
@@ -279,7 +279,7 @@ export function useGoogleFlood() {
   }
 
   async function fetchSignificantEvents(): Promise<void> {
-    const response = await $fetch<GoogleSignificantEventsResponse>(
+    const response = await apiFetch<GoogleSignificantEventsResponse>(
       '/api/flood-forecasting',
       {
         method: 'POST',
@@ -295,7 +295,7 @@ export function useGoogleFlood() {
     severity: GoogleFloodSeverity,
     serializedPolygonId: string,
   ): Promise<ParsedFloodPolygon | null> {
-    const kmlText = await $fetch<string>(
+    const kmlText = await apiFetch<string>(
       `/api/flood-forecasting?endpoint=serializedPolygons/${serializedPolygonId}`,
       { responseType: 'text' },
     );
@@ -326,7 +326,7 @@ export function useGoogleFlood() {
     const now = new Date();
     const start = new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString();
     const end = new Date(now.getTime() + 5 * 24 * 60 * 60 * 1000).toISOString();
-    const response = await $fetch<GoogleGaugeForecastsResponse>(
+    const response = await apiFetch<GoogleGaugeForecastsResponse>(
       '/api/flood-forecasting',
       {
         query: {

@@ -105,7 +105,25 @@ export default defineNuxtConfig({
       apiBase: '',
       apiKey: '',
     },
+    // Server-only: the API pass (server/utils/api-pass.ts). `/api/**` and
+    // `/demo-assets/**` answer only a browser that passed a Turnstile check
+    // on one of our pages. Worker secrets read at request time:
+    // NUXT_API_PASS_SECRET signs the pass, NUXT_API_PASS_TURNSTILE_SECRET is
+    // the secret key of the Turnstile widget. Unset means no pass is issued
+    // and every guarded route answers 401. `hostnames` lists where a
+    // Turnstile token may come from (NUXT_API_PASS_HOSTNAMES for a local run).
+    apiPass: {
+      secret: '',
+      turnstileSecret: '',
+      hostnames: 'mapcn-vue.geoql.in',
+    },
     public: {
+      // Site key of the Turnstile widget "mapcn-vue api pass". Public by
+      // design. NUXT_PUBLIC_TURNSTILE_SITE_KEY replaces it at build time
+      // (Cloudflare's test key for a local production build).
+      turnstileSiteKey:
+        process.env.NUXT_PUBLIC_TURNSTILE_SITE_KEY ??
+        '0x4AAAAAAGlmVai32HcmyE1L',
       // GA4 measurement ID (NUXT_PUBLIC_GTAG_ID).
       gtagId: 'G-2C6H86DE9L',
       // Plausible: script ID + self-hosted instance
@@ -138,6 +156,10 @@ export default defineNuxtConfig({
     // images at build time, no runtime regeneration needed). Saves ~1s of
     // worker bundle work and reduces peak heap by ~200MB on Cloudflare Workers.
     runtimeCacheStorage: false,
+    // Runtime image requests need a signed URL (NUXT_APP_SECRET), carry no
+    // inline HTML, and render only for this site's host. The inline-HTML
+    // option would let a request make the Worker fetch a path of its choice.
+    security: { strict: true },
   },
 
   site: {
@@ -156,7 +178,12 @@ export default defineNuxtConfig({
         // mapcn-vue is open source and WANTS to be cited/used by AI systems.
         userAgent: ['*'],
         allow: ['/'],
-        disallow: ['/api/', '/__nuxt_content/', '/__og-image__/'],
+        disallow: [
+          '/api/',
+          '/demo-assets/',
+          '/__nuxt_content/',
+          '/__og-image__/',
+        ],
         contentSignal: ['search=yes', 'ai-input=yes', 'ai-train=yes'],
       },
       {
@@ -256,7 +283,8 @@ export default defineNuxtConfig({
         'font-src': ["'self'", 'https:', 'data:'],
         'form-action': ["'self'"],
         'frame-ancestors': ["'none'"],
-        'frame-src': ["'self'"],
+        // The Turnstile check of the API pass runs in a Cloudflare frame.
+        'frame-src': ["'self'", 'https://challenges.cloudflare.com'],
         // Map sprites/glyphs + demo imagery over https; canvas exports as
         // data/blob URLs.
         'img-src': ["'self'", 'data:', 'blob:', 'https:'],
@@ -333,7 +361,7 @@ export default defineNuxtConfig({
     '/**': {
       headers: {
         'Content-Security-Policy':
-          "base-uri 'none'; connect-src 'self' https: data: blob:; font-src 'self' https: data:; form-action 'self'; frame-ancestors 'none'; frame-src 'self'; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; object-src 'none'; script-src 'self' https: 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' https: 'unsafe-inline'; worker-src 'self' blob:; upgrade-insecure-requests",
+          "base-uri 'none'; connect-src 'self' https: data: blob:; font-src 'self' https: data:; form-action 'self'; frame-ancestors 'none'; frame-src 'self' https://challenges.cloudflare.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; object-src 'none'; script-src 'self' https: 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' https: 'unsafe-inline'; worker-src 'self' blob:; upgrade-insecure-requests",
         'Permissions-Policy':
           'camera=(), display-capture=(), fullscreen=(self), geolocation=(), microphone=()',
       },
@@ -466,6 +494,20 @@ export default defineNuxtConfig({
               type: 'ratelimit',
               namespace_id: '27112026',
               simple: { limit: 300, period: 60 },
+            },
+            // Per-IP caps of the API pass (server/utils/api-pass.ts): guarded
+            // API requests, and passes bought at /api/session.
+            {
+              name: 'API_LIMITER',
+              type: 'ratelimit',
+              namespace_id: '8122026',
+              simple: { limit: 240, period: 60 },
+            },
+            {
+              name: 'API_SESSION_LIMITER',
+              type: 'ratelimit',
+              namespace_id: '8122027',
+              simple: { limit: 10, period: 60 },
             },
           ],
         },
