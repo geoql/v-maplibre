@@ -2,17 +2,14 @@ import type { Ref } from 'vue';
 import type { Map as MapLibreMap } from 'maplibre-gl';
 import { requirePeer } from '../../../utils';
 import {
+  injectDeckLayers,
   provideDeckOverlay,
   registerDeckOverlayLoader,
   type UseDeckOverlayOptions,
   type UseDeckOverlayReturn,
 } from './deckOverlayContext';
 
-export {
-  DeckLayersKey,
-  DeckOverlayKey,
-  useDeckLayers,
-} from './deckOverlayContext';
+export { DeckLayersKey, DeckOverlayKey } from './deckOverlayContext';
 
 const loadMapboxOverlay = () =>
   requirePeer(
@@ -36,4 +33,15 @@ export function useDeckOverlay(
 ): UseDeckOverlayReturn {
   registerDeckOverlayLoader(loadMapboxOverlay);
   return provideDeckOverlay(map, options);
+}
+
+/**
+ * Returns the deck.gl layer registry of the surrounding `VMap`, to add layers
+ * that you construct yourself. Registers the `@deck.gl/mapbox` loader, so the
+ * overlay is created for these layers when the map has no `VLayerDeckgl*`
+ * component.
+ */
+export function useDeckLayers(): ReturnType<typeof injectDeckLayers> {
+  registerDeckOverlayLoader(loadMapboxOverlay);
+  return injectDeckLayers();
 }
