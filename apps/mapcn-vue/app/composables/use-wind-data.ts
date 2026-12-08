@@ -1,5 +1,6 @@
 import type { WindDataPoint, ColorStop } from '@geoql/v-maplibre/wind';
 import { createWindDataFromOpenWeatherMap } from 'maplibre-gl-wind';
+import type { WindGridResponse } from '~/types/wind';
 
 /** The code sample that the example page shows. */
 const CODE_EXAMPLE = `<script setup lang="ts">
@@ -66,7 +67,6 @@ const CODE_EXAMPLE = `<script setup lang="ts">
               </template>`;
 
 export function useWindData() {
-  const config = useRuntimeConfig();
   const isLoading = ref(true);
   const error = ref<string | null>(null);
   const windData = ref<WindDataPoint[]>([]);
@@ -84,39 +84,21 @@ export function useWindData() {
     [1.0, [213, 62, 79, 255]],
   ];
 
-  function generateGridPoints(): Array<{ lat: number; lon: number }> {
-    const points: Array<{ lat: number; lon: number }> = [];
-    const latStep = 20;
-    const lonStep = 30;
-
-    for (let lat = -60; lat <= 60; lat += latStep) {
-      for (let lon = -180; lon < 180; lon += lonStep) {
-        points.push({ lat, lon });
-      }
-    }
-    return points;
-  }
-
+  // The server keeps the weather of a fixed grid of points and refreshes it
+  // on a schedule (/api/weather). The page makes one call, and the key of the
+  // weather service stays on the server.
   async function fetchWindData(): Promise<void> {
     try {
       isLoading.value = true;
       error.value = null;
 
-      const gridPoints = generateGridPoints();
-      const apiKey = config.public.openweathermapApiKey;
-      const baseUrl = 'https://api.openweathermap.org/data/2.5/weather';
-
-      const responses = await Promise.all(
-        gridPoints.map(async ({ lat, lon }) => {
-          const url = `${baseUrl}?lat=${lat}&lon=${lon}&appid=${apiKey}`;
-          const response = await fetch(url);
-          return response.json();
-        }),
+      const { points, updatedAt } = await apiFetch<WindGridResponse>(
+        '/api/weather',
+        { query: { grid: 'wind' } },
       );
 
-      const data = createWindDataFromOpenWeatherMap(responses);
-      windData.value = data;
-      lastUpdated.value = new Date();
+      windData.value = createWindDataFromOpenWeatherMap(points);
+      lastUpdated.value = updatedAt === null ? null : new Date(updatedAt);
       isLoading.value = false;
     } catch (err) {
       error.value =

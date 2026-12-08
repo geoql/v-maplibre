@@ -1,10 +1,7 @@
 import type { CustomLayerInterface } from 'maplibre-gl';
 
-export interface WeatherPoint {
-  lat: number;
-  lon: number;
-  val: number;
-}
+/** `/api/weather?grid=temperature`. */
+export type { TemperatureGridResponse } from '~~/server/types/weather';
 
 /** Props of `examples/interpolate-heatmap/MapContainer.vue`. */
 export interface InterpolateHeatmapMapContainerProps {
