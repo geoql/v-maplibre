@@ -69,3 +69,53 @@ export interface OceanMapContainerProps {
 
 /** Props of `examples/ocean/Layers.vue`. */
 export type OceanLayersProps = OceanMapContainerProps;
+
+/** Props of `examples/ocean/LayerToggles.vue`. */
+export interface OceanLayerTogglesProps {
+  showSst: boolean;
+  showCurrents: boolean;
+}
+
+/** Events of `examples/ocean/LayerToggles.vue`. */
+export interface OceanLayerTogglesEmits {
+  'update:showSst': [value: boolean];
+  'update:showCurrents': [value: boolean];
+}
+
+/** Props of `examples/ocean/OpacityControls.vue`. */
+export interface OceanOpacityControlsProps {
+  showSst: boolean;
+  showCurrents: boolean;
+  sstOpacity: number;
+  currentDensity: number;
+}
+
+/** Events of `examples/ocean/OpacityControls.vue`. */
+export interface OceanOpacityControlsEmits {
+  'update:sstOpacity': [value: number];
+  'update:currentDensity': [value: number];
+}
+
+/** Props of `examples/ocean/PlaybackControls.vue`. */
+export interface OceanPlaybackControlsProps {
+  isPlaying: boolean;
+  currentSpeed: number;
+}
+
+/** Events of `examples/ocean/PlaybackControls.vue`. */
+export interface OceanPlaybackControlsEmits {
+  play: [];
+  pause: [];
+  reset: [];
+  'update:currentSpeed': [value: number];
+}
+
+/** Props of `examples/ocean/StatsGrid.vue`. */
+export interface OceanStatsGridProps {
+  stats: OceanStats;
+}
+
+/** Props of `examples/ocean/ThermalLegend.vue`. */
+export interface OceanThermalLegendProps {
+  showSst: boolean;
+}

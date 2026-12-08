@@ -89,3 +89,39 @@ export interface BattlefieldMapContainerProps {
   currentTime: number;
   positions: BattlefieldPosition[];
 }
+
+/** Props of `examples/battlefield/MissionTimeline.vue`. */
+export interface BattlefieldMissionTimelineProps {
+  missionPhases: MissionPhaseInfo[];
+  currentPhase: MissionPhaseInfo;
+  progress: number;
+}
+
+/** Events of `examples/battlefield/MissionTimeline.vue`. */
+export interface BattlefieldMissionTimelineEmits {
+  seek: [pct: number];
+}
+
+/** Props of `examples/battlefield/PlaybackControls.vue`. */
+export interface BattlefieldPlaybackControlsProps {
+  isPlaying: boolean;
+  speed: number;
+}
+
+/** Events of `examples/battlefield/PlaybackControls.vue`. */
+export interface BattlefieldPlaybackControlsEmits {
+  play: [];
+  pause: [];
+  reset: [];
+  setSpeed: [speed: number];
+}
+
+/** Props of `examples/battlefield/UnitFilters.vue`. */
+export interface BattlefieldUnitFiltersProps {
+  activeUnitTypes: Set<MilitaryUnitType>;
+}
+
+/** Events of `examples/battlefield/UnitFilters.vue`. */
+export interface BattlefieldUnitFiltersEmits {
+  toggleUnit: [type: MilitaryUnitType];
+}

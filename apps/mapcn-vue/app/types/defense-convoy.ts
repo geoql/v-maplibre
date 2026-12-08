@@ -104,3 +104,28 @@ export interface ConvoyMapContainerProps {
 
 /** Props of `examples/convoy/Layers.vue`. */
 export type ConvoyLayersProps = ConvoyMapContainerProps;
+
+/** Props of `examples/convoy/UnitList.vue`. */
+export interface ConvoyUnitListProps {
+  convoys: ConvoyUnit[];
+  selectedConvoyId: string | null;
+}
+
+/** Events of `examples/convoy/UnitList.vue`. */
+export interface ConvoyUnitListEmits {
+  selectConvoy: [convoyId: string];
+}
+
+/** Props of `examples/convoy/PlaybackControls.vue`. */
+export interface ConvoyPlaybackControlsProps {
+  isPlaying: boolean;
+  speed: number;
+}
+
+/** Events of `examples/convoy/PlaybackControls.vue`. */
+export interface ConvoyPlaybackControlsEmits {
+  play: [];
+  pause: [];
+  reset: [];
+  setSpeed: [speed: number];
+}

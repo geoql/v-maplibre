@@ -102,3 +102,32 @@ export interface AisGlobeLayersProps extends AisGlobeMapContainerProps {
 export interface AisGlobeMapEnhancerProps {
   map: MaplibreMap | null;
 }
+
+/** Props of `examples/ais-globe/VesselTypeList.vue`. */
+export interface AisGlobeVesselTypeListProps {
+  activeVesselTypes: Set<VesselType>;
+}
+
+/** Events of `examples/ais-globe/VesselTypeList.vue`. */
+export interface AisGlobeVesselTypeListEmits {
+  toggleVesselType: [type: VesselType];
+}
+
+/** Props of `examples/ais-globe/PlaybackControls.vue`. */
+export interface AisGlobePlaybackControlsProps {
+  isPlaying: boolean;
+  speed: number;
+}
+
+/** Events of `examples/ais-globe/PlaybackControls.vue`. */
+export interface AisGlobePlaybackControlsEmits {
+  play: [];
+  pause: [];
+  reset: [];
+  setSpeed: [speed: number];
+}
+
+/** Props of `examples/ais-globe/StatsGrid.vue`. */
+export interface AisGlobeStatsGridProps {
+  stats: MaritimeAisStats;
+}

@@ -105,3 +105,27 @@ export type BorderSurveillanceLayersProps = Omit<
 export interface BorderSurveillanceAlertBannerProps {
   activeAlerts: number;
 }
+
+/** Props of `examples/border-surveillance/LayerList.vue`. */
+export interface BorderSurveillanceLayerListProps {
+  visibleLayers: Set<BorderLayerName>;
+  cameraCount: number;
+}
+
+/** Events of `examples/border-surveillance/LayerList.vue`. */
+export interface BorderSurveillanceLayerListEmits {
+  toggleLayer: [layer: BorderLayerName];
+}
+
+/** Props of `examples/border-surveillance/PatrolControls.vue`. */
+export interface BorderSurveillancePatrolControlsProps {
+  isPlaying: boolean;
+  speed: number;
+}
+
+/** Events of `examples/border-surveillance/PatrolControls.vue`. */
+export interface BorderSurveillancePatrolControlsEmits {
+  play: [];
+  pause: [];
+  setSpeed: [speed: number];
+}
