@@ -21,6 +21,7 @@ import {
   isEdgeChallenge,
   isPassChallenge,
   isPassRefusal,
+  turnstileOptions,
 } from '../../app/utils/api-pass';
 import type {
   ApiGuardRequest,
@@ -729,6 +730,38 @@ describe('fetchWithPass', () => {
     const { log, call, pass } = harness(true, true, [offline, 'data']);
     await expect(fetchWithPass(call, pass)).rejects.toBe(offline);
     expect(log).toEqual(['ensure', 'call']);
+  });
+});
+
+describe('turnstileOptions', () => {
+  it('asks for one check that Turnstile does not repeat by itself', () => {
+    // The page removes the widget after the first answer. With the default
+    // `retry: 'auto'` Turnstile resets that widget 8 seconds after a failed
+    // check and throws "Nothing to reset found for provided container".
+    const options = turnstileOptions('site-key', () => {});
+    expect(options.retry).toBe('never');
+    expect(options['refresh-expired']).toBe('never');
+    expect(options.execution).toBe('execute');
+    expect(options.sitekey).toBe('site-key');
+    expect(options.action).toBe('api-pass');
+    // `size` has no "invisible" value: the widget type decides that.
+    expect('size' in options).toBe(false);
+  });
+
+  it('settles with the token, or with the failure and tells Turnstile it is handled', () => {
+    const outcomes: unknown[] = [];
+    const options = turnstileOptions('site-key', (o) => outcomes.push(o));
+    options.callback('a-token');
+    // A true answer tells Turnstile that the page handled the error.
+    expect(options['error-callback']('110200')).toBe(true);
+    options['timeout-callback']();
+    options['unsupported-callback']();
+    expect(outcomes).toEqual([
+      { token: 'a-token' },
+      { failure: 'challenge' },
+      { failure: 'challenge' },
+      { failure: 'challenge' },
+    ]);
   });
 });
 

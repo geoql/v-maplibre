@@ -10,6 +10,7 @@ import type {
   ApiPassFailure,
   ApiPassKeeper,
   TurnstileApi,
+  TurnstileOptions,
   TurnstileOutcome,
 } from '~/types/api-pass';
 
@@ -43,6 +44,36 @@ function loadTurnstile(): Promise<TurnstileApi | null> {
     document.head.append(tag);
   });
   return script;
+}
+
+/**
+ * The options of the one check. The widget is of the Invisible type (set
+ * where the widget is made), so it shows nothing; `size` has no "invisible"
+ * value. Turnstile must not repeat the check by itself: the page removes the
+ * widget after the first answer, and a retry on a removed widget throws
+ * "Nothing to reset found for provided container". The next API call runs a
+ * new check.
+ */
+export function turnstileOptions(
+  siteKey: string,
+  settle: (outcome: TurnstileOutcome) => void,
+): TurnstileOptions {
+  const failed = (): boolean => {
+    settle({ failure: 'challenge' });
+    return true;
+  };
+  return {
+    sitekey: siteKey,
+    action: API_PASS_ACTION,
+    execution: 'execute',
+    retry: 'never',
+    'refresh-expired': 'never',
+    'response-field': false,
+    callback: (token) => settle({ token }),
+    'error-callback': failed,
+    'timeout-callback': failed,
+    'unsupported-callback': failed,
+  };
 }
 
 /**
@@ -80,17 +111,7 @@ export async function turnstileAttempt(
       Math.max(0, waitMs - (Date.now() - started)),
     );
     try {
-      widget = api.render(host, {
-        sitekey: siteKey,
-        action: API_PASS_ACTION,
-        // The widget is of the Invisible type (set where the widget is
-        // made), so it shows nothing; `size` has no "invisible" value.
-        execution: 'execute',
-        'response-field': false,
-        callback: (token) => done({ token }),
-        'error-callback': () => done({ failure: 'challenge' }),
-        'timeout-callback': () => done({ failure: 'challenge' }),
-      });
+      widget = api.render(host, turnstileOptions(siteKey, done));
       api.execute(widget);
     } catch {
       // Turnstile throws on a browser it does not support.
