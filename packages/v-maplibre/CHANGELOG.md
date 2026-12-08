@@ -1,5 +1,18 @@
 # Changelog
 
+## [4.2.0](https://github.com/geoql/v-maplibre/compare/v4.1.0...v4.2.0) (2026-12-08)
+
+
+### Features
+
+* **v-maplibre:** add VLayerMaplibreCustom for MapLibre custom layers ([#228](https://github.com/geoql/v-maplibre/issues/228)) ([7700b42](https://github.com/geoql/v-maplibre/commit/7700b4241a9e3e8f961d4f966eebc41272527239))
+
+
+### Bug Fixes
+
+* **v-maplibre:** honour before on vector and raster layers with no layout ([#232](https://github.com/geoql/v-maplibre/issues/232)) ([7f30be2](https://github.com/geoql/v-maplibre/commit/7f30be2f5dea3f800a598e413960e598919aede9))
+* **v-maplibre:** put the map panel sheet under the map, not over it ([#230](https://github.com/geoql/v-maplibre/issues/230)) ([8dfa907](https://github.com/geoql/v-maplibre/commit/8dfa90743c670a640b2084c85b69b5cae38342ba))
+
 ## [4.1.0](https://github.com/geoql/v-maplibre/compare/v4.0.2...v4.1.0) (2026-12-07)
 
 
