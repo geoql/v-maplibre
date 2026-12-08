@@ -40,7 +40,9 @@
        * layer that the style itself brings (place names, road names, icons)
        * and `true` shows them again as the style has them. A symbol layer
        * that a component adds is not a basemap label and is not changed.
-       * Reactive, and applied again after `map.setStyle()`.
+       * Reactive, and applied again after `map.setStyle()`. A raster
+       * basemap has its labels in the tile images: the prop cannot hide
+       * them and does nothing there.
        */
       basemapLabels?: boolean;
     }>(),

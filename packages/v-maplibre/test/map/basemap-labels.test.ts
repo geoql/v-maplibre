@@ -212,6 +212,35 @@ describe('useBasemapLabels', () => {
     expect(map.visibility('place-labels')).toBe('none');
   });
 
+  it('does nothing on a raster basemap: its labels are pixels of the tiles', async () => {
+    const map = new LabelMap();
+    const { visible } = host(map, true);
+    await nextTick();
+    map.loadStyle([
+      { id: 'background', type: 'background' },
+      { id: 'satellite', type: 'raster' },
+    ]);
+
+    visible.value = false;
+    await nextTick();
+
+    expect(map.calls).toEqual([]);
+    expect(map.visibility('satellite')).toBe('visible');
+  });
+
+  it('hides the vector labels over a raster basemap (a hybrid style)', async () => {
+    const map = new LabelMap();
+    host(map, false);
+    await nextTick();
+    map.loadStyle([
+      { id: 'satellite', type: 'raster' },
+      { id: 'road-names', type: 'symbol' },
+    ]);
+
+    expect(map.visibility('road-names')).toBe('none');
+    expect(map.visibility('satellite')).toBe('visible');
+  });
+
   it('stops listening to the map when the component unmounts', async () => {
     const map = new LabelMap();
     const { wrapper } = host(map, false);
