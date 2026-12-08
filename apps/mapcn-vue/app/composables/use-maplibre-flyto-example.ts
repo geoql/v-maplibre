@@ -35,11 +35,11 @@ const CITIES: CityLocation[] = [
 ];
 
 const CODE_EXAMPLE = `<script setup lang="ts">
-                    import { ref } from 'vue';
+                    import { shallowRef } from 'vue';
                     import type { Map } from 'maplibre-gl';
                     import { VMap, VControlNavigation, VMarker } from '@geoql/v-maplibre';
 
-                    const mapRef = ref<Map | null>(null);
+                    const mapRef = shallowRef<Map | null>(null);
                     const cities = [
                     { name: 'New York', coordinates: [-74.006, 40.7128], zoom: 12 },
                     { name: 'Paris', coordinates: [2.3522, 48.8566], zoom: 13, pitch: 45, bearing: 30 },
@@ -84,7 +84,7 @@ const CODE_EXAMPLE = `<script setup lang="ts">
                   </template>`;
 
 export function useMaplibreFlytoExample() {
-  const mapRef = ref<MaplibreMap | null>(null);
+  const mapRef = shallowRef<MaplibreMap | null>(null);
   const currentCity = ref<CityLocation>(NEW_YORK);
   const animationType = ref<FlytoAnimationType>('flyTo');
   const duration = ref(2000);

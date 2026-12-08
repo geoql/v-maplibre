@@ -16,7 +16,7 @@
   });
 
   const mapId = useId();
-  const mapRef = ref<MaplibreMap | null>(null);
+  const mapRef = shallowRef<MaplibreMap | null>(null);
 
   const mapOptions = computed(() => ({
     container: `layer-switcher-map-${mapId}`,

@@ -184,7 +184,7 @@ const CODE_EXAMPLE = `<script setup lang="ts">
 export function useProximityExample() {
   const { mapStyle } = useMapStyle();
   const mapId = useId();
-  const mapRef = ref<MaplibreMap | null>(null);
+  const mapRef = shallowRef<MaplibreMap | null>(null);
   const mapLoaded = ref(false);
   const distancesLoading = ref(false);
   const distancesError = ref<string | null>(null);

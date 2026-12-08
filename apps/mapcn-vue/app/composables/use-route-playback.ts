@@ -25,7 +25,7 @@ const LEGEND_ITEMS: CategoryLegendItem[] = [
 export function useRoutePlayback() {
   const { mapStyle } = useRouteUtils();
   const mapId = useId();
-  const mapRef = ref<MaplibreMap | null>(null);
+  const mapRef = shallowRef<MaplibreMap | null>(null);
   const mapLoaded = ref(false);
   const routeLoading = ref(false);
 

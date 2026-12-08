@@ -560,6 +560,10 @@ All dependency versions are managed centrally via **pnpm workspace catalogs** in
 2. Reference it here as `"catalog:app:mapcn-vue"`
 3. Use `workspace:*` only for internal monorepo packages (e.g., `@geoql/v-maplibre`)
 
+### Rule #17: A Map Library Object Lives in a `shallowRef`
+
+An object of a map library — a MapLibre `Map`, `Marker` or `Popup`, a deck.gl object, a Terra Draw instance, a three.js renderer — is held in a `shallowRef`, never in a deep `ref`, in real code and in the code samples a page shows. A deep `ref` makes `.value` a Vue proxy: every method call pays for the proxy, and the library throws when it froze an object. The unit test `tests/unit/no-deep-map-refs.test.ts` fails on a deep `ref` that holds one.
+
 ---
 
 ## Tech Stack & Architecture

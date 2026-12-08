@@ -15,7 +15,7 @@ const TERRARIUM_TILES =
 
 export function useBattlefieldMap(props: BattlefieldMapContainerProps) {
   const mapId = useId();
-  const mapInstance = ref<MapLibreMap | null>(null);
+  const mapInstance = shallowRef<MapLibreMap | null>(null);
   const elevationTick = ref(0);
   let refreshTimer: ReturnType<typeof setTimeout> | null = null;
 

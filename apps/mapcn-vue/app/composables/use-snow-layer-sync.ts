@@ -1,10 +1,10 @@
 import type { Map as MaplibreMap } from 'maplibre-gl';
 import type { MaplibreSnowLayer } from '@geoql/maplibre-gl-snow';
-import type { Ref } from 'vue';
+import type { ShallowRef } from 'vue';
 
 export function useSnowLayerSync(
-  mapRef: Ref<MaplibreMap | null>,
-  snowLayer: Ref<MaplibreSnowLayer | null>,
+  mapRef: ShallowRef<MaplibreMap | null>,
+  snowLayer: ShallowRef<MaplibreSnowLayer | null>,
 ) {
   // Continuous: update flake size only (cheap, no particle rebuild)
   function updateSize(): void {

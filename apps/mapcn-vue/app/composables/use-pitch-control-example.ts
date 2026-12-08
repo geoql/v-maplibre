@@ -2,11 +2,11 @@ import type { Map as MaplibreMap, SkySpecification } from 'maplibre-gl';
 
 /** The code sample that the example page shows. */
 const CODE_EXAMPLE = `<script setup lang="ts">
-                  import { ref } from 'vue';
+                  import { ref, shallowRef } from 'vue';
                   import type { Map } from 'maplibre-gl';
                   import { VMap, VControlNavigation } from '@geoql/v-maplibre';
 
-                  const mapRef = ref<Map | null>(null);
+                  const mapRef = shallowRef<Map | null>(null);
                   const pitch = ref(45);
                   const bearing = ref(0);
 
@@ -54,7 +54,7 @@ const CODE_EXAMPLE = `<script setup lang="ts">
 export function usePitchControlExample() {
   const { mapStyle, colorMode } = useMapStyle();
   const mapId = useId();
-  const mapRef = ref<MaplibreMap | null>(null);
+  const mapRef = shallowRef<MaplibreMap | null>(null);
 
   const pitch = ref(45);
   const bearing = ref(0);

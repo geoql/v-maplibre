@@ -2,7 +2,7 @@ import type { Map, GeoJSONSource, LngLatLike } from 'maplibre-gl';
 
 /** The code sample that the example page shows. */
 const CODE_EXAMPLE = `<script setup lang="ts">
-                  import { ref } from 'vue';
+                  import { ref, shallowRef } from 'vue';
                   import { VMap, VLayerMaplibreCluster, VControlNavigation, VPopup } from '@geoql/v-maplibre';
                   import type { Map, GeoJSONSource, LngLatLike } from 'maplibre-gl';
 
@@ -14,7 +14,7 @@ const CODE_EXAMPLE = `<script setup lang="ts">
 
                   const pointsData = { type: 'FeatureCollection', features: [...] };
 
-                  const mapRef = ref<Map | null>(null);
+                  const mapRef = shallowRef<Map | null>(null);
                   const showPopup = ref(false);
                   const popupCoordinates = ref<LngLatLike>([-74.006, 40.7128]);
                   const popupContent = ref<{ id: number } | null>(null);
@@ -66,7 +66,7 @@ const CODE_EXAMPLE = `<script setup lang="ts">
                 </template>`;
 
 export function useClusterData() {
-  const mapRef = ref<Map | null>(null);
+  const mapRef = shallowRef<Map | null>(null);
   const showPopup = ref(false);
   const popupCoordinates = ref<LngLatLike>([-74.006, 40.7128]);
   const popupContent = ref<{ id: number } | null>(null);
