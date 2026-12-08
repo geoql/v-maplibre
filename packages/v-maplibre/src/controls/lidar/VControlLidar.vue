@@ -7,9 +7,10 @@
    * Install with:
    * `pnpm add maplibre-gl-lidar`
    */
-  import { onMounted, onUnmounted, ref, watch } from 'vue';
+  import { onMounted, onUnmounted, shallowRef, watch } from 'vue';
   import type { IControl } from 'maplibre-gl';
   import { MapKey, injectStrict, requirePeer } from '../../utils';
+  import { isAbortError } from './abort';
   import { lidarControlEvents as events } from './events';
   import type {
     ControlPosition,
@@ -124,7 +125,10 @@
     clearPinnedRegion: (id: string) => void;
   }
 
-  const control = ref<LidarControlInstance | null>(null);
+  // Shallow: a deep ref would run MapLibre and the control's own methods on a
+  // Vue proxy of the control, which wraps every object the control keeps.
+  // deck.gl freezes some of them, and a read through the proxy then throws.
+  const control = shallowRef<LidarControlInstance | null>(null);
 
   onMounted(async () => {
     await addControl();
@@ -165,8 +169,7 @@
       // cancellation (the map unmounted), not a failure, so it is ignored.
       // Real load errors still reject and still fire `loaderror`.
       control.value.loadPointCloud(props.defaultUrl).catch((error: unknown) => {
-        if (error instanceof DOMException && error.name === 'AbortError')
-          return;
+        if (isAbortError(error)) return;
         throw error;
       });
     }

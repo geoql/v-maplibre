@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vite-plus/test';
-import { mount } from '@vue/test-utils';
+import { flushPromises, mount } from '@vue/test-utils';
+import { isReactive } from 'vue';
 import VMarker from '../../src/markers/VMarker.vue';
 import VMap from '../../src/map/VMap.vue';
 import { defaultMapOptions } from '../setup';
@@ -9,6 +10,26 @@ describe('VMarker', () => {
     const container = document.createElement('div');
     container.id = 'map';
     document.body.appendChild(container);
+  });
+
+  // A deep ref gives a Vue proxy of the marker. MapLibre would then run on
+  // the proxy, and a consumer of `added` would get the proxy too.
+  it('emits the marker itself, not a Vue proxy of it', async () => {
+    const wrapper = mount(VMap, {
+      props: { options: defaultMapOptions },
+      slots: {
+        default: {
+          template: '<VMarker :coordinates="[0, 0]" />',
+          components: { VMarker },
+        },
+      },
+    });
+    await flushPromises();
+
+    const added = wrapper.findComponent(VMarker).emitted('added');
+    expect(added).toHaveLength(1);
+    const [payload] = added![0] as [{ marker: object }];
+    expect(isReactive(payload.marker)).toBe(false);
   });
 
   it('renders correctly within VMap', () => {

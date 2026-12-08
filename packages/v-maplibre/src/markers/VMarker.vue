@@ -1,6 +1,12 @@
 <script setup lang="ts">
-  import type { Ref } from 'vue';
-  import { ref, watch, onMounted, onBeforeUnmount, useSlots } from 'vue';
+  import {
+    ref,
+    shallowRef,
+    watch,
+    onMounted,
+    onBeforeUnmount,
+    useSlots,
+  } from 'vue';
   import type {
     LngLatLike,
     MarkerOptions,
@@ -67,7 +73,9 @@
   ]);
 
   const map = injectStrict(MapKey);
-  const marker: Ref<Marker | null> = ref(null);
+  // Shallow: a deep ref would hand MapLibre, the popup and the `added` event
+  // a Vue proxy of the marker.
+  const marker = shallowRef<Marker | null>(null);
   const loaded = ref(true);
   const isMarkerAvailable = ref(false);
   const slotRef = ref<HTMLElement | null>(null);

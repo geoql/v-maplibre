@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vite-plus/test';
 import { mount, flushPromises } from '@vue/test-utils';
-import { shallowRef } from 'vue';
+import { isReactive, shallowRef } from 'vue';
 import VControlLidar from '../../src/controls/lidar/VControlLidar.vue';
 import { MapKey } from '../../src/utils/symbols';
 import { MockMap } from '../setup';
@@ -32,12 +32,19 @@ vi.mock('maplibre-gl-lidar', () => ({ LidarControl: MockLidarControl }));
 
 const mountLidar = async (props: Record<string, unknown> = {}) => {
   const map = new MockMap({ container: document.createElement('div') });
+  const addControl = vi.spyOn(map, 'addControl');
+  const removeControl = vi.spyOn(map, 'removeControl');
   const wrapper = mount(VControlLidar, {
     props,
     global: { provide: { [MapKey as symbol]: shallowRef(map) } },
   });
   await flushPromises();
-  return { wrapper, control: MockLidarControl.lastInstance! };
+  return {
+    wrapper,
+    control: MockLidarControl.lastInstance!,
+    addControl,
+    removeControl,
+  };
 };
 
 describe('VControlLidar', () => {
@@ -71,8 +78,33 @@ describe('VControlLidar', () => {
       'AbortError',
     );
     expect(() => handler!(abort)).not.toThrow();
+    // maplibre-gl-lidar 0.22 rejects with a plain Error that has the name
+    // AbortError, not with a DOMException.
+    const removed = Object.assign(
+      new Error('Point cloud load aborted: control was removed'),
+      { name: 'AbortError' },
+    );
+    expect(() => handler!(removed)).not.toThrow();
     const failure = new Error('404');
     expect(() => handler!(failure)).toThrow(failure);
+  });
+
+  // A deep ref gives a Vue proxy of the control. MapLibre and the control's
+  // own methods would then run on the proxy, which wraps every object the
+  // control keeps. deck.gl freezes some of them, and a read through the proxy
+  // throws "'get' on proxy: property 'rgb' is a read-only and
+  // non-configurable data property".
+  it('gives MapLibre the control itself, not a Vue proxy of it', async () => {
+    const { wrapper, control, addControl, removeControl } = await mountLidar({
+      defaultUrl: 'https://x/a.copc.laz',
+    });
+
+    expect(addControl.mock.calls[0]?.[0]).toBe(control);
+    expect(control.loadPointCloud.mock.contexts[0]).toBe(control);
+    expect(isReactive(wrapper.vm.getControl())).toBe(false);
+
+    wrapper.unmount();
+    expect(removeControl.mock.calls[0]?.[0]).toBe(control);
   });
 
   it('re-emits pointclick with the picked point', async () => {
