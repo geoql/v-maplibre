@@ -68,6 +68,19 @@ class MockMap {
     return this;
   }
 
+  /** Runs the listeners of an event, as MapLibre does when it fires it. */
+  fire(event: string) {
+    for (const callback of [...(this._listeners.get(event) ?? [])]) callback();
+    return this;
+  }
+
+  /** The layers set with `_setLayer`, in the shape of `map.getStyle()`. */
+  getStyle() {
+    return {
+      layers: [...this._layers].map(([id, layer]) => ({ id, ...layer })),
+    };
+  }
+
   addControl(_control: unknown, _position?: string) {
     return this;
   }

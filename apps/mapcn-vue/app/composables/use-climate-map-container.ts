@@ -19,9 +19,6 @@ export function useClimateMapContainer(
   props: ClimateMapContainerProps,
   emit: ClimateMapContainerEmit,
 ) {
-  const mapRef = shallowRef<MaplibreMap | null>(null);
-  const basemapSymbolLayerIds: string[] = [];
-
   // Stable source/layer specs — memoized so the library's deep source watcher
   // (which runs JSON.stringify on the 11MB FeatureCollection) does NOT fire on
   // every parent re-render. These only change when their real deps change.
@@ -61,17 +58,7 @@ export function useClimateMapContainer(
   };
 
   function handleMapLoad(map: MaplibreMap): void {
-    mapRef.value = map;
     emit('mapLoad', map);
-
-    // Collect basemap symbol layer IDs
-    basemapSymbolLayerIds.length = 0;
-    basemapSymbolLayerIds.push(
-      ...map
-        .getStyle()
-        .layers.filter((l) => l.type === 'symbol')
-        .map((l) => l.id),
-    );
 
     // Wire click on zones-fill
     map.on('click', 'zones-fill', (e) => {
@@ -176,20 +163,6 @@ export function useClimateMapContainer(
   onBeforeUnmount(() => {
     emit('mapUnload');
   });
-
-  watch(
-    () => props.selectedIso,
-    (iso) => {
-      const map = mapRef.value;
-      if (!map || !basemapSymbolLayerIds.length) return;
-      const visibility = iso ? 'none' : 'visible';
-      for (const id of basemapSymbolLayerIds) {
-        if (map.getLayer(id)) {
-          map.setLayoutProperty(id, 'visibility', visibility);
-        }
-      }
-    },
-  );
 
   return {
     fillSourceSpec,

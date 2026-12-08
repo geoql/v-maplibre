@@ -150,6 +150,14 @@ import type { RoutePoint, MapState } from '~/types/map';
 </template>
 ```
 
+**No direct style calls.** An example does not call `map.setLayoutProperty`,
+`setPaintProperty`, `addSource`, `removeSource`, `map.addLayer` or
+`map.removeLayer`. A direct call is lost after `map.setStyle()` and can run
+before the style is parsed. Use a layer component and its props. To hide the
+labels of the basemap (every `symbol` layer of the style), bind
+`:basemap-labels="false"` on `<VMap>`. Guard:
+`tests/unit/no-raw-map-style-calls.test.ts`.
+
 ### Rule #2b: deck.gl Layers — Declarative Wrappers ONLY
 
 **NEVER hand-roll deck.gl layer management in example components.** The library ships a declarative Vue wrapper for every deck.gl layer. Use them.

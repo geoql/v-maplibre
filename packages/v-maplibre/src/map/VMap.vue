@@ -12,6 +12,7 @@
   import { MapKey, PMTileProtocolKey } from '../utils/symbols';
   import { installMaplibreWorkerUrl } from '../utils/maplibre-worker-url';
   import { provideDeckOverlay } from '../layers/deckgl/_shared/deckOverlayContext';
+  import { useBasemapLabels } from './useBasemapLabels';
 
   const props = withDefaults(
     defineProps<{
@@ -34,6 +35,14 @@
        * Takes precedence over `options.dragRotate`.
        */
       dragRotate?: boolean | DragRotateOptions;
+      /**
+       * Whether the labels of the basemap show. `false` hides every `symbol`
+       * layer that the style itself brings (place names, road names, icons)
+       * and `true` shows them again as the style has them. A symbol layer
+       * that a component adds is not a basemap label and is not changed.
+       * Reactive, and applied again after `map.setStyle()`.
+       */
+      basemapLabels?: boolean;
     }>(),
     {
       options: () => ({ container: 'map' }) as MapOptions,
@@ -42,6 +51,7 @@
       deckUseDevicePixels: true,
       globalState: undefined,
       dragRotate: undefined,
+      basemapLabels: true,
     },
   );
   const emit = defineEmits(['loaded', ...mapEvents]);
@@ -68,6 +78,10 @@
     globe: props.projection === 'globe',
     useDevicePixels: props.deckUseDevicePixels,
   });
+
+  // Bound here, before any child component, so its `style.load` listener
+  // sees the layers of the style and none that a child adds.
+  useBasemapLabels(map, () => props.basemapLabels);
 
   // MapLibre v6 removed `map.transform` (internal at `map._camera.transform`
   // until 6.18, gone in 6.19), but @deck.gl/mapbox (incl. 9.4 alpha) still
