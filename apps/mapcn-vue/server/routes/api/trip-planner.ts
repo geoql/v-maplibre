@@ -277,13 +277,10 @@ function calculateBudget(daysCount: number): string {
 }
 
 export default defineEdgeCachedHandler(
-  async (event) => {
-    const query = getQuery(event);
-    const waypointsParam = query.waypoints as string | undefined;
-
-    const waypoints: Waypoint[] = waypointsParam
-      ? JSON.parse(waypointsParam)
-      : DEFAULT_WAYPOINTS;
+  async () => {
+    // The route is fixed: a list of places from the request would be one
+    // Overpass lookup for each place, with no bound.
+    const waypoints: Waypoint[] = DEFAULT_WAYPOINTS;
 
     const days: DayPlan[] = [];
     const routeWaypoints: [number, number][] = [];

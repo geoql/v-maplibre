@@ -87,6 +87,7 @@
     "@types/better-sqlite3": "catalog:app:mapcn-vue",
     "@types/geojson": "catalog:app:mapcn-vue",
     "better-sqlite3": "catalog:app:mapcn-vue",
+    "h3": "catalog:app:mapcn-vue",
     "tailwindcss": "catalog:app:mapcn-vue",
     "typescript": "catalog:default",
     "vite-plus": "catalog:",

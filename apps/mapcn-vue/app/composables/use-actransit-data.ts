@@ -253,20 +253,21 @@ export function useActransitData() {
     error.value = null;
 
     try {
-      const [busResponse, historyResponse, stopsResponse] = await Promise.all([
-        fetch(`${API_BASE}/bus_locations`),
-        fetch(`${API_BASE}/bus_locations_history`),
-        fetch(`${API_BASE}/route_stop_predictions`),
+      const [busData, historyData, stopsData] = await Promise.all([
+        apiFetch<ACTransitBusData[]>(`${API_BASE}/bus_locations`).catch(() => {
+          throw new Error('Failed to fetch bus locations');
+        }),
+        apiFetch<ACTransitBusData[][]>(
+          `${API_BASE}/bus_locations_history`,
+        ).catch(() => {
+          throw new Error('Failed to fetch bus history');
+        }),
+        apiFetch<ACTransitRouteStopPrediction[]>(
+          `${API_BASE}/route_stop_predictions`,
+        ).catch(() => {
+          throw new Error('Failed to fetch stops');
+        }),
       ]);
-
-      if (!busResponse.ok) throw new Error('Failed to fetch bus locations');
-      if (!historyResponse.ok) throw new Error('Failed to fetch bus history');
-      if (!stopsResponse.ok) throw new Error('Failed to fetch stops');
-
-      const busData: ACTransitBusData[] = await busResponse.json();
-      const historyData: ACTransitBusData[][] = await historyResponse.json();
-      const stopsData: ACTransitRouteStopPrediction[] =
-        await stopsResponse.json();
 
       buses.value = convertBusDataToFeatures(busData);
       trails.value = buildTrailsFromHistory(historyData, buses.value);

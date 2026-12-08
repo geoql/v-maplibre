@@ -200,7 +200,7 @@ export function useRoutePlayback() {
       };
 
       const url = `/api/valhalla?json=${encodeURIComponent(JSON.stringify(params))}`;
-      const data = await $fetch<ValhallaResponse>(url);
+      const data = await apiFetch<ValhallaResponse>(url);
 
       if (data.trip?.legs?.[0]?.shape) {
         routeCoordinates.value = decodePolyline(data.trip.legs[0].shape);

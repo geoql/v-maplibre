@@ -4,8 +4,8 @@ import type {
   GroundsourceApiResponse,
 } from '../../types/groundsource';
 
-const MAX_LIMIT = 500_000;
-const DEFAULT_LIMIT = 500_000;
+/** The table changes only when the dataset is loaded again. */
+const CACHE_SECONDS = 60 * 60 * 24;
 const LOCAL_DB_PATH = '/tmp/groundsource.db';
 
 const DATA_QUERY =
@@ -66,20 +66,38 @@ async function querySqlite(
   }
 }
 
-export default defineEventHandler(
-  async (event: H3Event): Promise<GroundsourceApiResponse> => {
-    const query = getQuery(event);
-    const cursor = Math.max(0, Number(query.cursor) || 0);
-    const limit = Math.min(
-      MAX_LIMIT,
-      Math.max(1, Number(query.limit) || DEFAULT_LIMIT),
-    );
+/** The page a request asks for; a 400 for anything that is not a page start. */
+function pageCursor(event: H3Event): number {
+  const query = getQuery(event);
+  const cursor = groundsourceCursor(query.cursor, query.limit);
+  if (cursor === null) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'Bad Request',
+      data: { cursor: `a multiple of ${GROUNDSOURCE_PAGE}` },
+    });
+  }
+  return cursor;
+}
 
+/**
+ * GET /api/groundsource?cursor=<page start> — one page of 500,000 flood
+ * events. The table has millions of rows and each page is a full read, so a
+ * page is read once and then kept in the edge cache: the key is the page
+ * start only.
+ */
+export default defineEdgeCachedHandler(
+  async (event: H3Event): Promise<GroundsourceApiResponse> => {
+    const cursor = pageCursor(event);
     const d1 = event.context.cloudflare?.env?.DB;
     if (d1) {
-      return queryD1(d1, cursor, limit);
+      return queryD1(d1, cursor, GROUNDSOURCE_PAGE);
     }
 
-    return querySqlite(cursor, limit);
+    return querySqlite(cursor, GROUNDSOURCE_PAGE);
+  },
+  {
+    maxAge: CACHE_SECONDS,
+    key: (event) => `/api/groundsource?cursor=${pageCursor(event)}`,
   },
 );

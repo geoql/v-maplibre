@@ -52,7 +52,7 @@ export function useGrrr() {
     loading.value = true;
     error.value = null;
     try {
-      const data = await $fetch<GrrrSeries>(`/api/grrr/${basin.row}`);
+      const data = await apiFetch<GrrrSeries>(`/api/grrr/${basin.row}`);
       if (current !== request) return;
       series.value = markRaw(data);
       year.value = record.value?.year ?? null;
@@ -64,9 +64,9 @@ export function useGrrr() {
   }
 
   onMounted(async () => {
-    const response = await $fetch<GrrrBasinsResponse>('/api/grrr/basins').catch(
-      () => null,
-    );
+    const response = await apiFetch<GrrrBasinsResponse>(
+      '/api/grrr/basins',
+    ).catch(() => null);
     if (!response) {
       error.value =
         'River basins are still loading. Try again in a few minutes.';

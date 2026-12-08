@@ -839,6 +839,9 @@ importers:
       better-sqlite3:
         specifier: catalog:app:mapcn-vue
         version: 13.2.0
+      h3:
+        specifier: ^1.15.11
+        version: 1.15.11
       tailwindcss:
         specifier: catalog:app:mapcn-vue
         version: 4.3.5

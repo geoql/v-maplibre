@@ -179,7 +179,7 @@ export function useConvoyTracker() {
   async function initRoutes(): Promise<void> {
     isLoading.value = true;
     try {
-      const data = await $fetch<ConvoyRouteResponse[]>('/api/convoy-routes');
+      const data = await apiFetch<ConvoyRouteResponse[]>('/api/convoy-routes');
       const fetchedRoutes: ConvoyRoute[] = [];
       const fetchedCheckpoints: ConvoyCheckpoint[] = [];
       const distances: Record<string, number> = {};

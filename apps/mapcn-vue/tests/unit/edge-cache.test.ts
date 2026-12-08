@@ -38,6 +38,26 @@ describe('cachedJsonResponse', () => {
     expect(stored?.headers.get('cache-control')).toBe('public, max-age=3600');
   });
 
+  it('tells the browser to keep the answer but no shared cache: these routes need an API pass', async () => {
+    const cache = memoryCache();
+    const waits: Promise<unknown>[] = [];
+    const options = {
+      url: URL_A,
+      method: 'GET',
+      maxAge: 3600,
+      cache,
+      waitUntil: (p: Promise<unknown>) => waits.push(p),
+      produce: async () => ({ ok: 1 }),
+    };
+    const miss = await cachedJsonResponse(options);
+    await Promise.all(waits);
+    expect(miss.headers.get('cache-control')).toBe('private, max-age=3600');
+    const hit = await cachedJsonResponse(options);
+    expect(hit.headers.get('cache-control')).toBe('private, max-age=3600');
+    expect(await hit.json()).toEqual({ ok: 1 });
+    expect(hit.headers.get('content-type')).toContain('application/json');
+  });
+
   it('answers a hit from the cache without running the producer', async () => {
     const cache = memoryCache();
     cache.store.set(URL_A, Response.json({ cached: true }));

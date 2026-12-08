@@ -36,14 +36,25 @@ export async function cachedJsonResponse<T>(
 
   if (cacheable) {
     const hit = await cache.match(url);
-    if (hit) return hit;
+    if (hit) return forVisitor(hit, maxAge);
   }
 
   const response = Response.json(await produce(), {
     headers: { 'cache-control': `public, max-age=${maxAge}` },
   });
   if (cacheable) waitUntil(cache.put(url, response.clone()));
-  return response;
+  return forVisitor(response, maxAge);
+}
+
+/**
+ * The answer as the visitor gets it. The copy in the edge cache is `public`
+ * (the Cache API stores nothing else); the routes that use this module need
+ * an API pass, so the browser may keep the answer but a shared cache may not.
+ */
+function forVisitor(response: Response, maxAge: number): Response {
+  const headers = new Headers(response.headers);
+  headers.set('cache-control', `private, max-age=${maxAge}`);
+  return new Response(response.body, { status: response.status, headers });
 }
 
 /** `caches.default` when running on Workers. */
@@ -54,15 +65,20 @@ export function workersCache(): EdgeCache | undefined {
 
 /**
  * Event-handler wrapper around {@link cachedJsonResponse}. The cache key is
- * the full request URL, so the query string is part of it.
+ * the full request URL, so the query string is part of it. A route whose
+ * answer depends on a few validated inputs only gives `key`: the path and
+ * query built from those inputs, so a parameter that changes nothing cannot
+ * make a new cache entry. `key` may throw the route's 400.
  */
 export function defineEdgeCachedHandler<T>(
   handler: (event: H3Event) => Promise<T>,
-  options: { maxAge: number },
+  options: { maxAge: number; key?: (event: H3Event) => string },
 ) {
   return defineEventHandler((event: H3Event) =>
     cachedJsonResponse({
-      url: getRequestURL(event).href,
+      url: options.key
+        ? new URL(options.key(event), getRequestURL(event).origin).href
+        : getRequestURL(event).href,
       method: event.method,
       maxAge: options.maxAge,
       cache: workersCache(),

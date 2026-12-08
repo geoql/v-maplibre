@@ -217,7 +217,7 @@ export function useProximityExample() {
       };
 
       const url = `/api/valhalla?endpoint=sources_to_targets&json=${encodeURIComponent(JSON.stringify(params))}`;
-      const data = await $fetch<ValhallaMatrixResponse>(url);
+      const data = await apiFetch<ValhallaMatrixResponse>(url);
 
       const conns: Connection[] = [];
       for (let i = 0; i < LOCATIONS.length; i++) {

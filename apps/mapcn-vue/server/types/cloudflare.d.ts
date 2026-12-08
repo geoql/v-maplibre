@@ -3,6 +3,8 @@
  * Inline types to avoid requiring @cloudflare/workers-types as a dependency.
  */
 
+import type { ApiRateLimiter } from './api-pass';
+
 interface D1Result<T> {
   results: T[];
   success: boolean;
@@ -40,8 +42,16 @@ declare module 'h3' {
         DEMO_ASSETS_LIMITER?: {
           limit(options: { key: string }): Promise<{ success: boolean }>;
         };
+        /** Per-IP limit of guarded API requests (server/middleware/api-guard). */
+        API_LIMITER?: ApiRateLimiter;
+        /** Per-IP limit of API passes bought (server/routes/api/session). */
+        API_SESSION_LIMITER?: ApiRateLimiter;
       };
+      /** The request Cloudflare handed to the Worker (set by Nitro). */
+      request?: Request;
     };
+    /** True for a call made inside the Worker (server/plugins/api-pass-edge.ts). */
+    apiPassInner?: boolean;
   }
 }
 

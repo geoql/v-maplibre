@@ -165,7 +165,7 @@ export function useIsochroneExample() {
       };
 
       const url = `/api/valhalla?endpoint=isochrone&json=${encodeURIComponent(JSON.stringify(params))}`;
-      const data = await $fetch<IsochroneResponse>(url);
+      const data = await apiFetch<IsochroneResponse>(url);
 
       isochroneData.value = data;
     } catch (err) {

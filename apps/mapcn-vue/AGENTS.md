@@ -586,6 +586,7 @@ All dependency versions are managed centrally via **pnpm workspace catalogs** in
 | **Database**     | **Cloudflare D1** (`mapcn-vue-db`) — see [`server/db/README.md`](./server/db/README.md) |
 | **Registry API** | `/r/[name].ts` - shadcn-vue registry endpoint                                           |
 | **API Routes**   | `/api/promap` (D1-backed), Valhalla routing, geocoding, trip planner, groundsource      |
+| **API pass**     | Every `/api/**` and `/demo-assets/**` route answers only our own pages (see API Routes) |
 
 ### Deployment
 
@@ -869,6 +870,52 @@ export default defineEventHandler(async (event) => {
 // Generates multi-day itinerary with activities
 ```
 
+### API Pass (every `/api/**` and `/demo-assets/**` route)
+
+These routes exist for the example pages. They answer only a browser that
+holds an **API pass**, so a script cannot spend the upstream quotas. `Origin`,
+`Referer` and `Sec-Fetch-Site` are not the control: a script can send any
+header.
+
+| Part            | File                                              | What it does                                                                              |
+| --------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Rules           | `server/utils/api-pass.ts`                        | Signs and verifies the pass, verifies Turnstile, decides which paths are guarded          |
+| Edge mark       | `server/plugins/api-pass-edge.ts`                 | Marks a call that a handler makes inside the Worker; every other event needs a pass       |
+| Guard           | `server/middleware/api-guard.ts`                  | Runs before every route. 403 `origin`, 401 `challenge`, 429 `resting`                     |
+| Pass route      | `server/routes/api/session.post.ts`               | Turnstile token in, pass cookie out (30 minutes, bound to the address and the user agent) |
+| Input bounds    | `server/utils/api-inputs.ts`                      | The hard bound of each input that reaches a database or an upstream service               |
+| Browser side    | `app/utils/api-pass.ts`, `app/utils/api-fetch.ts` | Invisible Turnstile check, `apiFetch()`, `ensureApiPass()`                                |
+| Page composable | `app/composables/use-api-pass.ts`                 | `ready` for pages whose libraries fetch `/demo-assets` by themselves                      |
+| Visitor notice  | `app/components/examples/api-pass/Notice.vue`     | Says that live data is off when the check fails                                           |
+
+**Rules for new code:**
+
+1. A new file under `server/routes/api/` is guarded with no extra work. Do not
+   add a route there for agents or tools: an open surface goes under `/mcp`,
+   `/a2a`, `/r/` or `/.well-known/`, and never appears in the API catalog
+   unless a client without a browser can call it.
+2. A pass is not trust: anyone with a browser gets one. Give every input that
+   reaches a database or an upstream service a hard bound in
+   `server/utils/api-inputs.ts`, with a test. Cache what does not change with
+   `defineEdgeCachedHandler`, and give it a `key` when only a few inputs
+   decide the answer.
+3. In `app/`, call our own API with `apiFetch<T>(url, options)`. A plain
+   `$fetch('/api/...')` or `fetch('/api/...')` gets a 401 in production
+   (`tests/unit/api-fetch-only.test.ts` fails on such code).
+4. When a library fetches `/demo-assets/**` by itself (a map source, a tile
+   loader), mount the map only when `useApiPass().ready` is true. Put the
+   `v-if` on `<VMap>`, never on a layer beside map controls.
+5. On the server, call our own API with `event.$fetch` (it carries the
+   request context, so the guard lets it through). A global `$fetch('/api/…')`
+   has no context and gets a 403 on the Worker. `nuxt dev` has no guard and
+   the browser skips the check there.
+6. To run the whole flow locally: build with
+   `NUXT_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA`, put
+   `NUXT_API_PASS_SECRET`, `NUXT_API_PASS_TURNSTILE_SECRET=1x0000000000000000000000000000000AA`
+   and `NUXT_API_PASS_HOSTNAMES=example.com` in `.output/server/.dev.vars`
+   (Cloudflare's documented test keys; the file is ignored by git), then run
+   `wrangler dev --config .output/server/wrangler.json`.
+
 ---
 
 ## Styling Conventions
@@ -946,22 +993,33 @@ pnpm run build:mapcn      # Build this app
 
 ## Deployment
 
-### Cloudflare Pages
+### Cloudflare Workers
 
-Configured via `wrangler.json`:
-
-```json
-{
-  "name": "mapcn-vue",
-  "pages_build_output_dir": ".output/public"
-}
-```
+The site is one Worker, `mapcn-vue` (Nitro preset `cloudflare_module`). The
+build writes the Worker config to `.output/server/wrangler.json` from
+`nitro.cloudflare.wrangler` in `nuxt.config.ts`; there is no hand-written
+`wrangler.json`. CI deploys with
+`wrangler deploy --config .output/server/wrangler.json`, then checks that a
+request with no API pass is refused and that the agent surfaces answer.
 
 ### Environment Variables
 
-| Variable        | Purpose                                         |
-| --------------- | ----------------------------------------------- |
-| (none required) | Site is fully static with client-side rendering |
+Worker secrets, read at request time through `useRuntimeConfig()`:
+
+| Variable                         | Purpose                                                                 |
+| -------------------------------- | ----------------------------------------------------------------------- |
+| `NUXT_API_PASS_SECRET`           | Signs the API pass. Unset: no pass is issued, guarded routes answer 401 |
+| `NUXT_API_PASS_TURNSTILE_SECRET` | Secret key of the Turnstile widget "mapcn-vue api pass"                 |
+| `NUXT_DEMO_ASSETS_API_BASE`      | Origin of the key-holding upstream of `/demo-assets`                    |
+| `NUXT_DEMO_ASSETS_API_KEY`       | Its key. Unset: the proxy answers 503                                   |
+| `NUXT_GOOGLE_FLOOD_API_KEY`      | Google Flood Forecasting API key                                        |
+| `NUXT_OPENPANEL_CLIENT_SECRET`   | Server-side OpenPanel events                                            |
+| `NUXT_APP_SECRET`                | Signs OG image URLs (`nuxt-og-image`)                                   |
+
+Build-time values (public, baked into the client bundle):
+`NUXT_PUBLIC_MAPSGURU_API_KEY`, `NUXT_PUBLIC_OPENPANEL_CLIENT_ID`, and
+`NUXT_PUBLIC_TURNSTILE_SITE_KEY` (only to replace the site key for a local
+run; the production site key is a literal in `nuxt.config.ts`).
 
 ---
 

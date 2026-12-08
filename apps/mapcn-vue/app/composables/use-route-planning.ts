@@ -77,7 +77,7 @@ export function useRoutePlanning() {
       };
 
       const url = `/api/valhalla?json=${encodeURIComponent(JSON.stringify(params))}`;
-      const data = await $fetch<ValhallaResponse>(url);
+      const data = await apiFetch<ValhallaResponse>(url);
 
       routeOptions.value = parseValhallaRoutes(data);
     } catch (err) {
