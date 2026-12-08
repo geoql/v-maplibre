@@ -1,25 +1,27 @@
 <script setup lang="ts">
   import { Button } from '#shell/components/ui/button';
+  import type { ApiPassNoticeProps } from '~/types/api-pass';
 
-  const { visible, message, reload } = useApiPassNotice();
+  const props = withDefaults(defineProps<ApiPassNoticeProps>(), {
+    variant: 'bar',
+  });
+
+  const { visible, message, frame, reload } = useApiPassNotice(
+    () => props.variant,
+  );
 </script>
 
 <template>
-  <!-- A bar above the map, in the flow: it covers no control and no panel of
-    a page. Server HTML holds a comment only, `visible` is false there.
-    md: the floating toolbar lies over the left of the bar, so it keeps clear. -->
+  <!-- In the flow, so it covers no control and no panel. Server HTML holds a
+    comment only, `visible` is false there. `bar` is for above a map, `card`
+    for a page's column (the frames are in the composable). -->
   <Transition
     appear
     enter-active-class="transition-opacity duration-200 ease-out motion-reduce:transition-none"
     enter-from-class="opacity-0"
     enter-to-class="opacity-100"
   >
-    <div
-      v-if="visible"
-      role="status"
-      aria-live="polite"
-      class="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-b border-border bg-background px-3 py-2.5 md:flex-nowrap md:justify-start md:pl-44 lg:pl-3"
-    >
+    <div v-if="visible" role="status" aria-live="polite" :class="frame">
       <!-- Phone: the title and the button share a line, the message has the
         full width below. md: the two texts are one block beside the button. -->
       <div class="contents md:block md:min-w-0 md:space-y-1">

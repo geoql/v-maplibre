@@ -47,6 +47,17 @@ export type ApiPassFailure =
   | 'cookies'
   | 'resting';
 
+/**
+ * Where the "Live data is off" notice sits. `bar` runs edge to edge above a
+ * map (an example page); `card` is a bordered box in a page's column.
+ */
+export type ApiPassNoticeVariant = 'bar' | 'card';
+
+/** Props of `components/examples/api-pass/Notice.vue`. */
+export interface ApiPassNoticeProps {
+  variant?: ApiPassNoticeVariant;
+}
+
 /** How `fetchWithPass` gets a pass and gets a new one; each says whether it has one. */
 export interface ApiPassKeeper {
   ensure(): Promise<boolean>;
