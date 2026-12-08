@@ -36,7 +36,6 @@
     "@commitlint/config-conventional": "^21.3.0",
     "@types/pngjs": "catalog:",
     "husky": "^9.1.7",
-    "is-ci": "^4.1.0",
     "lint-staged": "^17.7.0",
     "pixelmatch": "catalog:",
     "playwright": "catalog:",

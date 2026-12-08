@@ -122,7 +122,6 @@
     "@luma.gl/engine": "^9.4.2",
     "@luma.gl/shadertools": "^9.4.2",
     "@sparkjsdev/spark": "^2.4.0",
-    "@tsdown/css": "^0.23.8",
     "@types/node": "^26.6.11",
     "@types/three": "^0.187.0",
     "@vitejs/plugin-vue": "^6.1.1",
