@@ -77,13 +77,17 @@ jobs:
       # the guard itself (401 with `"pass": "challenge"`), or by the zone
       # firewall in front of it (403 with `cf-mitigated: challenge`). The
       # surfaces for agents and tools must stay open.
+      #
+      # For about a minute after a deploy some edge locations still run the
+      # version before it, so one round of probes can see both versions. The
+      # step passes on the first round with no failure and fails only when 8
+      # rounds in a row (2 minutes) have one: a guard that is off stays off.
       - name: Check the API pass on production
         run: |
-          sleep 20
           origin=https://mapcn-vue.geoql.in
           failed=0
           fail() {
-            echo "::error::$1"
+            echo "  FAIL $1"
             failed=1
           }
           # Prints "<status> <guard|firewall|other>" for a request that
@@ -101,44 +105,58 @@ jobs:
             rm -f "$headers" "$body"
             echo "${code:-000} $kind"
           }
-          # The percent-encoded paths are the same routes to the router.
-          for path in /api/grrr/basins /api/promap /api/%63onvoy-routes \
-            /%61pi/convoy-routes '/api/groundsource?cursor=0'; do
-            answer=$(probe "$origin$path")
-            echo "$path -> $answer"
+          round() {
+            local path answer code
+            # The percent-encoded paths are the same routes to the router.
+            for path in /api/grrr/basins /api/promap /api/%63onvoy-routes \
+              /%61pi/convoy-routes '/api/groundsource?cursor=0'; do
+              answer=$(probe "$origin$path")
+              echo "  $path -> $answer"
+              case "$answer" in
+                '401 guard' | '403 firewall') ;;
+                *) fail "$path answered '$answer' to a request with no API pass" ;;
+              esac
+            done
+            answer=$(probe "$origin/demo-assets/tiles/garhwal-himalaya.json")
+            echo "  /demo-assets -> $answer"
             case "$answer" in
-              '401 guard' | '403 firewall') ;;
-              *) fail "$path answered '$answer' to a request with no API pass" ;;
+              '401 other' | '403 firewall') ;;
+              *) fail "/demo-assets answered '$answer' to a request with no API pass" ;;
             esac
-          done
-          answer=$(probe "$origin/demo-assets/tiles/garhwal-himalaya.json")
-          echo "/demo-assets -> $answer"
-          case "$answer" in
-            '401 other' | '403 firewall') ;;
-            *) fail "/demo-assets answered '$answer' to a request with no API pass" ;;
-          esac
-          # The pass route refuses a request that is not a fetch of a page.
-          code=$(curl -s -m 30 -o /dev/null -w '%{http_code}' -X POST \
-            -H 'content-type: application/json' -d '{"token":"x"}' \
-            "$origin/api/session" || true)
-          echo "POST /api/session with no Sec-Fetch-Site -> $code"
-          if [ "$code" != "403" ]; then
-            fail "POST /api/session answered $code to a script"
-          fi
-          for path in /r/registry.json /.well-known/api-catalog /llms.txt \
-            /.well-known/agent-card.json '/api/_nuxt_icon/lucide.json?icons=map'; do
-            code=$(curl -s -m 30 -o /dev/null -w '%{http_code}' "$origin$path" || true)
-            echo "$path -> $code (must be 200)"
+            # The pass route refuses a request that is not a fetch of a page.
+            code=$(curl -s -m 30 -o /dev/null -w '%{http_code}' -X POST \
+              -H 'content-type: application/json' -d '{"token":"x"}' \
+              "$origin/api/session" || true)
+            echo "  POST /api/session with no Sec-Fetch-Site -> $code"
+            if [ "$code" != "403" ]; then
+              fail "POST /api/session answered $code to a script"
+            fi
+            for path in /r/registry.json /.well-known/api-catalog /llms.txt \
+              /.well-known/agent-card.json '/api/_nuxt_icon/lucide.json?icons=map'; do
+              code=$(curl -s -m 30 -o /dev/null -w '%{http_code}' "$origin$path" || true)
+              echo "  $path -> $code (must be 200)"
+              if [ "$code" != "200" ]; then
+                fail "$path answered $code; it must stay open"
+              fi
+            done
+            code=$(curl -s -m 30 -o /dev/null -w '%{http_code}' -X POST \
+              -H 'content-type: application/json' \
+              -H 'accept: application/json, text/event-stream' \
+              -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' "$origin/mcp" || true)
+            echo "  POST /mcp tools/list -> $code (must be 200)"
             if [ "$code" != "200" ]; then
-              fail "$path answered $code; it must stay open"
+              fail "/mcp answered $code; it must stay open"
+            fi
+          }
+          for attempt in 1 2 3 4 5 6 7 8; do
+            sleep 15
+            echo "round $attempt"
+            failed=0
+            round
+            if [ "$failed" = "0" ]; then
+              echo "The API pass guards production."
+              exit 0
             fi
           done
-          code=$(curl -s -m 30 -o /dev/null -w '%{http_code}' -X POST \
-            -H 'content-type: application/json' \
-            -H 'accept: application/json, text/event-stream' \
-            -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' "$origin/mcp" || true)
-          echo "POST /mcp tools/list -> $code (must be 200)"
-          if [ "$code" != "200" ]; then
-            fail "/mcp answered $code; it must stay open"
-          fi
-          exit "$failed"
+          echo "::error::The API pass check failed in 8 rounds in a row. See the last round."
+          exit 1
