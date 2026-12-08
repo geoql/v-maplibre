@@ -1,8 +1,4 @@
-import type {
-  Map,
-  RasterDEMSourceSpecification,
-  SkySpecification,
-} from 'maplibre-gl';
+import type { Map, RasterDEMSourceSpecification } from 'maplibre-gl';
 
 const EXAGGERATION = 1.25;
 
@@ -100,17 +96,6 @@ export function useHimalayaTerrainExample() {
     attribution: TERRAIN_ATTRIBUTION,
   };
 
-  // At pitch 64 the terrain meets empty canvas without a sky, so the horizon
-  // reads as a hard black void. fog-color needs 3D terrain to have any effect.
-  const sky: SkySpecification = {
-    'sky-color': '#8fbdf0',
-    'sky-horizon-blend': 0.6,
-    'horizon-color': '#dfeaf6',
-    'horizon-fog-blend': 0.7,
-    'fog-color': '#eaf1f8',
-    'fog-ground-blend': 0.6,
-  };
-
   const probedElevation = ref<number | null>(null);
   let pollTimer: ReturnType<typeof setInterval> | null = null;
 
@@ -144,7 +129,7 @@ export function useHimalayaTerrainExample() {
   return {
     terrainSource,
     hillshadeSource,
-    sky,
+    sky: DEMO_TERRAIN_SKY,
     exaggeration: EXAGGERATION,
     probedElevation,
     onMapLoaded,

@@ -9,10 +9,6 @@
 
   const emit = defineEmits<CommsNodeTypeListEmits>();
 
-  function rgbToStyle(c: [number, number, number]): string {
-    return `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
-  }
-
   function getNodeTypeClass(type: NodeType): string {
     return props.activeNodeTypes.has(type) ? '' : 'opacity-40';
   }
@@ -21,7 +17,7 @@
   const nodeTypeRows = computed(() =>
     props.nodeTypes.map((nt) => ({
       ...nt,
-      dotStyle: { backgroundColor: rgbToStyle(nt.color) },
+      dotStyle: { backgroundColor: rgbCss(nt.color) },
     })),
   );
 </script>

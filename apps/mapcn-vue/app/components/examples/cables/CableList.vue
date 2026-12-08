@@ -19,7 +19,7 @@
     props.cables.map((cable) => ({
       ...cable,
       dotStyle: {
-        backgroundColor: `rgb(${cable.color[0]}, ${cable.color[1]}, ${cable.color[2]})`,
+        backgroundColor: rgbCss(cable.color),
       },
     })),
   );

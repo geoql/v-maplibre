@@ -17,7 +17,7 @@ import type {
  * file (native GEOMETRY column, geospatial statistics per row group). Built
  * daily by geomermaids; © OpenStreetMap contributors, ODbL.
  */
-export const GEOPARQUET_URL =
+const GEOPARQUET_URL =
   'https://parquetry.geomermaids.com/osm/latest/country=US/state=US-RI/buildings.parquet';
 
 /** Below this zoom a view covers most of the state and buildings are dots. */

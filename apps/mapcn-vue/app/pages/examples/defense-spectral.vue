@@ -1,9 +1,6 @@
 <script setup lang="ts">
-  import type {
-    SpectralBand,
-    SpectralPair,
-    Orientation,
-  } from '~/types/defense-spectral';
+  import type { SpectralBand, SpectralPair } from '~/types/defense-spectral';
+  import type { Orientation } from '~/types/compare';
 
   usePageGeo({
     title: 'Multi-Spectral Compare - mapcn-vue Examples',

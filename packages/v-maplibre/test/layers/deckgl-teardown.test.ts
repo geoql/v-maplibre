@@ -9,14 +9,7 @@ import {
 import { mount } from '@vue/test-utils';
 import VMap from '../../src/map/VMap.vue';
 import { VLayerDeckglScatterplot } from '../../src/layers/deckgl';
-import { MockMap, MockMapboxOverlay } from '../setup';
-
-const defaultMapOptions = {
-  container: 'map',
-  style: 'https://demotiles.maplibre.org/style.json',
-  center: [0, 0] as [number, number],
-  zoom: 2,
-};
+import { defaultMapOptions, MockMap, MockMapboxOverlay } from '../setup';
 
 // deck.gl creates its device with `_reuseDevices: true`, so finalize() leaves
 // a non-interleaved overlay's WebGL context alive until GC. The overlay

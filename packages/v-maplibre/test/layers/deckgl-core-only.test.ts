@@ -5,15 +5,8 @@ import type { Map } from 'maplibre-gl';
 import VMap from '../../src/map/VMap.vue';
 import { VLayerDeckglScatterplot } from '../../src/layers/deckgl';
 import { useDeckOverlay } from '../../src/layers/deckgl/_shared/useDeckOverlay';
-import { MockMapboxOverlay } from '../setup';
+import { defaultMapOptions, MockMapboxOverlay } from '../setup';
 import '../setup';
-
-const defaultMapOptions = {
-  container: 'map',
-  style: 'https://demotiles.maplibre.org/style.json',
-  center: [0, 0] as [number, number],
-  zoom: 2,
-};
 
 describe('issue #124: core-only VMap must not probe @deck.gl/mapbox', () => {
   beforeEach(() => {

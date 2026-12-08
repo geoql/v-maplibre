@@ -21,7 +21,7 @@ import { bloscLz4Decode } from './blosc-lz4';
  *    per step. Writes each kept basin's outlet point.
  */
 export const GRRR_DATASET = 'distributed_model_2026_11';
-export const GRRR_MIN_RP2 = 1500;
+const GRRR_MIN_RP2 = 1500;
 
 const BASE = `https://storage.googleapis.com/flood-forecasting/hydrologic_predictions/${GRRR_DATASET}`;
 const PARQUET_URL = `${BASE}/return_periods.parquet`;

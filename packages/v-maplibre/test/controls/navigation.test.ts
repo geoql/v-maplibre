@@ -2,16 +2,9 @@ import { describe, it, expect, beforeEach } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
 import VControlNavigation from '../../src/controls/navigation/VControlNavigation.vue';
 import VMap from '../../src/map/VMap.vue';
-import '../setup';
+import { defaultMapOptions } from '../setup';
 
 describe('VControlNavigation', () => {
-  const defaultMapOptions = {
-    container: 'map',
-    style: 'https://demotiles.maplibre.org/style.json',
-    center: [0, 0] as [number, number],
-    zoom: 2,
-  };
-
   beforeEach(() => {
     const container = document.createElement('div');
     container.id = 'map';

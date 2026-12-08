@@ -5,20 +5,15 @@ import type {
   ParticleDatum,
   ParticlePositionDatum,
   ProbabilityHullDatum,
-  TripDatum,
+  DriftTripDatum,
   VectorDatum,
 } from '~/types/maritime-drift';
 
-const DEG_TO_RAD = Math.PI / 180;
 const EARTH_RADIUS_KM = 6371;
 
 /** Default datum: Arabian Sea, ~72.0°E, 15.0°N */
 const DEFAULT_DATUM_LNG = 72.0;
 const DEFAULT_DATUM_LAT = 15.0;
-
-function toRad(deg: number): number {
-  return deg * DEG_TO_RAD;
-}
 
 /** Seeded LCG pseudo-RNG for deterministic results every load */
 function createSeededRng(seed: number): () => number {
@@ -257,7 +252,7 @@ export function useMaritimeDrift() {
     }),
   );
 
-  const tripData = computed<TripDatum[]>(() =>
+  const tripData = computed<DriftTripDatum[]>(() =>
     particles.value.map((p) => ({
       id: p.id,
       path: p.path,

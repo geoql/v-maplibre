@@ -1,7 +1,6 @@
 import type { FloodChartBar, FloodTimeSliderProps } from '~/types/flood';
 
 const TICK_BASE_MS = 500;
-const SPEED_OPTIONS = [0.5, 1, 2, 4];
 const MIN_SPAN = 2;
 const MAX_SPAN = 5;
 
@@ -215,7 +214,7 @@ export function useFloodTimeSlider(
     sliderRef,
     isPlaying,
     playbackSpeed,
-    speedOptions: SPEED_OPTIONS,
+    speedOptions: PLAYBACK_SPEED_OPTIONS,
     minSpan: MIN_SPAN,
     rangeLabel,
     isFiltered,

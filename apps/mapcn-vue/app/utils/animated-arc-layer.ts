@@ -17,7 +17,7 @@ export type TripsProps = {
   timeRange: [number, number];
 };
 
-export const tripsUniforms = {
+const tripsUniforms = {
   name: 'trips',
   vs: uniformBlock,
   fs: uniformBlock,

@@ -58,7 +58,6 @@ const PRESET_ZONES: DangerZone[] = [
 
 function computeAreaKm2(polygon: [number, number][]): number {
   if (polygon.length < 4) return 0;
-  const toRad = Math.PI / 180;
   const R = 6371;
   let area = 0;
   for (let i = 0; i < polygon.length - 1; i++) {
@@ -66,8 +65,8 @@ function computeAreaKm2(polygon: [number, number][]): number {
     const [lng2, lat2] = polygon[i + 1]!;
     area +=
       (lng2 - lng1) *
-      toRad *
-      (2 + Math.sin(lat1 * toRad) + Math.sin(lat2 * toRad));
+      DEG_TO_RAD *
+      (2 + Math.sin(lat1 * DEG_TO_RAD) + Math.sin(lat2 * DEG_TO_RAD));
   }
   return Math.abs((area * R * R) / 2);
 }

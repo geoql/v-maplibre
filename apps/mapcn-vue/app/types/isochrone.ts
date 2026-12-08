@@ -2,12 +2,6 @@ import type { CategoryLegendItem } from '@geoql/v-maplibre';
 import type { Map, MapOptions, Marker } from 'maplibre-gl';
 import type { Feature, FeatureCollection, Polygon } from 'geojson';
 
-export interface IsochroneContour {
-  time?: number;
-  distance?: number;
-  color?: string;
-}
-
 export type IsochroneFeatureProperties = {
   fill: string;
   fillOpacity: number;

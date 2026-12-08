@@ -57,16 +57,6 @@ export const PLOW_COLOR_STOPS = [
   { hours: 24, color: '#b71540' },
 ] as const;
 
-export const SNOW_PRIORITY_META: Record<
-  SnowPriority,
-  { label: string; fullLabel: string; color: string }
-> = {
-  C: { label: 'Critical (C)', fullLabel: 'Critical', color: '#d63031' },
-  S: { label: 'Sector (S)', fullLabel: 'Sector', color: '#0984e3' },
-  H: { label: 'Haulster (H)', fullLabel: 'Haulster', color: '#fdcb6e' },
-  V: { label: 'Non-DSNY (V)', fullLabel: 'Non-DSNY', color: '#636e72' },
-};
-
 export const PLOW_STATUS_LEGEND: GradientLegendItem = {
   min: 0,
   max: 24,

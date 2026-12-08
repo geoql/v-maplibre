@@ -2,21 +2,6 @@ import type { H3Event } from 'h3';
 import type { JsonRpcRequest, JsonRpcResponse } from '~~/server/types/mcp';
 import type { A2aMessage, A2aSendMessageParams } from '~~/server/types/a2a';
 
-function success(
-  id: number | string | null,
-  result: Record<string, unknown>,
-): JsonRpcResponse {
-  return { jsonrpc: '2.0', id, result };
-}
-
-function failure(
-  id: number | string | null,
-  code: number,
-  message: string,
-): JsonRpcResponse {
-  return { jsonrpc: '2.0', id, error: { code, message } };
-}
-
 function extractText(parts: unknown[]): string {
   return parts
     .map((part) => {
@@ -36,7 +21,11 @@ function handleSendMessage(
 ): JsonRpcResponse {
   const message = params?.message;
   if (!message || !Array.isArray(message.parts)) {
-    return failure(id, -32602, 'Invalid parameters: message.parts required');
+    return jsonRpcFailure(
+      id,
+      -32602,
+      'Invalid parameters: message.parts required',
+    );
   }
 
   const query = extractText(message.parts);
@@ -49,7 +38,9 @@ function handleSendMessage(
         : `msg-${crypto.randomUUID()}`,
   };
 
-  return success(id, { task: runFindComponentsTask(query, userMessage) });
+  return jsonRpcSuccess(id, {
+    task: runFindComponentsTask(query, userMessage),
+  });
 }
 
 function handleGetTask(
@@ -59,9 +50,9 @@ function handleGetTask(
   const taskId = typeof params?.id === 'string' ? params.id : '';
   const query = queryFromTaskId(taskId);
   if (query === null) {
-    return failure(id, -32001, `Task "${taskId}" not found`);
+    return jsonRpcFailure(id, -32001, `Task "${taskId}" not found`);
   }
-  return success(id, { task: runFindComponentsTask(query) });
+  return jsonRpcSuccess(id, { task: runFindComponentsTask(query) });
 }
 
 const UNSUPPORTED = [
@@ -112,7 +103,7 @@ export default defineEventHandler(async (event: H3Event) => {
     },
   ).catch(() => null);
   if (!body) {
-    return failure(null, -32600, 'Request payload validation error');
+    return jsonRpcFailure(null, -32600, 'Request payload validation error');
   }
 
   const id = body.id ?? null;
@@ -128,16 +119,20 @@ export default defineEventHandler(async (event: H3Event) => {
   }
   if (method === 'ListTasks' || method === 'tasks/list') {
     // Stateless agent: tasks are derivable from their IDs, not enumerable.
-    return success(id, { tasks: [], nextPageToken: '' });
+    return jsonRpcSuccess(id, { tasks: [], nextPageToken: '' });
   }
   if (method === 'CancelTask' || method === 'tasks/cancel') {
     // Every task completes synchronously inside SendMessage, so by the time
     // a cancel arrives the task is already terminal — not cancelable.
-    return failure(id, -32002, 'Task cannot be canceled: already completed');
+    return jsonRpcFailure(
+      id,
+      -32002,
+      'Task cannot be canceled: already completed',
+    );
   }
   if (UNSUPPORTED.includes(method)) {
-    return failure(id, -32004, `Operation "${method}" is not supported`);
+    return jsonRpcFailure(id, -32004, `Operation "${method}" is not supported`);
   }
 
-  return failure(id, -32601, 'Method not found');
+  return jsonRpcFailure(id, -32601, 'Method not found');
 });

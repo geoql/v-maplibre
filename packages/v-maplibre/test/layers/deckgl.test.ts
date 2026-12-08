@@ -12,7 +12,7 @@ const deckglExports = {
   ...geotiffExports,
   ...windExports,
 };
-import '../setup';
+import { defaultMapOptions } from '../setup';
 
 describe('Deck.gl Layer Exports', () => {
   it('exports useDeckOverlay composable', () => {
@@ -57,13 +57,6 @@ describe('Deck.gl Layer Exports', () => {
 });
 
 describe('Deck.gl Layer Components', () => {
-  const defaultMapOptions = {
-    container: 'map',
-    style: 'https://demotiles.maplibre.org/style.json',
-    center: [0, 0] as [number, number],
-    zoom: 2,
-  };
-
   beforeEach(() => {
     const container = document.createElement('div');
     container.id = 'map';

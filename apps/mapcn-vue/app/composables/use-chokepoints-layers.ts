@@ -1,7 +1,7 @@
 import type { Position, Color } from '@deck.gl/core';
 import type {
   ChokepointsLayersProps,
-  VesselPosition,
+  ChokepointVesselPosition,
   StsEventDatum,
   LanePathDatum,
 } from '~/types/maritime-chokepoints';
@@ -40,7 +40,7 @@ export function useChokepointsLayers(props: ChokepointsLayersProps) {
   });
 
   function getVesselPosition(d: unknown): Position {
-    const v = d as VesselPosition;
+    const v = d as ChokepointVesselPosition;
     return [v.lng, v.lat];
   }
 

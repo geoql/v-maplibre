@@ -8,7 +8,7 @@
 
   const emit = defineEmits<AisGlobePlaybackControlsEmits>();
 
-  const speedOptions = [0.5, 1, 2, 4];
+  const speedOptions = PLAYBACK_SPEED_OPTIONS;
 </script>
 
 <template>

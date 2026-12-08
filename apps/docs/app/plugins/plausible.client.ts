@@ -2,8 +2,7 @@ import type {
   PlausibleFn,
   PlausibleHandle,
   PlausibleInitOptions,
-} from '~/types/analytics';
-import { isAutomationBrowser } from '~/utils/automation-browser';
+} from '#shell/types/analytics';
 
 /**
  * Plausible (self-hosted, Oct-2025 `pa-*.js` tracker). Provides `$plausible`

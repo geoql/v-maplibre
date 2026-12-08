@@ -3,7 +3,7 @@ import type {
   ShipPositionDatum,
   ShipLabelDatum,
   RadarCircleDatum,
-  TripDatum,
+  MaritimeTripDatum,
 } from '~/types/defense-maritime';
 import { useDeckLayers } from '@geoql/v-maplibre/deck.gl';
 
@@ -30,11 +30,11 @@ export function useMaritimeLayers(props: MaritimeLayersProps) {
   }
 
   function getTripPath(d: unknown): [number, number][] {
-    return (d as TripDatum).path;
+    return (d as MaritimeTripDatum).path;
   }
 
   function getTripTimestamps(d: unknown): number[] {
-    return (d as TripDatum).timestamps;
+    return (d as MaritimeTripDatum).timestamps;
   }
 
   function getShipPosition(d: unknown): [number, number] {

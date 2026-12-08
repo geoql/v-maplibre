@@ -37,12 +37,6 @@ export interface C2Waypoint {
   unitId: string;
 }
 
-export interface C2UnitState {
-  unit: C2Unit;
-  position: C2UnitPosition;
-  telemetry: C2UnitTelemetry;
-}
-
 export interface C2PositionDatum {
   lng: number;
   lat: number;

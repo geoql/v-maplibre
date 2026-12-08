@@ -1,16 +1,9 @@
 import { describe, it, expect, beforeEach, vi } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
 import VMap from '../../src/map/VMap.vue';
-import { MockMap } from '../setup';
+import { defaultMapOptions as defaultOptions, MockMap } from '../setup';
 
 describe('VMap', () => {
-  const defaultOptions = {
-    container: 'map',
-    style: 'https://demotiles.maplibre.org/style.json',
-    center: [0, 0] as [number, number],
-    zoom: 2,
-  };
-
   beforeEach(() => {
     // Create a container element
     const container = document.createElement('div');

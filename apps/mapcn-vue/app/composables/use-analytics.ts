@@ -1,10 +1,9 @@
+import type { AnalyticsEvent, AnalyticsEventProps } from '~/types/analytics';
 import type {
-  AnalyticsEvent,
-  AnalyticsEventProps,
   GtagHandle,
   OpenPanelHandle,
   PlausibleHandle,
-} from '~/types/analytics';
+} from '#shell/types/analytics';
 
 /**
  * One `track()` that fans each funnel event out to every tracker: GA4

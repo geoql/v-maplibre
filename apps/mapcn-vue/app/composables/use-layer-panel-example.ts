@@ -8,7 +8,6 @@ import type { Map as MaplibreMap, LngLatBoundsLike } from 'maplibre-gl';
 import type { FeatureCollection, Point, Polygon } from 'geojson';
 import type { LayerPanelDataLayersProps } from '~/types/layer-panel';
 
-const BBOX: [number, number, number, number] = [-125, 24, -66, 50];
 const CITIES: Array<[string, number, number]> = [
   ['Seattle', -122.33, 47.61],
   ['Denver', -104.99, 39.74],
@@ -19,8 +18,8 @@ const CITIES: Array<[string, number, number]> = [
 
 /** Where "Zoom to layer" goes, per layer id. */
 const BOUNDS: Record<string, LngLatBoundsLike> = {
-  'temperature-field': [BBOX[0], BBOX[1], BBOX[2], BBOX[3]],
-  'field-outline': [BBOX[0], BBOX[1], BBOX[2], BBOX[3]],
+  'temperature-field': [DEMO_BBOX[0], DEMO_BBOX[1], DEMO_BBOX[2], DEMO_BBOX[3]],
+  'field-outline': [DEMO_BBOX[0], DEMO_BBOX[1], DEMO_BBOX[2], DEMO_BBOX[3]],
   cities: [-123, 33, -73, 48],
 };
 
@@ -59,7 +58,7 @@ const CODE_EXAMPLE = `<script setup lang="ts">
  */
 export function useLayerPanelExample() {
   const map = shallowRef<MaplibreMap | null>(null);
-  const field = createFieldCustomLayer('temperature-field', BBOX, 0.7);
+  const field = createFieldCustomLayer('temperature-field', DEMO_BBOX, 0.7);
 
   const groups: LayerGroupConfig[] = [
     { id: 'weather', title: 'Weather' },
@@ -78,27 +77,7 @@ export function useLayerPanelExample() {
 
   const control = useLayerControl({ layers, groups, map });
 
-  const outline: FeatureCollection<Polygon> = {
-    type: 'FeatureCollection',
-    features: [
-      {
-        type: 'Feature',
-        properties: {},
-        geometry: {
-          type: 'Polygon',
-          coordinates: [
-            [
-              [BBOX[0], BBOX[1]],
-              [BBOX[2], BBOX[1]],
-              [BBOX[2], BBOX[3]],
-              [BBOX[0], BBOX[3]],
-              [BBOX[0], BBOX[1]],
-            ],
-          ],
-        },
-      },
-    ],
-  };
+  const outline: FeatureCollection<Polygon> = bboxPolygon(DEMO_BBOX);
   const cities: FeatureCollection<Point> = {
     type: 'FeatureCollection',
     features: CITIES.map(([name, lng, lat]) => ({

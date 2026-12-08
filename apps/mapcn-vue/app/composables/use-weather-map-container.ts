@@ -1,11 +1,9 @@
-import type { ComponentPublicInstance } from 'vue';
 import type { Map as MaplibreMap } from 'maplibre-gl';
 import type { CategoryLegendItem, GradientLegendItem } from '@geoql/v-maplibre';
 import type {
   AirQualityData,
   CityWeather,
   WeatherMapContainerProps,
-  WeatherMarkerRefSetter,
 } from '~/types/weather';
 
 const TEMPERATURE_LEGEND: GradientLegendItem = {
@@ -82,16 +80,6 @@ export function useWeatherMapContainer(
 
   function getMarkerButtonClass(city: CityWeather): string {
     return props.selectedCity?.name === city.name ? 'ring-2 ring-primary' : '';
-  }
-
-  function wrapMarkerRef(
-    setRef: WeatherMarkerRefSetter,
-  ): (el: Element | ComponentPublicInstance | null) => void {
-    return (el) => {
-      if (el instanceof Element) {
-        setRef(el);
-      }
-    };
   }
 
   function handleMapLoad(map: MaplibreMap): void {

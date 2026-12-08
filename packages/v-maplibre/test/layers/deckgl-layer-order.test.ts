@@ -14,7 +14,7 @@ import {
   VLayerDeckglScatterplot,
   VLayerDeckglText,
 } from '../../src/deckgl';
-import { MockMapboxOverlay } from '../setup';
+import { defaultMapOptions, MockMapboxOverlay } from '../setup';
 import '../setup';
 
 // Each layer component is its own chunk. Here the chunk of the first component
@@ -28,13 +28,6 @@ vi.mock('../../src/layers/deckgl/scatterplot', async (importOriginal) => {
   await new Promise((resolve) => setTimeout(resolve, 30));
   return importOriginal();
 });
-
-const defaultMapOptions = {
-  container: 'map',
-  style: 'https://demotiles.maplibre.org/style.json',
-  center: [0, 0] as [number, number],
-  zoom: 2,
-};
 
 /** The ids of the layers that the overlay got last, in draw order. */
 function drawOrder(setProps: ReturnType<typeof vi.spyOn>): string[] {

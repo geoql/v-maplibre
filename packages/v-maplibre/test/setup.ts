@@ -576,5 +576,13 @@ vi.mock('@deck.gl/mapbox', () => ({
   MapboxOverlay: MockMapboxOverlay,
 }));
 
+// Map options that mount a VMap under test into the `#map` container.
+export const defaultMapOptions = {
+  container: 'map',
+  style: 'https://demotiles.maplibre.org/style.json',
+  center: [0, 0] as [number, number],
+  zoom: 2,
+};
+
 // Export mocks for use in tests
 export { MockMap, MockMapboxOverlay, MockLayer, mockWorkerUrl };

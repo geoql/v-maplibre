@@ -1,11 +1,5 @@
 export type DriftMode = 'sar' | 'spill';
 
-/** Single particle at one timestep */
-export interface ParticlePosition {
-  lng: number;
-  lat: number;
-}
-
 /** Full path + final position for one Monte-Carlo particle */
 export interface ParticleDatum {
   id: number;
@@ -45,7 +39,7 @@ export interface ParticlePositionDatum {
   id: number;
 }
 
-export interface TripDatum {
+export interface DriftTripDatum {
   id: number;
   path: [number, number][];
   timestamps: number[];
@@ -58,7 +52,7 @@ export interface ProbabilityHullDatum {
 /** Props of `examples/drift/MapContainer.vue`. */
 export interface DriftMapContainerProps {
   particlePositionData: ParticlePositionDatum[];
-  tripData: TripDatum[];
+  tripData: DriftTripDatum[];
   probabilityHull: ProbabilityHullDatum;
   vectorData: VectorDatum[];
   datumLng: number;
@@ -71,7 +65,7 @@ export interface DriftMapContainerProps {
 /** Props of `examples/drift/Layers.vue`. */
 export interface DriftLayersProps {
   particlePositionData: ParticlePositionDatum[];
-  tripData: TripDatum[];
+  tripData: DriftTripDatum[];
   probabilityHull: ProbabilityHullDatum;
   vectorData: VectorDatum[];
   datumLng: number;

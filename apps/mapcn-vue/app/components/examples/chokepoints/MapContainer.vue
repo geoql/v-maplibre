@@ -1,7 +1,7 @@
 <script setup lang="ts">
   import type {
     ChokepointsMapContainerProps,
-    VesselPosition,
+    ChokepointVesselPosition,
     StsEventDatum,
     LanePathDatum,
   } from '~/types/maritime-chokepoints';

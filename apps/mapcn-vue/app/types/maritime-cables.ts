@@ -1,5 +1,3 @@
-export type RiskLevel = 'low' | 'medium' | 'high';
-
 export interface CableSegment {
   id: string;
   cableId: string;

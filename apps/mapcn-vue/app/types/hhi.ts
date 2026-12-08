@@ -36,10 +36,6 @@ export interface HhiVar {
   code: string;
 }
 
-export interface HhiDataProperties {
-  [key: string]: number | null;
-}
-
 /** One option of a HHI select field. */
 export interface HhiSelectOption {
   label: string;

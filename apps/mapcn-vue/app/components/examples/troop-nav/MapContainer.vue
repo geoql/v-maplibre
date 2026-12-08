@@ -23,8 +23,7 @@
   }));
 
   function handleMapClick(event: MapMouseEvent): void {
-    const { lng, lat } = event.lngLat;
-    emit('mapClick', [lng, lat]);
+    emit('mapClick', lngLatPair(event));
   }
 </script>
 

@@ -1,5 +1,4 @@
-import type { GtagHandle } from '~/types/analytics';
-import { isAutomationBrowser } from '~/utils/automation-browser';
+import type { GtagHandle } from '#shell/types/analytics';
 
 /** GA4 via @nuxt/scripts. Provides `$ga` (null when GA4 is off). */
 export default defineNuxtPlugin(() => {

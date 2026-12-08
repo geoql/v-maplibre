@@ -5,30 +5,8 @@ import type {
   CoastalRadar,
   EezBoundary,
   MaritimeStats,
-  TripDatum,
+  MaritimeTripDatum,
 } from '~/types/defense-maritime';
-
-const DEG_TO_RAD = Math.PI / 180;
-const RAD_TO_DEG = 180 / Math.PI;
-
-function toRad(deg: number): number {
-  return deg * DEG_TO_RAD;
-}
-
-function calculateBearing(
-  lat1: number,
-  lon1: number,
-  lat2: number,
-  lon2: number,
-): number {
-  const p1 = toRad(lat1);
-  const p2 = toRad(lat2);
-  const dl = toRad(lon2 - lon1);
-  const y = Math.sin(dl) * Math.cos(p2);
-  const x =
-    Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl);
-  return (Math.atan2(y, x) * RAD_TO_DEG + 360) % 360;
-}
 
 /** Generate a circle polygon of N points at a center [lng, lat] with radius in km */
 function generateCircle(
@@ -48,23 +26,6 @@ function generateCircle(
     ]);
   }
   return points;
-}
-
-/** Interpolate waypoints into smooth path with N points */
-function catmullRom(
-  p0: number,
-  p1: number,
-  p2: number,
-  p3: number,
-  t: number,
-): number {
-  return (
-    0.5 *
-    (2 * p1 +
-      (-p0 + p2) * t +
-      (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t +
-      (-p0 + 3 * p1 - 3 * p2 + p3) * t * t * t)
-  );
 }
 
 function interpolateRoute(
@@ -263,7 +224,7 @@ const EEZ_POLYGON: [number, number][] = [
 const ARC_POINTS = 400;
 const BASE_LOOP_SECONDS = 90;
 
-function buildTripData(ships: Ship[]): TripDatum[] {
+function buildTripData(ships: Ship[]): MaritimeTripDatum[] {
   return ships.map((ship) => {
     const path = interpolateRoute(ship.route, ARC_POINTS);
     const timestamps = path.map((_, i) => i);
@@ -294,7 +255,7 @@ export function useMaritime() {
   const radars = ref<CoastalRadar[]>([...RADARS]);
   const eezBoundary = ref<EezBoundary>({ polygon: EEZ_POLYGON });
 
-  const tripData = ref<TripDatum[]>(buildTripData(SHIPS));
+  const tripData = ref<MaritimeTripDatum[]>(buildTripData(SHIPS));
 
   const activeShipTypes = ref<Set<ShipType>>(
     new Set(['naval', 'merchant', 'fishing', 'suspicious']),

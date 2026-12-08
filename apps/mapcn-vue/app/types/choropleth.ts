@@ -21,14 +21,6 @@ export const QUERY_TO_TAB: Record<string, ChoroplethTabType> = {
   'deck.gl': 'deckgl',
 };
 
-// State data for choropleth
-export interface StateProperties {
-  name: string;
-  value: number;
-  abbr: string;
-  fillColor?: string;
-}
-
 // Color scale threshold
 export interface ColorThreshold {
   threshold: number;

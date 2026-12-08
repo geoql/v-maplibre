@@ -2,17 +2,10 @@ import { describe, it, expect, beforeEach } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
 import VLayerMaplibreGeojson from '../../src/layers/maplibre/geojson/VLayerMaplibreGeojson.vue';
 import VMap from '../../src/map/VMap.vue';
-import '../setup';
+import { defaultMapOptions } from '../setup';
 import type { GeoJSONSourceSpecification } from 'maplibre-gl';
 
 describe('VLayerMaplibreGeojson', () => {
-  const defaultMapOptions = {
-    container: 'map',
-    style: 'https://demotiles.maplibre.org/style.json',
-    center: [0, 0] as [number, number],
-    zoom: 2,
-  };
-
   const geojsonSource: GeoJSONSourceSpecification = {
     type: 'geojson',
     data: {

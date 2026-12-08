@@ -1,18 +1,11 @@
 import { describe, it, expect, beforeEach, vi } from 'vite-plus/test';
 import { mount } from '@vue/test-utils';
 import VMap from '../../src/map/VMap.vue';
-import '../setup';
+import { defaultMapOptions } from '../setup';
 
 vi.mock('@deck.gl/mapbox', () => {
   throw new Error('Could not resolve "@deck.gl/mapbox"');
 });
-
-const defaultMapOptions = {
-  container: 'map',
-  style: 'https://demotiles.maplibre.org/style.json',
-  center: [0, 0] as [number, number],
-  zoom: 2,
-};
 
 describe('issue #124: core-only VMap with @deck.gl/mapbox absent', () => {
   beforeEach(() => {

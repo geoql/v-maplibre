@@ -51,7 +51,7 @@ export interface RadarCircleDatum {
   name: string;
 }
 
-export interface TripDatum {
+export interface MaritimeTripDatum {
   shipId: string;
   path: [number, number][];
   timestamps: number[];
@@ -89,7 +89,7 @@ export interface MaritimeMapContainerProps {
   eezBoundary: EezBoundary;
   radars: CoastalRadar[];
   radarCircles: RadarCircleDatum[];
-  tripData: TripDatum[];
+  tripData: MaritimeTripDatum[];
   loopedTime: number;
 }
 
