@@ -11,6 +11,12 @@
   import { mapEvents } from '../constants/events';
   import { MapKey, PMTileProtocolKey } from '../utils/symbols';
   import { installMaplibreWorkerUrl } from '../utils/maplibre-worker-url';
+  import {
+    isProjectionExpression,
+    projectionForZoom,
+    waitForStyleReady,
+    type ZoomProjectionType,
+  } from '../utils';
   import { provideDeckOverlay } from '../layers/deckgl/_shared/deckOverlayContext';
   import { useBasemapLabels } from './useBasemapLabels';
 
@@ -18,7 +24,23 @@
     defineProps<{
       options?: MapOptions;
       supportPmtiles?: boolean;
+      /**
+       * Projection of the map. `globe` also puts the deck.gl overlay in
+       * interleaved globe mode. Read once, like `options`; use
+       * `mercatorAboveZoom` to switch between the two by zoom.
+       */
       projection?: 'globe' | 'mercator';
+      /**
+       * Zoom above which the map is mercator instead of globe: the map becomes
+       * mercator at this zoom and returns to globe 0.4 zoom lower (the band that
+       * `PROJECTION_HYSTERESIS_ZOOM` documents), so a gesture on the threshold
+       * does not flip it back and forth. Globe is never forced on above the
+       * threshold, and the camera (center, zoom, pitch, bearing) is kept across
+       * each switch. Setting this takes the projection over from
+       * `options.projection` and implies globe below the band. Read once, like
+       * `options`.
+       */
+      mercatorAboveZoom?: number;
       deckUseDevicePixels?: number | boolean;
       /**
        * Reactive values for the style's `global-state` expressions. Applied
@@ -50,6 +72,7 @@
       options: () => ({ container: 'map' }) as MapOptions,
       supportPmtiles: false,
       projection: 'mercator',
+      mercatorAboveZoom: undefined,
       deckUseDevicePixels: true,
       globalState: undefined,
       dragRotate: undefined,
@@ -74,16 +97,90 @@
   // Provide the map reference immediately
   provide(MapKey, map);
 
+  // Globe mode is on when the app asks for it, and also while
+  // `mercatorAboveZoom` keeps the camera below its band.
+  const mercatorAboveZoom = props.mercatorAboveZoom;
+  const globeProjection =
+    props.projection === 'globe' || mercatorAboveZoom !== undefined;
+
   // Initialize deck.gl overlay at VMap level so all children can access it
   // This provides DeckOverlayKey and DeckLayersKey to all descendants
-  provideDeckOverlay(map, {
-    globe: props.projection === 'globe',
+  const deck = provideDeckOverlay(map, {
+    globe: globeProjection,
     useDevicePixels: props.deckUseDevicePixels,
+    // The zoom band owns the projection below this line, so the overlay must
+    // not force globe back on when it (re-)initialises above the threshold.
+    manageProjection: mercatorAboveZoom === undefined,
   });
 
   // Bound here, before any child component, so its `style.load` listener
   // sees the layers of the style and none that a child adds.
   useBasemapLabels(map, () => props.basemapLabels);
+
+  /**
+   * Puts the map on `type` and leaves the camera where it was.
+   *
+   * `setProjection()` moves the camera onto the new projection, so the view is
+   * saved first and restored after — the same save/restore the deck overlay
+   * does when it switches to globe.
+   */
+  const applyProjection = (instance: Map, type: ZoomProjectionType): void => {
+    const center = instance.getCenter();
+    const zoom = instance.getZoom();
+    const pitch = instance.getPitch();
+    const bearing = instance.getBearing();
+    instance.setProjection({ type });
+    instance.setCenter(center);
+    instance.setZoom(zoom);
+    instance.setPitch(pitch);
+    instance.setBearing(bearing);
+    // deck.gl keys its view (MapView / GlobeView) off the map's projection, and
+    // a still map issues no render to re-read it — ask the overlay to do it now.
+    deck.resyncProjection();
+  };
+
+  if (mercatorAboveZoom !== undefined) {
+    watch(
+      map,
+      (instance, _previous, onCleanup) => {
+        if (!instance) return;
+        // Below the band the map is globe, so a fresh map starts there.
+        let current: ZoomProjectionType = 'globe';
+
+        const sync = (): void => {
+          const next = projectionForZoom(
+            instance.getZoom(),
+            mercatorAboveZoom,
+            current,
+          );
+          if (next === current) return;
+          current = next;
+          applyProjection(instance, next);
+        };
+
+        onCleanup(() => instance.off('zoom', sync));
+
+        waitForStyleReady(instance).then((styleReady) => {
+          // The map was replaced or unmounted while the style loaded.
+          if (!styleReady || map.value !== instance) return;
+          // The first evaluation is not a crossing: the camera is simply where
+          // it is, so the band does not apply. Above the threshold that means
+          // mercator, and globe is never forced on.
+          current =
+            instance.getZoom() >= mercatorAboveZoom ? 'mercator' : 'globe';
+          const styleProjection = instance.getProjection();
+          if (
+            isProjectionExpression(styleProjection) ||
+            styleProjection?.type !== current
+          ) {
+            applyProjection(instance, current);
+          }
+          instance.on('zoom', sync);
+        });
+      },
+      { immediate: true },
+    );
+  }
 
   // MapLibre v6 removed `map.transform` (internal at `map._camera.transform`
   // until 6.18, gone in 6.19), but @deck.gl/mapbox (incl. 9.4 alpha) still

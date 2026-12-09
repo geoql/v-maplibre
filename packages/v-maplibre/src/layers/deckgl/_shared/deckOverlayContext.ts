@@ -14,7 +14,7 @@ import type { MapboxOverlay } from '@deck.gl/mapbox';
 // layerRegistry (the lib's build tooling does not typecheck, so this only
 // surfaces in the editor / vue-tsc).
 import type { Map as MapLibreMap, MapMouseEvent } from 'maplibre-gl';
-import { waitForStyleReady } from '../../../utils';
+import { isProjectionExpression, waitForStyleReady } from '../../../utils';
 
 type MapboxOverlayModule = Pick<
   typeof import('@deck.gl/mapbox'),
@@ -56,6 +56,39 @@ function releaseWebGLContext(canvas: HTMLCanvasElement | null): void {
   gl?.getExtension('WEBGL_lose_context')?.loseContext();
 }
 
+/**
+ * Tells deck.gl to re-derive its view from the map's projection.
+ *
+ * `MapboxOverlay` rebuilds its views from `map.getProjection()` in its own
+ * `styledata` handler, so a `setProjection()` that fires `styledata` already
+ * lands. A projection this library sets through `VMap` is restored with the
+ * camera afterwards, and the frame after it otherwise waits on the next map
+ * render, which a still map never issues. The handler is private (no public
+ * equivalent in `@deck.gl/mapbox` 9.4.2) — the same documented cast this file
+ * already uses for `_updateViewState`. When a future release renames it, the
+ * fallback repaint recomputes the view on the next frame. `_getViews()` reads
+ * the projection per render and caches nothing, so a repaint is enough.
+ */
+function resyncOverlayProjection(
+  overlay: MapboxOverlay | null,
+  mapInstance: MapLibreMap | null,
+): void {
+  const instance = overlay as unknown as {
+    _handleStyleChange?: () => void;
+  } | null;
+  if (instance && typeof instance._handleStyleChange === 'function') {
+    try {
+      instance._handleStyleChange();
+      return;
+    } catch (error) {
+      console.error('[deck.gl] Error re-syncing the projection:', error);
+    }
+  }
+  if (typeof mapInstance?.triggerRepaint === 'function') {
+    mapInstance.triggerRepaint();
+  }
+}
+
 export const DeckOverlayKey: InjectionKey<ShallowRef<MapboxOverlay | null>> =
   Symbol('DeckOverlay');
 
@@ -85,6 +118,20 @@ export interface UseDeckOverlayOptions {
    */
   globe?: boolean;
   /**
+   * Whether the overlay may put the map on the globe projection itself. It only
+   * does so when `globe` is on and the map is on neither globe nor an expression
+   * (a projection expression cannot be read by `@deck.gl/mapbox`, so it is left
+   * alone).
+   *
+   * Set this to `false` when something else owns the projection — `VMap` does
+   * that for `mercatorAboveZoom`, which switches to mercator above the
+   * threshold. Without it the overlay would force globe back on every time it
+   * (re-)initialises, and the app would fight it.
+   *
+   * @default true
+   */
+  manageProjection?: boolean;
+  /**
    * Pixel ratio for the deck canvas. Non-interleaved overlays redraw the deck
    * canvas synchronously on every map render, so a 2x device canvas costs 4x
    * the fill rate and stalls camera moves on 3D scenes (measured multi-second
@@ -99,6 +146,13 @@ export interface UseDeckOverlayReturn {
   layers: ShallowRef<unknown[]>;
   isInitialized: Ref<boolean>;
   initOverlay: () => Promise<void>;
+  /**
+   * Re-derives the deck view from the map's current projection. Call it after
+   * the map's projection changed outside the overlay (deck keys its view —
+   * `MapView` or `GlobeView` — off `map.getProjection()`), so the next frame
+   * draws with the new one instead of the stale view.
+   */
+  resyncProjection: () => void;
   addLayer: (layer: unknown) => void;
   removeLayer: (layerId: string) => void;
   updateLayer: (layerId: string, layer: unknown) => void;
@@ -117,6 +171,7 @@ export function provideDeckOverlay(
   const {
     interleaved = false,
     globe = false,
+    manageProjection = true,
     useDevicePixels = true,
   } = options;
   const useInterleaved = interleaved || globe;
@@ -155,6 +210,8 @@ export function provideDeckOverlay(
       isInitialized: ref(true),
       layers: ref([]),
       initOverlay: () => Promise.resolve(),
+      resyncProjection: () =>
+        resyncOverlayProjection(existingOverlay.value, map.value),
       ...existingLayersRegistry,
     };
   }
@@ -280,7 +337,18 @@ export function provideDeckOverlay(
           return;
         }
 
-        if (globe && mapInstance.getProjection()?.type !== 'globe') {
+        // Only claim the projection when nothing else does. An expression is
+        // the app's own projection (globe → mercator by zoom and similar), and
+        // `setProjection()` would replace it with a single type, so it is never
+        // overridden. `manageProjection: false` is the explicit opt-out for an
+        // app that switches the projection itself.
+        const projection = mapInstance.getProjection();
+        if (
+          globe &&
+          manageProjection &&
+          !isProjectionExpression(projection) &&
+          projection?.type !== 'globe'
+        ) {
           const center = mapInstance.getCenter();
           const zoom = mapInstance.getZoom();
           const pitch = mapInstance.getPitch();
@@ -542,6 +610,7 @@ export function provideDeckOverlay(
     layers,
     isInitialized,
     initOverlay,
+    resyncProjection: () => resyncOverlayProjection(overlay.value, map.value),
     addLayer,
     removeLayer,
     updateLayer,
