@@ -137,8 +137,10 @@ class MockMap {
     return this._zoom;
   }
 
-  setCenter(center: [number, number]) {
-    this._center = center;
+  setCenter(center: [number, number] | { lng: number; lat: number }) {
+    // MapLibre takes a LngLat, an array or an object. The library saves
+    // `getCenter()` and puts it back, so the mock has to accept both forms.
+    this._center = Array.isArray(center) ? center : [center.lng, center.lat];
     return this;
   }
 
@@ -203,9 +205,12 @@ class MockMap {
     return this._canvas;
   }
 
-  private _projection: { type: string } = { type: 'mercator' };
+  // The style's projection may be a plain type or an expression
+  // (`['interpolate', ['linear'], ['zoom'], …]`), as MapLibre's
+  // `ProjectionSpecification` allows.
+  private _projection: { type: string | unknown[] } = { type: 'mercator' };
 
-  setProjection(projection: { type: string }) {
+  setProjection(projection: { type: string | unknown[] }) {
     this._projection = projection;
     return this;
   }
@@ -478,6 +483,10 @@ class MockMapboxOverlay {
 
   private _layers: MockLayer[] = [];
   private _map: { getCanvas(): HTMLCanvasElement } | null = null;
+  // MapboxOverlay re-derives its view from the map's projection in this
+  // private handler (it is bound to the map's `styledata` event). `VMap` calls
+  // it through `resyncProjection()` after it switches the projection.
+  _handleStyleChange = vi.fn();
   // Like MapboxOverlay: a non-interleaved overlay owns a separate canvas,
   // an interleaved one draws on the map's canvas.
   private readonly _canvas = document.createElement('canvas');

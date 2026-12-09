@@ -32,6 +32,11 @@ import VMarker from './markers/VMarker.vue';
 import VPopup from './popups/VPopup.vue';
 
 export { requirePeer } from './utils';
+export {
+  PROJECTION_HYSTERESIS_ZOOM,
+  projectionForZoom,
+} from './utils/projection';
+export type { ZoomProjectionType } from './utils/projection';
 export { VMapPanel, useMapPanel } from './panel';
 export type {
   MapPanelState,
