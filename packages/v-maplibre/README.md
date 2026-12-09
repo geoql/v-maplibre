@@ -345,6 +345,22 @@ Render Apache Arrow `Table` / `RecordBatch` data with GeoArrow extension types d
 </template>
 ```
 
+### Globe projection
+
+`projection="globe"` on `VMap` puts the deck.gl overlay in interleaved globe mode. For a map that should be a globe at the world scale and mercator at city zoom, set `mercatorAboveZoom`: `VMap` switches at that zoom, returns to globe 0.4 zoom lower, keeps the camera and re-syncs the overlay.
+
+```vue
+<VMap :options="mapOptions" :mercator-above-zoom="8">
+  <VLayerDeckglScatterplot
+    id="points"
+    :data="data"
+    :get-position="(d) => d.coordinates"
+  />
+</VMap>
+```
+
+`@deck.gl/mapbox` accepts only `globe` and `mercator` from `map.getProjection()`; a projection expression or `vertical-perspective` makes it throw `Unsupported projection`, which is why the switch belongs to `VMap` and not to the style. See [Deck.gl Layers — projection and globe mode](https://v-maplibre.geoql.in/layers/deckgl-overview).
+
 ## Wind Visualization Example
 
 ```vue
