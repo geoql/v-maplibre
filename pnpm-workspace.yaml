@@ -32,17 +32,18 @@ overrides:
   '@vue/server-renderer': ^3.5.47
   vite@*: 'catalog:'
   vitest@*: 'catalog:'
+  # Any vite / vitest peer range is accepted: vite-plus brings its own vite
+  # (vite-plus-core) and the vitest it bundles. pnpm 13 reads this form only;
+  # it replaces `peerDependencyRules.allowAny`.
+  'vite:peer': '*'
+  'vitest:peer': '*'
 
 allowBuilds:
-  '@mongodb-js/zstd': true
-  '@parcel/watcher': true
   better-sqlite3: true
   core-js-pure: true
   esbuild: true
   maplibre-gl: true
-  node-liblzma: true
   sharp: true
-  vue-demi: true
   workerd: true
 
 # Catalogs centralize dependency versions across the monorepo.
@@ -58,10 +59,10 @@ catalogs:
     '@types/pngjs': ^6.0.5
     typescript: ^6.0.3
     vue: ^3.5.47
-    vue-tsc: ^3.4.0
-    vite: npm:@voidzero-dev/vite-plus-core@8.4.0
+    vue-tsc: ^3.4.1
+    vite: npm:@voidzero-dev/vite-plus-core@8.4.2000
     vitest: 5.1.2
-    vite-plus: 1.9.0
+    vite-plus: 1.10.0
     # Component tests (packages/site-shell): vue APIs auto-imported as in Nuxt.
     '@vue/test-utils': ^2.6.0
     happy-dom: ^21.0.4
@@ -84,7 +85,7 @@ catalogs:
     # Agent discovery (markdown twins, api-catalog, sitemap.md, MCP card)
     # and the /mcp endpoint, both previously pulled in by Docus.
     nuxt-agent-discovery: ^0.9.0
-    '@nuxtjs/mcp-toolkit': ^0.24.5
+    '@nuxtjs/mcp-toolkit': ^0.24.6
     # Direct dep so `.nuxt/content/types.d.ts` can augment '@nuxt/content'
     # (typed queryCollection('docs') in the docs pages).
     '@nuxt/content': ^3.17.0
@@ -95,10 +96,10 @@ catalogs:
     # installs them itself (versions = agents' peer pins).
     '@modelcontextprotocol/sdk': 1.32.2
     '@modelcontextprotocol/server': 2.4.0
-    agents: ^0.35.0
+    agents: ^0.35.1
     better-sqlite3: ^13.2.0
     nuxt: ^4.7.1
-    wrangler: ^4.171.0
+    wrangler: ^4.172.1
     # zod: content collection schemas and the MCP tool input schemas.
     # CI fails on `nuxt prepare` without these because @nuxt/content 3.13.x
     # peer-requires zod (not bundled). Local installs sometimes resolve to
@@ -133,7 +134,7 @@ catalogs:
     fzstd: ^0.1.1
     # Test only: tests/unit/api-guard.test.ts runs the API guard on the real router.
     h3: ^1.15.11
-    hyparquet: ^1.34.1
+    hyparquet: ^1.34.3
     zarrita: ^0.7.7
     '@geoql/maplibre-gl-starfield': ^0.1.4
     '@geoql/maplibre-gl-snow': ^0.0.12
@@ -143,16 +144,16 @@ catalogs:
     '3d-tiles-renderer': ^0.5.4
     '3d-tiles-rendererjs-3dgs-plugin': ^0.3.1
     gaussian-splat-lite: ^1.11.1
-    '@iconify-json/lucide': ^1.2.164
-    '@iconify-json/simple-icons': ^1.2.105
+    '@iconify-json/lucide': ^1.2.165
+    '@iconify-json/simple-icons': ^1.2.106
     '@loaders.gl/core': ^4.5.5
     '@loaders.gl/gltf': ^4.5.5
     # Worker files for the MVT and terrain examples: served from this app,
     # not from unpkg (the loaders.gl default).
     '@loaders.gl/mvt': ^4.5.5
     '@loaders.gl/terrain': ^4.5.5
-    '@luma.gl/core': ^9.4.2
-    '@luma.gl/engine': ^9.4.2
+    '@luma.gl/core': ^9.4.3
+    '@luma.gl/engine': ^9.4.3
     '@luma.gl/gltf': ^9.4.2
     '@luma.gl/shadertools': ^9.4.2
     '@resvg/resvg-js': ^2.6.2
@@ -172,7 +173,7 @@ catalogs:
     clsx: ^2.1.1
     maplibre-gl-interpolate-heatmap: 0.1.6
     maplibre-gl-lidar: 0.22.0
-    motion-v: ^2.13.0
+    motion-v: ^2.14.0
     nuxt: ^4.7.1
     nuxt-llms: ^0.3.2
     nuxt-og-image: ^7.3.1
@@ -180,13 +181,13 @@ catalogs:
     reka-ui: ^2.12.0
     satori: ^0.64.3
     shadcn-nuxt: ^2.9.0
-    shiki: ^4.6.0
+    shiki: ^4.6.1
     tailwind-merge: ^3.7.3
     tailwindcss: ^4.3.5
     tailwindcss-animate: ^1.0.7
     three: ^0.187.0
     tw-animate-css: ^1.4.0
-    wrangler: ^4.171.0
+    wrangler: ^4.172.1
     terra-draw: ^1.40.0
     terra-draw-maplibre-gl-adapter: ^1.5.0
     yoga-wasm-web: ^0.3.3
@@ -200,11 +201,13 @@ minimumReleaseAgeExclude:
   - vue
   - '@vue/*'
   - '@sparkjsdev/*'
-
-peerDependencyRules:
-  allowAny:
-    - vite
-    - vitest
-  allowedVersions:
-    vite: '*'
-    vitest: '*'
+  - '@voidzero-dev/vite-plus-core@8.4.2000'
+  - '@voidzero-dev/vite-plus-darwin-arm64@1.10.0'
+  - '@voidzero-dev/vite-plus-darwin-x64@1.10.0'
+  - '@voidzero-dev/vite-plus-linux-arm64-gnu@1.10.0'
+  - '@voidzero-dev/vite-plus-linux-arm64-musl@1.10.0'
+  - '@voidzero-dev/vite-plus-linux-x64-gnu@1.10.0'
+  - '@voidzero-dev/vite-plus-linux-x64-musl@1.10.0'
+  - '@voidzero-dev/vite-plus-win32-arm64-msvc@1.10.0'
+  - '@voidzero-dev/vite-plus-win32-x64-msvc@1.10.0'
+  - vite-plus@1.10.0
