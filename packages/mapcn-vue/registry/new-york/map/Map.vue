@@ -24,6 +24,12 @@
     options?: Partial<MapOptions>;
     /** Register the `pmtiles://` protocol so PMTiles sources (MapLayerPmtiles) load. */
     supportPmtiles?: boolean;
+    /** Projection of the map. `globe` also puts deck.gl layers in globe mode. */
+    projection?: 'globe' | 'mercator';
+    /** Globe below this zoom, mercator from it on (0.4 zoom band on the way back). */
+    mercatorAboveZoom?: number;
+    /** `false` hides the labels of the basemap style (its symbol layers). */
+    basemapLabels?: boolean;
     class?: string;
     style?: StyleValue;
   }
@@ -34,6 +40,9 @@
     bearing: 0,
     pitch: 0,
     supportPmtiles: false,
+    projection: 'mercator',
+    mercatorAboveZoom: undefined,
+    basemapLabels: true,
   });
 
   const emit = defineEmits<{
@@ -86,6 +95,9 @@
   <VMap
     :options="mapOptions"
     :support-pmtiles="props.supportPmtiles"
+    :projection="props.projection"
+    :mercator-above-zoom="props.mercatorAboveZoom"
+    :basemap-labels="props.basemapLabels"
     :class="['h-full w-full', props.class]"
     :style="props.style"
     @loaded="handleLoad"

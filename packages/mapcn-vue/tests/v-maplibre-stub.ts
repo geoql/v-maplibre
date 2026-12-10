@@ -12,6 +12,9 @@ export const VMap = defineComponent({
   props: {
     options: { type: Object, required: true },
     supportPmtiles: { type: Boolean, default: false },
+    projection: { type: String, default: 'mercator' },
+    mercatorAboveZoom: { type: Number, default: undefined },
+    basemapLabels: { type: Boolean, default: true },
   },
   setup(_, { slots }) {
     return () => h('div', slots.default?.());
