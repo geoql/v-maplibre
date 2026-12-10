@@ -118,8 +118,8 @@
     "@developmentseed/proj": "^0.10.0",
     "@dvt3d/maplibre-three-plugin": "^1.7.1",
     "@geoql/maplibre-gl-starfield": "^0.1.4",
-    "@luma.gl/core": "^9.4.2",
-    "@luma.gl/engine": "^9.4.2",
+    "@luma.gl/core": "^9.4.3",
+    "@luma.gl/engine": "^9.4.3",
     "@luma.gl/shadertools": "^9.4.2",
     "@sparkjsdev/spark": "^2.4.0",
     "@types/node": "^26.6.11",
@@ -137,10 +137,10 @@
     "three": "^0.187.0",
     "typescript": "^6.0.3",
     "unplugin-vue": "^8.0.1",
-    "vite-plus": "^1.9.0",
+    "vite-plus": "^1.10.0",
     "vitest": "5.1.2",
     "vue": "^3.5.47",
-    "vue-tsc": "^3.4.0",
+    "vue-tsc": "^3.4.1",
     "zarrita": "^0.7.7"
   },
   "peerDependencies": {
