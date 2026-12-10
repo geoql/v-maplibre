@@ -160,7 +160,7 @@
     "@dvt3d/maplibre-three-plugin": "^1.7.0",
     "@geoql/maplibre-gl-starfield": "^0.1.0",
     "@sparkjsdev/spark": "^2.3.0",
-    "apache-arrow": "^17.0.0",
+    "apache-arrow": "^17.0.0 || ^18.0.0 || ^19.0.0 || ^20.0.0 || ^21.0.0",
     "gaussian-splat-lite": "^1.0.0",
     "maplibre-gl-lidar": "^0.21.2 || ^0.22.0",
     "maplibre-gl-wind": "^0.2.0",
