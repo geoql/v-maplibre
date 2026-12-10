@@ -156,7 +156,7 @@ export { default as VLayerDeckglScatterplot } from './layers/deckgl/scatterplot/
 
 ```typescript
 // CORRECT - Use shared composable
-import { useDeckOverlay } from '../_shared/useDeckOverlay';
+import { useDeckOverlay } from '../_shared/use-deck-overlay';
 
 const { updateLayer, removeLayer } = useDeckOverlay(props.id);
 
@@ -180,7 +180,7 @@ src/
 │   │   ├── _shared/
 │   │   │   ├── index.ts
 │   │   │   ├── types.ts
-│   │   │   └── useDeckOverlay.ts    # Shared composable
+│   │   │   └── use-deck-overlay.ts    # Shared composable
 │   │   ├── scatterplot/
 │   │   │   ├── VLayerDeckglScatterplot.vue
 │   │   │   └── index.ts
@@ -385,7 +385,7 @@ packages/v-maplibre/
   import { watch, onMounted, onUnmounted } from 'vue';
   import { ScatterplotLayer } from '@deck.gl/layers';
   import type { Color, PickingInfo } from '@deck.gl/core';
-  import { useDeckOverlay } from '../_shared/useDeckOverlay';
+  import { useDeckOverlay } from '../_shared/use-deck-overlay';
   import { injectMap } from '../../utils/injects';
 
   interface Props {

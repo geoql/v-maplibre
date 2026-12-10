@@ -6,7 +6,7 @@ import {
   onBeforeUnmount,
   type Component,
 } from 'vue';
-import { DeckLayerOrderKey } from './deckOverlayContext';
+import { DeckLayerOrderKey } from './deck-overlay-context';
 
 /** The layer id of a layer component: its `id` prop, or the id of its `layer` prop. */
 function layerIdOf(attrs: Record<string, unknown>): string | null {

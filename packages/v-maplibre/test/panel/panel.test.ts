@@ -10,7 +10,7 @@ import { mount } from '@vue/test-utils';
 import { createSSRApp, defineComponent, h, nextTick, ref } from 'vue';
 import { renderToString } from 'vue/server-renderer';
 import VMapPanel from '../../src/panel/VMapPanel.vue';
-import { useMapPanel } from '../../src/panel/useMapPanel';
+import { useMapPanel } from '../../src/panel/use-map-panel';
 import type { UseMapPanelReturn } from '../../src/panel/types';
 import '../setup';
 

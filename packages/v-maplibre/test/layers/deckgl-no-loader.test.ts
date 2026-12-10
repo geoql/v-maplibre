@@ -9,7 +9,7 @@ import {
 import { mount } from '@vue/test-utils';
 import { defineComponent, h, shallowRef } from 'vue';
 import type { Map } from 'maplibre-gl';
-import { provideDeckOverlay } from '../../src/layers/deckgl/_shared/deckOverlayContext';
+import { provideDeckOverlay } from '../../src/layers/deckgl/_shared/deck-overlay-context';
 import { MockMapboxOverlay } from '../setup';
 import '../setup';
 

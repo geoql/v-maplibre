@@ -37,7 +37,7 @@
   } from '@developmentseed/deck.gl-zarr';
   import type * as zarr from 'zarrita';
   import { injectStrict, MapKey, requirePeer } from '../../../utils';
-  import { useDeckOverlay } from '../_shared/useDeckOverlay';
+  import { useDeckOverlay } from '../_shared/use-deck-overlay';
 
   const ZARR_PEER_INSTALL =
     'pnpm add @deck.gl/core @deck.gl/layers @deck.gl/mapbox @developmentseed/deck.gl-raster @developmentseed/deck.gl-zarr @developmentseed/proj zarrita';

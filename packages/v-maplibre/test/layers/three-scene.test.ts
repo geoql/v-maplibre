@@ -25,7 +25,7 @@ import {
   retainTileSplatRenderer,
   releaseTileSplatRenderer,
   mercatorGroupMatrix,
-} from '../../src/layers/three/_shared/useThreeScene';
+} from '../../src/layers/three/_shared/use-three-scene';
 import { Object3D } from 'three';
 
 const makeMap = (): Map => {

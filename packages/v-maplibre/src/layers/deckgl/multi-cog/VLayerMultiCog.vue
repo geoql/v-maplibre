@@ -36,7 +36,7 @@
 
   const MULTICOG_PEER_INSTALL =
     'pnpm add @deck.gl/core @deck.gl/layers @deck.gl/mapbox @developmentseed/deck.gl-geotiff @developmentseed/deck.gl-raster @developmentseed/geotiff @developmentseed/proj';
-  import { useDeckOverlay } from '../_shared/useDeckOverlay';
+  import { useDeckOverlay } from '../_shared/use-deck-overlay';
 
   /**
    * Maps source band names to RGB(A) output channels for the compositing step.

@@ -13,7 +13,7 @@
   import { BitmapLayer } from '@deck.gl/layers';
   import type { Color, PickingInfo, Position } from '@deck.gl/core';
   import { injectStrict, MapKey } from '../../../utils';
-  import { useDeckOverlay } from '../_shared/useDeckOverlay';
+  import { useDeckOverlay } from '../_shared/use-deck-overlay';
 
   interface Props {
     id: string;

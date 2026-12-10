@@ -16,7 +16,7 @@
    * can be closed there: `default-open` is `false`, or `v-model:open` is used.
    */
   import { computed, nextTick, ref, toRef, useId, watch } from 'vue';
-  import { useMapPanel } from './useMapPanel';
+  import { useMapPanel } from './use-map-panel';
   import type { MapPanelSide } from './types';
 
   const props = withDefaults(

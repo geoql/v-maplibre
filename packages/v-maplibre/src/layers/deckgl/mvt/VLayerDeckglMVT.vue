@@ -13,7 +13,7 @@
   import { MVTLayer } from '@deck.gl/geo-layers';
   import type { Color, PickingInfo } from '@deck.gl/core';
   import { injectStrict, MapKey } from '../../../utils';
-  import { useDeckOverlay } from '../_shared/useDeckOverlay';
+  import { useDeckOverlay } from '../_shared/use-deck-overlay';
 
   type Accessor<In, Out> = Out | ((object: In) => Out);
 

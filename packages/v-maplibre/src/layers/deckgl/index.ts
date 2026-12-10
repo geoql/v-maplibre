@@ -1,5 +1,5 @@
 import type { Component } from 'vue';
-import { defineDeckLayer } from './_shared/defineDeckLayer';
+import { defineDeckLayer } from './_shared/define-deck-layer';
 
 export const VLayerDeckgl: Component = defineDeckLayer(() =>
   import('./generic').then((m) => m.VLayerDeckgl),

@@ -3,7 +3,7 @@ import { mount } from '@vue/test-utils';
 import { ref, nextTick } from 'vue';
 import VControlLegend from '../../src/controls/legend/VControlLegend.vue';
 import { MapKey } from '../../src/utils/symbols';
-import { DeckLayersKey } from '../../src/layers/deckgl/_shared/useDeckOverlay';
+import { DeckLayersKey } from '../../src/layers/deckgl/_shared/use-deck-overlay';
 import '../setup';
 
 interface MockMapInstance {

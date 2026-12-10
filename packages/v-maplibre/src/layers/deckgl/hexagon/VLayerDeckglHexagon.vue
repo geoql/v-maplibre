@@ -13,7 +13,7 @@
   import { HexagonLayer } from '@deck.gl/aggregation-layers';
   import type { PickingInfo, Position } from '@deck.gl/core';
   import { injectStrict, MapKey } from '../../../utils';
-  import { useDeckOverlay } from '../_shared/useDeckOverlay';
+  import { useDeckOverlay } from '../_shared/use-deck-overlay';
   import type { Color } from '../_shared/types';
 
   type Accessor<In, Out> = Out | ((object: In) => Out);

@@ -2,7 +2,7 @@
   import { computed, ref, watch, inject, onMounted, onUnmounted } from 'vue';
   import { MapKey, injectStrict } from '../../utils';
   import type { PaintPropertyName } from '../../utils';
-  import { DeckLayersKey } from '../../layers/deckgl/_shared/deckOverlayContext';
+  import { DeckLayersKey } from '../../layers/deckgl/_shared/deck-overlay-context';
   import { useMapControl } from '../_shared';
   import { createCustomOpacityWarning, isCustomLayer } from './custom-layer';
   import type {

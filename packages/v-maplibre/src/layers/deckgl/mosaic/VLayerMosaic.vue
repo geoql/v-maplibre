@@ -36,7 +36,7 @@
     MosaicLayerProps,
   } from '@developmentseed/deck.gl-geotiff';
   import { injectStrict, MapKey, requirePeer } from '../../../utils';
-  import { useDeckOverlay } from '../_shared/useDeckOverlay';
+  import { useDeckOverlay } from '../_shared/use-deck-overlay';
 
   const MOSAIC_PEER_INSTALL =
     'pnpm add @deck.gl/core @deck.gl/layers @deck.gl/mapbox @developmentseed/deck.gl-geotiff @developmentseed/deck.gl-raster @developmentseed/geotiff @developmentseed/proj';

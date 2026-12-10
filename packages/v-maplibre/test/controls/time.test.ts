@@ -9,7 +9,7 @@ import {
 import { mount } from '@vue/test-utils';
 import { defineComponent, h, nextTick, ref } from 'vue';
 import VControlTime from '../../src/controls/time/VControlTime.vue';
-import { useTimeSteps } from '../../src/controls/time/useTimeSteps';
+import { useTimeSteps } from '../../src/controls/time/use-time-steps';
 import type {
   UseTimeStepsOptions,
   UseTimeStepsReturn,

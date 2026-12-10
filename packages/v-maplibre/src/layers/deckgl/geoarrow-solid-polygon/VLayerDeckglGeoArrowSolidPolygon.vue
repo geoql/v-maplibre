@@ -19,8 +19,8 @@
   import { onBeforeUnmount, watch, shallowRef, markRaw } from 'vue';
   import type { PickingInfo } from '@deck.gl/core';
   import { injectStrict, MapKey, requirePeer } from '../../../utils';
-  import { useDeckOverlay } from '../_shared/useDeckOverlay';
-  import { useMapReady } from '../_shared/useMapReady';
+  import { useDeckOverlay } from '../_shared/use-deck-overlay';
+  import { useMapReady } from '../_shared/use-map-ready';
   import {
     extractPolygons,
     extractMultiPolygons,

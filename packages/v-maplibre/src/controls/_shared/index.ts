@@ -1,2 +1,2 @@
-export { useMapControl } from './useMapControl';
+export { useMapControl } from './use-map-control';
 export type { ControlPlacement } from './types';
