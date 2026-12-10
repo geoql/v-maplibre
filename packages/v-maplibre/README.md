@@ -19,6 +19,7 @@
 - 🌐 **deck.gl Integration** - High-performance WebGL visualization layers
 - 🛰️ **COG/GeoTIFF Support** - GPU-accelerated Cloud-Optimized GeoTIFF layers
 - 📡 **LiDAR Viewer** - LAS/LAZ/COPC point cloud visualization with streaming
+- 🌍 **Globe to Mercator** - A globe at the world scale, mercator at city zoom, with one `VMap` prop
 
 ## Installation
 
@@ -195,7 +196,7 @@ Component-specific TypeScript types (e.g. `MosaicSource`, `WindDataPoint`, `Lida
 
 ### Core Components
 
-- **`VMap`** - Main map component
+- **`VMap`** - Main map component. Props beside `options`: `projection` (`'globe'` or `'mercator'`), `mercatorAboveZoom` (globe below that zoom, mercator from it on), `basemapLabels` (`false` hides the labels of the basemap style) and `supportPmtiles`
 - **`VMarker`** - Interactive markers
 - **`VPopup`** - Popups and tooltips
 
@@ -359,7 +360,7 @@ Render Apache Arrow `Table` / `RecordBatch` data with GeoArrow extension types d
 </VMap>
 ```
 
-`@deck.gl/mapbox` accepts only `globe` and `mercator` from `map.getProjection()`; a projection expression or `vertical-perspective` makes it throw `Unsupported projection`, which is why the switch belongs to `VMap` and not to the style. See [Deck.gl Layers — projection and globe mode](https://v-maplibre.geoql.in/layers/deckgl-overview).
+`@deck.gl/mapbox` accepts only `globe` and `mercator` from `map.getProjection()`; a projection expression or `vertical-perspective` makes it throw `Unsupported projection`, which is why the switch belongs to `VMap` and not to the style. See [Deck.gl Layers — projection and globe mode](https://v-maplibre.geoql.in/layers/deckgl-overview), and the [Globe to Mercator example](https://mapcn-vue.geoql.in/examples/globe-to-mercator) for a live map with 3D columns.
 
 ## Wind Visualization Example
 
