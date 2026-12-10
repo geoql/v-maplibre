@@ -347,7 +347,7 @@ Render Apache Arrow `Table` / `RecordBatch` data with GeoArrow extension types d
 
 ### Globe projection
 
-`projection="globe"` on `VMap` puts the deck.gl overlay in interleaved globe mode. For a map that should be a globe at the world scale and mercator at city zoom, set `mercatorAboveZoom`: `VMap` switches at that zoom, returns to globe 0.4 zoom lower, keeps the camera and re-syncs the overlay.
+`projection="globe"` on `VMap` puts the map on the globe and the deck.gl overlay in interleaved globe mode. For a map that should be a globe at the world scale and mercator at city zoom, set `mercatorAboveZoom`: `VMap` switches at that zoom, returns to globe 0.4 zoom lower, keeps the camera (a running `flyTo()` goes on), re-syncs the overlay, and turns the globe draw parameters of deck.gl layers off on mercator.
 
 ```vue
 <VMap :options="mapOptions" :mercator-above-zoom="8">

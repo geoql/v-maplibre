@@ -103,6 +103,57 @@ describe('useDeckOverlay — projection ownership', () => {
     expect(consoleError).not.toHaveBeenCalled();
   });
 
+  it('applies the globe draw parameters only while the map is on the globe', async () => {
+    const map = newMap();
+    const { context } = mountOverlay(map, {
+      globe: true,
+      manageProjection: false,
+    });
+    await vi.dynamicImportSettled();
+    // A layer that can be cloned, like a deck.gl layer, with its own
+    // parameter that must survive every switch.
+    const cloneable = (props: Record<string, unknown>) => ({
+      id: 'columns',
+      props,
+      clone(next: Record<string, unknown>) {
+        return cloneable({ ...props, ...next });
+      },
+    });
+    context().addLayer(cloneable({ parameters: { blend: true } }));
+    const drawn = () => {
+      const overlay = context().overlay.value as unknown as {
+        _layers: {
+          id: string;
+          props: { parameters?: Record<string, unknown> };
+        }[];
+      };
+      return overlay._layers.find((layer) => layer.id === 'columns')?.props
+        .parameters;
+    };
+
+    // Mercator: the depth test stays on, so 3D layers hide behind buildings.
+    expect(map.getProjection().type).toBe('mercator');
+    expect(drawn()).toEqual({ blend: true });
+
+    map.setProjection({ type: 'globe' });
+    context().resyncProjection();
+    expect(drawn()).toEqual({
+      depthCompare: 'always',
+      cullMode: 'none',
+      blend: true,
+    });
+
+    // A prop change of the component while on the globe, then a switch: the
+    // switch must keep the new props.
+    context().updateLayer(
+      'columns',
+      cloneable({ parameters: { blend: false } }),
+    );
+    map.setProjection({ type: 'mercator' });
+    context().resyncProjection();
+    expect(drawn()).toEqual({ blend: false });
+  });
+
   it('re-syncs the deck view on demand', async () => {
     const map = newMap();
     const { context } = mountOverlay(map, {

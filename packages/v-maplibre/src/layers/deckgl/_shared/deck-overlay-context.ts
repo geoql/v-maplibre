@@ -176,8 +176,21 @@ export function provideDeckOverlay(
   } = options;
   const useInterleaved = interleaved || globe;
 
+  /**
+   * Whether layers get the globe draw parameters below. When the overlay owns
+   * the projection, the map is on the globe for its whole life. When the
+   * projection is managed elsewhere (`mercatorAboveZoom`), the map is also on
+   * mercator part of the time, and there the parameters would switch off the
+   * depth test: a 3D layer would draw through buildings and terrain. So they
+   * follow the projection the map is on, and `resyncProjection()` re-applies
+   * them after each switch.
+   */
+  const wantsGlobeParams = (): boolean =>
+    globe &&
+    (manageProjection || map.value?.getProjection?.()?.type === 'globe');
+
   const applyGlobeParams = (layer: unknown): unknown => {
-    if (!globe) return layer;
+    if (!wantsGlobeParams()) return layer;
     const l = layer as {
       clone?: (props: Record<string, unknown>) => unknown;
       props?: { billboard?: boolean; parameters?: Record<string, unknown> };
@@ -435,6 +448,9 @@ export function provideDeckOverlay(
   // value and clobber each other, leaving only the last layer). A Map mutated
   // in place is insertion-ordered and race-free, so every layer survives.
   const layerRegistry = new Map<string, unknown>();
+  // The layers as the components gave them, before the globe parameters, so
+  // `resyncProjection()` can derive them again for the other projection.
+  const rawLayers = new Map<string, unknown>();
 
   // Draw order. A layer gets the next slot the first time its id is seen: when
   // its component renders (`reserve`), or when it is added. Layer components
@@ -479,6 +495,7 @@ export function provideDeckOverlay(
   const addLayer = (rawLayer: unknown): void => {
     const layer = applyGlobeParams(rawLayer);
     reserveSlot(getLayerId(layer));
+    rawLayers.set(getLayerId(layer), rawLayer);
     layerRegistry.set(getLayerId(layer), layer);
 
     if (overlay.value) {
@@ -515,6 +532,7 @@ export function provideDeckOverlay(
   };
 
   const removeLayer = (layerId: string): void => {
+    rawLayers.delete(layerId);
     layerRegistry.delete(layerId);
     layerSlots.delete(layerId);
     syncLayers();
@@ -522,6 +540,7 @@ export function provideDeckOverlay(
 
   const updateLayer = (layerId: string, rawLayer: unknown): void => {
     if (layerRegistry.has(layerId)) {
+      rawLayers.set(layerId, rawLayer);
       layerRegistry.set(layerId, applyGlobeParams(rawLayer));
       scheduleSync();
     } else {
@@ -610,7 +629,16 @@ export function provideDeckOverlay(
     layers,
     isInitialized,
     initOverlay,
-    resyncProjection: () => resyncOverlayProjection(overlay.value, map.value),
+    resyncProjection: () => {
+      if (!manageProjection) {
+        // The globe parameters follow the projection: derive every layer again.
+        for (const [layerId, rawLayer] of rawLayers) {
+          layerRegistry.set(layerId, applyGlobeParams(rawLayer));
+        }
+        syncLayers();
+      }
+      resyncOverlayProjection(overlay.value, map.value);
+    },
     addLayer,
     removeLayer,
     updateLayer,

@@ -120,9 +120,10 @@
   /**
    * Puts the map on `type` and leaves the camera where it was.
    *
-   * `setProjection()` moves the camera onto the new projection, so the view is
-   * saved first and restored after — the same save/restore the deck overlay
-   * does when it switches to globe.
+   * MapLibre 6.21 keeps the camera across `setProjection()`, and a running
+   * `flyTo()` or `easeTo()` goes on. A camera setter would stop that animation
+   * (each one runs `jumpTo()`), so the camera is only put back when the map is
+   * still and the projection did move it.
    */
   const applyProjection = (instance: Map, type: ZoomProjectionType): void => {
     const center = instance.getCenter();
@@ -130,12 +131,18 @@
     const pitch = instance.getPitch();
     const bearing = instance.getBearing();
     instance.setProjection({ type });
-    instance.setCenter(center);
-    instance.setZoom(zoom);
-    instance.setPitch(pitch);
-    instance.setBearing(bearing);
-    // deck.gl keys its view (MapView / GlobeView) off the map's projection, and
-    // a still map issues no render to re-read it — ask the overlay to do it now.
+    if (!instance.isMoving()) {
+      const moved = instance.getCenter();
+      if (moved.lng !== center.lng || moved.lat !== center.lat) {
+        instance.setCenter(center);
+      }
+      if (instance.getZoom() !== zoom) instance.setZoom(zoom);
+      if (instance.getPitch() !== pitch) instance.setPitch(pitch);
+      if (instance.getBearing() !== bearing) instance.setBearing(bearing);
+    }
+    // deck.gl keys its view (MapView / GlobeView) and the globe draw
+    // parameters off the map's projection, and a still map issues no render to
+    // re-read it: ask the overlay to do it now.
     deck.resyncProjection();
   };
 
@@ -174,8 +181,36 @@
             styleProjection?.type !== current
           ) {
             applyProjection(instance, current);
+          } else {
+            // The style is already on the right projection. Layers added
+            // before the style loaded still need the parameters for it.
+            deck.resyncProjection();
           }
           instance.on('zoom', sync);
+        });
+      },
+      { immediate: true },
+    );
+  }
+
+  // `projection="globe"` is the projection of the map. Without a deck.gl
+  // layer nothing else sets it, so VMap does, once the style is parsed. A
+  // projection expression of the style is the app's own choice and stays.
+  if (mercatorAboveZoom === undefined && props.projection === 'globe') {
+    watch(
+      map,
+      (instance) => {
+        if (!instance) return;
+        waitForStyleReady(instance).then((styleReady) => {
+          if (!styleReady || map.value !== instance) return;
+          const styleProjection = instance.getProjection();
+          if (
+            isProjectionExpression(styleProjection) ||
+            styleProjection?.type === 'globe'
+          ) {
+            return;
+          }
+          applyProjection(instance, 'globe');
         });
       },
       { immediate: true },

@@ -149,8 +149,20 @@ class MockMap {
     return this;
   }
 
+  /** Moves the zoom the way an animation frame does, without a setter call. */
+  _setZoomOnly(zoom: number) {
+    this._zoom = zoom;
+  }
+
   isStyleLoaded() {
     return true;
+  }
+
+  /** Set by a test to stand for a camera animation in flight (flyTo, easeTo). */
+  moving = false;
+
+  isMoving() {
+    return this.moving;
   }
 
   loaded() {
