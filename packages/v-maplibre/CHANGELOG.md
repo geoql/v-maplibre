@@ -1,5 +1,23 @@
 # Changelog
 
+## [4.4.0](https://github.com/geoql/v-maplibre/compare/v4.3.1...v4.4.0) (2026-12-10)
+
+
+### Features
+
+* **v-maplibre:** switch globe to mercator by zoom with mercatorAboveZoom ([#268](https://github.com/geoql/v-maplibre/issues/268)) ([e5e571f](https://github.com/geoql/v-maplibre/commit/e5e571fb9217da8b60950dc4fbe2e124f15e84d7))
+
+
+### Bug Fixes
+
+* **v-maplibre:** accept apache-arrow 18 to 21 as a peer ([#273](https://github.com/geoql/v-maplibre/issues/273)) ([89d4c5f](https://github.com/geoql/v-maplibre/commit/89d4c5f3a1d2cd4b049de07bb748cfc8a9cfeec2))
+* **v-maplibre:** keep flights and the depth test across a projection switch ([#271](https://github.com/geoql/v-maplibre/issues/271)) ([38a6fcc](https://github.com/geoql/v-maplibre/commit/38a6fcc5e7409d317c8a0c2cb4761a0afa2c3e41))
+
+
+### Code Refactoring
+
+* **v-maplibre:** use kebab-case names for the 11 camelCase source files ([#270](https://github.com/geoql/v-maplibre/issues/270)) ([f302759](https://github.com/geoql/v-maplibre/commit/f302759986776543775807c66cde31fab2789e0c))
+
 ## [4.3.1](https://github.com/geoql/v-maplibre/compare/v4.3.0...v4.3.1) (2026-12-08)
 
 
