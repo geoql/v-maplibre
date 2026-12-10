@@ -1,5 +1,12 @@
 # Changelog
 
+## [4.5.0](https://github.com/geoql/v-maplibre/compare/v4.4.0...v4.5.0) (2026-12-10)
+
+
+### Features
+
+* **mapcn-vue:** add the Globe to Mercator example ([#274](https://github.com/geoql/v-maplibre/issues/274)) ([df8bd54](https://github.com/geoql/v-maplibre/commit/df8bd54890749c748d949982c43149d0d333f836))
+
 ## [4.4.0](https://github.com/geoql/v-maplibre/compare/v4.3.1...v4.4.0) (2026-12-10)
 
 
