@@ -33,7 +33,7 @@ pnpm add @geoql/v-maplibre maplibre-gl @vueuse/core
 
 Core map components with dark mode support.
 
-- `Map` - Theme-aware MapLibre map
+- `Map` - Theme-aware MapLibre map. Props include `projection`, `mercator-above-zoom` (globe at the world scale, mercator from that zoom on), `basemap-labels` (`false` hides the labels of the basemap style) and `support-pmtiles`
 - `MapMarker` - Interactive markers
 - `MapPopup` - Styled popups
 - `MapControls` - Navigation, scale, geolocate, fullscreen
@@ -138,6 +138,15 @@ LiDAR point cloud visualization.
   </Map>
 </template>
 ```
+
+## Globe to Mercator
+
+```vue
+<!-- Globe below zoom 8, mercator from zoom 8 on. -->
+<Map :zoom="1.6" :mercator-above-zoom="8" class="h-125 rounded-lg"></Map>
+```
+
+Live example: [Globe to Mercator](https://mapcn-vue.geoql.in/examples/globe-to-mercator).
 
 ## Dark Mode
 

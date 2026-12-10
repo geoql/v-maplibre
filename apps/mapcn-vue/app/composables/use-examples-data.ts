@@ -363,6 +363,13 @@ export function useExamplesData() {
           href: '/examples/globe-atmosphere',
           icon: 'lucide:sunrise',
         },
+        {
+          title: 'Globe to Mercator',
+          description:
+            'A globe at the world scale, mercator with 3D columns at city zoom.',
+          href: '/examples/globe-to-mercator',
+          icon: 'lucide:earth',
+        },
       ],
     },
     {
