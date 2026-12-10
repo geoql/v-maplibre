@@ -11,7 +11,7 @@ import { nextTick, ref, defineComponent, h, shallowRef } from 'vue';
 import type { Map } from 'maplibre-gl';
 import VLayerMaplibreRaster from '../../src/layers/maplibre/raster/VLayerMaplibreRaster.vue';
 import VLayerMaplibreVector from '../../src/layers/maplibre/vector/VLayerMaplibreVector.vue';
-import { useDeckOverlay } from '../../src/layers/deckgl/_shared/useDeckOverlay';
+import { useDeckOverlay } from '../../src/layers/deckgl/_shared/use-deck-overlay';
 import { MapKey } from '../../src/utils/symbols';
 import { MockMapboxOverlay } from '../setup';
 import '../setup';

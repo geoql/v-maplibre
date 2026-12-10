@@ -4,7 +4,7 @@ import { defineComponent, h, shallowRef } from 'vue';
 import type { Map } from 'maplibre-gl';
 import VMap from '../../src/map/VMap.vue';
 import { VLayerDeckglScatterplot } from '../../src/layers/deckgl';
-import { useDeckOverlay } from '../../src/layers/deckgl/_shared/useDeckOverlay';
+import { useDeckOverlay } from '../../src/layers/deckgl/_shared/use-deck-overlay';
 import { defaultMapOptions, MockMapboxOverlay } from '../setup';
 import '../setup';
 

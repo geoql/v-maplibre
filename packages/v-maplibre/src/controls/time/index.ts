@@ -1,5 +1,5 @@
 export { default as VControlTime } from './VControlTime.vue';
-export { useTimeSteps, timeStepLabel } from './useTimeSteps';
+export { useTimeSteps, timeStepLabel } from './use-time-steps';
 export type {
   TimeStep,
   TimeStepChange,

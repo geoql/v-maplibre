@@ -7,7 +7,7 @@
   import { computed, inject, onMounted, ref, toRef, watch } from 'vue';
   import { MapKey } from '../../utils';
   import { useMapControl, type ControlPlacement } from '../_shared';
-  import { timeStepLabel, useTimeSteps } from './useTimeSteps';
+  import { timeStepLabel, useTimeSteps } from './use-time-steps';
   import type { TimeStep, TimeStepChange } from './types';
 
   const props = withDefaults(

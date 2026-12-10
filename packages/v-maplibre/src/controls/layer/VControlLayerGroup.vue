@@ -1,10 +1,10 @@
 <script setup lang="ts">
   import { computed, inject, onMounted, ref, watch } from 'vue';
   import { MapKey } from '../../utils';
-  import { DeckLayersKey } from '../../layers/deckgl/_shared/deckOverlayContext';
+  import { DeckLayersKey } from '../../layers/deckgl/_shared/deck-overlay-context';
   import { useMapControl } from '../_shared';
   import EyeIcon from './EyeIcon.vue';
-  import { LayerControlKey, useLayerControl } from './useLayerControl';
+  import { LayerControlKey, useLayerControl } from './use-layer-control';
   import type {
     ControlPlacement,
     LayerConfig,

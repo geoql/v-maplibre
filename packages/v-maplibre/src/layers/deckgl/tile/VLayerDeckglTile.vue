@@ -14,7 +14,7 @@
   import type { TileLayerProps } from '@deck.gl/geo-layers';
   import type { Color, PickingInfo, Layer } from '@deck.gl/core';
   import { injectStrict, MapKey } from '../../../utils';
-  import { useDeckOverlay } from '../_shared/useDeckOverlay';
+  import { useDeckOverlay } from '../_shared/use-deck-overlay';
 
   interface TileData {
     x: number;

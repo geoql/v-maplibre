@@ -11,8 +11,8 @@ import {
 } from 'vue';
 import type { Map } from 'maplibre-gl';
 import { MapKey, isStyleReady } from '../../utils';
-import { DeckLayersKey } from '../../layers/deckgl/_shared/deckOverlayContext';
-import { createLayerApplier } from './applyLayerState';
+import { DeckLayersKey } from '../../layers/deckgl/_shared/deck-overlay-context';
+import { createLayerApplier } from './apply-layer-state';
 import type {
   LayerConfig,
   LayerControl,

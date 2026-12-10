@@ -3,7 +3,7 @@ import { mount } from '@vue/test-utils';
 import { defineComponent, h, nextTick, ref, shallowRef } from 'vue';
 import type { Map as MapLibreMap } from 'maplibre-gl';
 import VMap from '../../src/map/VMap.vue';
-import { useBasemapLabels } from '../../src/map/useBasemapLabels';
+import { useBasemapLabels } from '../../src/map/use-basemap-labels';
 import { defaultMapOptions, MockMap } from '../setup';
 
 interface StyleLayer {

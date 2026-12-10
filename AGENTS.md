@@ -314,6 +314,18 @@ This monorepo uses **pnpm workspace catalogs** for centralized dependency versio
 
 ---
 
+### Rule #6: File Names Are Kebab-Case
+
+Every `.ts` file name is kebab-case, in every package and app:
+`use-deck-overlay.ts`, `deck-overlay-context.ts`, `style-ready.ts`. Never
+`useDeckOverlay.ts`. The export inside stays camelCase (`useDeckOverlay`).
+A `.vue` component file is PascalCase (`VMap.vue`, `VControlLayer.vue`), and
+its test may use the component name (`VMap.test.ts`). Config files keep their
+tool's name (`vite.config.ts`). Guard:
+`packages/v-maplibre/test/file-names.test.ts` checks every tracked file.
+
+---
+
 ## Release Workflow
 
 Releases are done from `packages/v-maplibre`:

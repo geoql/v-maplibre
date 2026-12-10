@@ -17,8 +17,8 @@
     waitForStyleReady,
     type ZoomProjectionType,
   } from '../utils';
-  import { provideDeckOverlay } from '../layers/deckgl/_shared/deckOverlayContext';
-  import { useBasemapLabels } from './useBasemapLabels';
+  import { provideDeckOverlay } from '../layers/deckgl/_shared/deck-overlay-context';
+  import { useBasemapLabels } from './use-basemap-labels';
 
   const props = withDefaults(
     defineProps<{

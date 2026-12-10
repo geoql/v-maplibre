@@ -12,7 +12,7 @@
   import { ref, computed, onBeforeUnmount, watch } from 'vue';
   import type { PickingInfo } from '@deck.gl/core';
   import { injectStrict, MapKey } from '../../../utils';
-  import { useDeckOverlay } from '../_shared/useDeckOverlay';
+  import { useDeckOverlay } from '../_shared/use-deck-overlay';
   import { WindParticleLayer, generateWindTexture } from 'maplibre-gl-wind';
   import type { ColorStop, WindDataPoint } from 'maplibre-gl-wind';
   import type { Color } from '../_shared/types';

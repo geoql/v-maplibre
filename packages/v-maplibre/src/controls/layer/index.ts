@@ -4,7 +4,7 @@ export {
   useLayerControl,
   provideLayerControl,
   LayerControlKey,
-} from './useLayerControl';
+} from './use-layer-control';
 export type {
   LayerControlOptions,
   LayerControlAdapter,

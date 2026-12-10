@@ -21,7 +21,7 @@
     releaseSparkRenderer,
     mercatorGroupMatrix,
     type ThreeSceneEntry,
-  } from '../_shared/useThreeScene';
+  } from '../_shared/use-three-scene';
 
   interface Props {
     /** Unique identifier (unused by MapLibre; splats share one scene layer). */

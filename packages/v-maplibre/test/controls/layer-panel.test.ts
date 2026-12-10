@@ -15,7 +15,7 @@ import VControlLegend from '../../src/controls/legend/VControlLegend.vue';
 import {
   provideLayerControl,
   useLayerControl,
-} from '../../src/controls/layer/useLayerControl';
+} from '../../src/controls/layer/use-layer-control';
 import type {
   LayerConfig,
   LayerControl,

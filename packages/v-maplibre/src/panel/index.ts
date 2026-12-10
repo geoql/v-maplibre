@@ -1,5 +1,5 @@
 export { default as VMapPanel } from './VMapPanel.vue';
-export { useMapPanel } from './useMapPanel';
+export { useMapPanel } from './use-map-panel';
 export type {
   MapPanelState,
   MapPanelSide,

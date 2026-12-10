@@ -7,9 +7,9 @@ import {
   registerDeckOverlayLoader,
   type UseDeckOverlayOptions,
   type UseDeckOverlayReturn,
-} from './deckOverlayContext';
+} from './deck-overlay-context';
 
-export { DeckLayersKey, DeckOverlayKey } from './deckOverlayContext';
+export { DeckLayersKey, DeckOverlayKey } from './deck-overlay-context';
 
 const loadMapboxOverlay = () =>
   requirePeer(

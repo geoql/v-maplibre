@@ -3,9 +3,9 @@
   import type { Map as MaplibreMap } from 'maplibre-gl';
   import { MapKey } from '../../utils';
   import type { PaintPropertyName } from '../../utils';
-  import { DeckLayersKey } from '../../layers/deckgl/_shared/deckOverlayContext';
+  import { DeckLayersKey } from '../../layers/deckgl/_shared/deck-overlay-context';
   import { useMapControl } from '../_shared';
-  import { LayerControlKey } from '../layer/useLayerControl';
+  import { LayerControlKey } from '../layer/use-layer-control';
   import type { ControlPlacement } from '../_shared';
   import type { LayerControl } from '../layer/types';
   import type {

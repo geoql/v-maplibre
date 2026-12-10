@@ -3,6 +3,6 @@ export {
   useDeckLayers,
   DeckOverlayKey,
   DeckLayersKey,
-} from './useDeckOverlay';
+} from './use-deck-overlay';
 export * from './types';
 export * from './arrow';
