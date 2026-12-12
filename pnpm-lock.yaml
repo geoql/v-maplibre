@@ -272,8 +272,8 @@ catalogs:
       specifier: ^0.0.6
       version: 0.0.6
     '@geoql/maplibre-gl-snow':
-      specifier: ^0.0.13
-      version: 0.0.13
+      specifier: ^0.0.15
+      version: 0.0.15
     '@geoql/maplibre-gl-starfield':
       specifier: ^0.1.4
       version: 0.1.4
@@ -686,7 +686,7 @@ importers:
         version: 0.0.6(maplibre-gl@6.21.0)
       '@geoql/maplibre-gl-snow':
         specifier: catalog:app:mapcn-vue
-        version: 0.0.13(maplibre-gl@6.21.0)(three@0.187.0)
+        version: 0.0.15(maplibre-gl@6.21.0)(three@0.187.0)
       '@geoql/maplibre-gl-starfield':
         specifier: catalog:app:mapcn-vue
         version: 0.1.4(maplibre-gl@6.21.0)(three@0.187.0)
@@ -1973,8 +1973,8 @@ packages:
     peerDependencies:
       maplibre-gl: '>=2.0.0'
 
-  '@geoql/maplibre-gl-snow@0.0.13':
-    resolution: {integrity: sha512-7MzvYLedgdjGfB0ZpgusMdFOiZ+gi3tMCAZTyuvd4UCItpSrqfKL55zpW32nRU2339A/S8ouu9joJ3cZgr0PQw==}
+  '@geoql/maplibre-gl-snow@0.0.15':
+    resolution: {integrity: sha512-h+PL5HkvXhpZpPUOixmrH4MwsV92VbBtrK+Thefwens3SEUPBjxDfP/gfVI5G6mWphi0ljRnhjtiSmzBRC2diA==}
     peerDependencies:
       maplibre-gl: '>=3.0.0'
       three: '>=0.183.0'
@@ -10992,7 +10992,7 @@ snapshots:
     dependencies:
       maplibre-gl: 6.21.0
 
-  '@geoql/maplibre-gl-snow@0.0.13(maplibre-gl@6.21.0)(three@0.187.0)':
+  '@geoql/maplibre-gl-snow@0.0.15(maplibre-gl@6.21.0)(three@0.187.0)':
     dependencies:
       maplibre-gl: 6.21.0
       three: 0.187.0
