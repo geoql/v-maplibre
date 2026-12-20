@@ -2,13 +2,11 @@ name: 'Doctor'
 
 on:
   workflow_call:
-    secrets:
-      DOCTOR_API_KEY:
-        description: 'API key for pushing scores to app.the-doctor.report'
-        required: false
 
 permissions:
   contents: read
+  # GitHub OIDC token → keyless push to the-doctor.report (GitHub App preflight)
+  id-token: write
   pull-requests: write
 
 jobs:
@@ -49,7 +47,7 @@ jobs:
           threshold: ${{ vars.DOCTOR_THRESHOLD || '0' }}
           fail-on: error
           working-directory: apps/mapcn-vue
-          api-key: ${{ secrets.DOCTOR_API_KEY }}
+          push: auto
           project: ${{ github.repository }}
           pr-comment: true
           comment-mode: both
@@ -82,7 +80,7 @@ jobs:
           threshold: ${{ vars.DOCTOR_THRESHOLD || '0' }}
           fail-on: error
           working-directory: packages/v-maplibre
-          api-key: ${{ secrets.DOCTOR_API_KEY }}
+          push: auto
           project: ${{ github.repository }}
           pr-comment: true
           comment-mode: both
@@ -116,7 +114,7 @@ jobs:
           threshold: ${{ vars.DOCTOR_THRESHOLD || '0' }}
           fail-on: error
           working-directory: apps/docs
-          api-key: ${{ secrets.DOCTOR_API_KEY }}
+          push: auto
           project: ${{ github.repository }}
           pr-comment: true
           comment-mode: both
@@ -149,7 +147,7 @@ jobs:
           threshold: ${{ vars.DOCTOR_THRESHOLD || '0' }}
           fail-on: error
           working-directory: packages/site-shell
-          api-key: ${{ secrets.DOCTOR_API_KEY }}
+          push: auto
           project: ${{ github.repository }}
           pr-comment: true
           comment-mode: both
