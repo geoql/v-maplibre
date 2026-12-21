@@ -53,35 +53,35 @@ catalogs:
   default:
     maplibre-gl: ^6.21.0
     # Visual-regression harness (scripts/visual): Playwright + pixelmatch.
-    playwright: ^1.65.2
+    playwright: ^1.66.1
     pixelmatch: ^8.0.0
     pngjs: ^7.0.0
     '@types/pngjs': ^6.0.5
     typescript: ^6.0.3
-    vue: ^3.5.47
-    vue-tsc: ^3.4.1
+    vue: ^3.5.48
+    vue-tsc: ^3.4.3
     vite: npm:@voidzero-dev/vite-plus-core@8.4.2000
     vitest: 5.1.2
-    vite-plus: 1.10.0
+    vite-plus: 1.11.0
     # Component tests (packages/site-shell): vue APIs auto-imported as in Nuxt.
     '@vue/test-utils': ^2.6.0
     happy-dom: ^21.0.4
     unplugin-auto-import: ^21.1.0
 
   pkg:mapcn-vue:
-    '@vitejs/plugin-vue': ^6.1.1
+    '@vitejs/plugin-vue': ^6.1.2
     '@vue/test-utils': ^2.6.0
     '@vueuse/core': ^15.1.0
     happy-dom: ^21.0.4
-    '@types/node': ^26.6.11
+    '@types/node': ^26.6.12
     shadcn-vue: ^2.9.0
 
   app:docs:
     # SEO / agent surfaces (same majors as app:mapcn-vue).
-    '@nuxtjs/robots': ^7.1.0
-    '@nuxtjs/sitemap': ^9.3.0
-    nuxt-llms: ^0.3.2
-    nuxt-schema-org: ^7.1.3
+    '@nuxtjs/robots': ^7.3.1
+    '@nuxtjs/sitemap': ^9.4.1
+    nuxt-llms: ^0.3.3
+    nuxt-schema-org: ^7.2.0
     # Agent discovery (markdown twins, api-catalog, sitemap.md, MCP card)
     # and the /mcp endpoint, both previously pulled in by Docus.
     nuxt-agent-discovery: ^0.9.0
@@ -89,17 +89,17 @@ catalogs:
     # Direct dep so `.nuxt/content/types.d.ts` can augment '@nuxt/content'
     # (typed queryCollection('docs') in the docs pages).
     '@nuxt/content': ^3.17.0
-    '@nuxt/scripts': ^1.3.15
-    '@openpanel/nuxt': ^0.4.4
+    '@nuxt/scripts': ^1.4.1
+    '@openpanel/nuxt': ^0.5.0
     # agents 0.33 made the MCP packages optional peers with exact versions.
     # @nuxtjs/mcp-toolkit serves MCP through `agents/mcp`, so the docs app
     # installs them itself (versions = agents' peer pins).
-    '@modelcontextprotocol/sdk': 1.32.2
-    '@modelcontextprotocol/server': 2.4.0
-    agents: ^0.35.1
+    '@modelcontextprotocol/sdk': 1.32.3
+    '@modelcontextprotocol/server': 2.6.0
+    agents: ^0.37.1
     better-sqlite3: ^13.2.0
     nuxt: ^4.7.1
-    wrangler: ^4.172.1
+    wrangler: ^4.176.0
     # zod: content collection schemas and the MCP tool input schemas.
     # CI fails on `nuxt prepare` without these because @nuxt/content 3.13.x
     # peer-requires zod (not bundled). Local installs sometimes resolve to
@@ -109,14 +109,14 @@ catalogs:
 
   app:mapcn-vue:
     '@nuxt/schema': ^4.7.1
-    '@nuxtjs/robots': ^7.1.0
-    '@nuxt/scripts': ^1.3.15
-    '@openpanel/nuxt': ^0.4.4
-    '@openpanel/sdk': ^1.3.4
-    '@nuxtjs/sitemap': ^9.3.0
+    '@nuxtjs/robots': ^7.3.1
+    '@nuxt/scripts': ^1.4.1
+    '@openpanel/nuxt': ^0.5.0
+    '@openpanel/sdk': ^1.4.0
+    '@nuxtjs/sitemap': ^9.4.1
     '@types/geojson': ^7946.0.16
-    maplibre-gl-wind: ^0.2.3
-    'nuxt-schema-org': ^7.1.3
+    maplibre-gl-wind: ^0.2.4
+    'nuxt-schema-org': ^7.2.0
     '@deck.gl/aggregation-layers': ^9.4.2
     '@deck.gl/core': ^9.4.2
     '@deck.gl/geo-layers': ^9.4.2
@@ -134,18 +134,18 @@ catalogs:
     fzstd: ^0.1.1
     # Test only: tests/unit/api-guard.test.ts runs the API guard on the real router.
     h3: ^1.15.11
-    hyparquet: ^1.34.3
+    hyparquet: ^1.35.2
     zarrita: ^0.7.7
-    '@geoql/maplibre-gl-starfield': ^0.1.4
+    '@geoql/maplibre-gl-starfield': ^0.1.5
     '@geoql/maplibre-gl-snow': ^0.0.15
-    '@geoql/maplibre-gl-compare': ^0.0.6
+    '@geoql/maplibre-gl-compare': ^0.0.7
     '@sparkjsdev/spark': ^2.4.0
     '@dvt3d/maplibre-three-plugin': ^1.7.1
-    '3d-tiles-renderer': ^0.5.4
+    '3d-tiles-renderer': ^0.5.5
     '3d-tiles-rendererjs-3dgs-plugin': ^0.3.1
     gaussian-splat-lite: ^1.11.1
-    '@iconify-json/lucide': ^1.2.165
-    '@iconify-json/simple-icons': ^1.2.106
+    '@iconify-json/lucide': ^1.2.168
+    '@iconify-json/simple-icons': ^1.2.107
     '@loaders.gl/core': ^4.5.5
     '@loaders.gl/gltf': ^4.5.5
     # Worker files for the MVT and terrain examples: served from this app,
@@ -171,24 +171,24 @@ catalogs:
     '@types/better-sqlite3': ^9.6.0
     class-variance-authority: ^0.7.1
     clsx: ^2.1.1
-    maplibre-gl-interpolate-heatmap: 0.1.6
+    maplibre-gl-interpolate-heatmap: 0.1.7
     maplibre-gl-lidar: 0.22.0
-    motion-v: ^2.14.0
+    motion-v: ^2.14.1
     nuxt: ^4.7.1
-    nuxt-llms: ^0.3.2
-    nuxt-og-image: ^7.3.1
+    nuxt-llms: ^0.3.3
+    nuxt-og-image: ^7.4.1
     nuxt-security: ^2.7.0
     reka-ui: ^2.12.0
-    satori: ^0.64.3
+    satori: ^0.67.1
     shadcn-nuxt: ^2.9.0
     shiki: ^4.6.1
     tailwind-merge: ^3.7.3
     tailwindcss: ^4.3.5
     tailwindcss-animate: ^1.0.7
     three: ^0.187.0
-    tw-animate-css: ^1.4.0
-    wrangler: ^4.172.1
-    terra-draw: ^1.40.0
+    tw-animate-css: ^1.5.0
+    wrangler: ^4.176.0
+    terra-draw: ^1.41.0
     terra-draw-maplibre-gl-adapter: ^1.5.0
     yoga-wasm-web: ^0.3.3
 
