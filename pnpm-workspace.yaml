@@ -94,7 +94,7 @@ catalogs:
     # agents 0.33 made the MCP packages optional peers with exact versions.
     # @nuxtjs/mcp-toolkit serves MCP through `agents/mcp`, so the docs app
     # installs them itself (versions = agents' peer pins).
-    '@modelcontextprotocol/sdk': 1.32.2
+    '@modelcontextprotocol/sdk': 1.32.3
     '@modelcontextprotocol/server': 2.6.0
     agents: ^0.38.1
     better-sqlite3: ^13.2.0
