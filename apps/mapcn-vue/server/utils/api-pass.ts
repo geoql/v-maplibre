@@ -241,6 +241,17 @@ export async function apiGuardVerdict(
   return success ? { ok: true } : RESTING;
 }
 
+/**
+ * The headers of a refusal: never stored, and with the wait after a rate
+ * limit. They go on the error itself, because an answer made from a thrown
+ * error does not carry the headers that were set on the event before it.
+ */
+export function refusalHeaders(refusal: ApiRefusal): Record<string, string> {
+  return refusal.status === 429
+    ? { 'cache-control': 'no-store', 'retry-after': '60' }
+    : { 'cache-control': 'no-store' };
+}
+
 /** The hostnames of a comma-separated setting, trimmed, without empty entries. */
 export function hostnameList(setting: string): string[] {
   return setting

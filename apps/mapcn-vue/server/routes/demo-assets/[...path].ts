@@ -1,4 +1,11 @@
-import type { H3Event } from 'h3';
+import {
+  defineEventHandler,
+  getRequestHeader,
+  getRequestURL,
+  getRouterParam,
+  useRuntimeConfig,
+  type RequestEvent,
+} from 'nuxt/server';
 import { proxyDemoAsset } from '../../utils/demo-assets';
 import { workersCache } from '../../utils/edge-cache';
 
@@ -8,25 +15,21 @@ import { workersCache } from '../../utils/edge-cache';
  * Worker secrets (NUXT_DEMO_ASSETS_API_BASE / NUXT_DEMO_ASSETS_API_KEY) and
  * never reach the browser.
  */
-export default defineEventHandler((event: H3Event) => {
-  const headers = new Headers();
-  for (const [name, value] of Object.entries(getRequestHeaders(event))) {
-    if (value !== undefined) headers.set(name, value);
-  }
-  return proxyDemoAsset(
+export default defineEventHandler((event: RequestEvent) =>
+  proxyDemoAsset(
     {
-      method: event.method,
+      method: event.req.method,
       path: getRouterParam(event, 'path') ?? '',
-      headers,
+      headers: event.req.headers,
       origin: getRequestURL(event).origin,
       clientIp: getRequestHeader(event, 'cf-connecting-ip'),
     },
-    useRuntimeConfig(event).demoAssets,
+    useRuntimeConfig().demoAssets,
     fetch,
     {
       cache: workersCache(),
-      waitUntil: (promise) => event.waitUntil(promise),
-      limiter: event.context.cloudflare?.env?.DEMO_ASSETS_LIMITER,
+      waitUntil: (promise) => workerWaitUntil(event, promise),
+      limiter: workerEnv(event)?.DEMO_ASSETS_LIMITER,
     },
-  );
-});
+  ),
+);

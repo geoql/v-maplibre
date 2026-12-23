@@ -1,4 +1,9 @@
-import type { H3Event } from 'h3';
+import {
+  defineEventHandler,
+  readValidatedBody,
+  setResponseStatus,
+  type RequestEvent,
+} from 'nuxt/server';
 import type {
   JsonRpcRequest,
   JsonRpcResponse,
@@ -7,27 +12,26 @@ import type {
 
 const PROTOCOL_VERSION = '2025-06-18';
 
-export default defineEventHandler(async (event: H3Event) => {
-  setResponseHeader(event, 'access-control-allow-origin', '*');
-  setResponseHeader(
-    event,
+export default defineEventHandler(async (event: RequestEvent) => {
+  event.res.headers.set('access-control-allow-origin', '*');
+  event.res.headers.set(
     'access-control-allow-headers',
     'content-type, accept, mcp-session-id, mcp-protocol-version',
   );
-  setResponseHeader(event, 'access-control-allow-methods', 'POST, OPTIONS');
+  event.res.headers.set('access-control-allow-methods', 'POST, OPTIONS');
 
-  if (event.method === 'OPTIONS') {
+  if (event.req.method === 'OPTIONS') {
     setResponseStatus(event, 204);
     return null;
   }
 
-  if (event.method === 'GET' || event.method === 'DELETE') {
+  if (event.req.method === 'GET' || event.req.method === 'DELETE') {
     // Stateless server: no SSE stream to resume, no session to delete.
     setResponseStatus(event, 405);
     return { error: 'Method not allowed. POST JSON-RPC messages to /mcp.' };
   }
 
-  if (event.method !== 'POST') {
+  if (event.req.method !== 'POST') {
     setResponseStatus(event, 405);
     return { error: 'Method not allowed.' };
   }
@@ -95,7 +99,7 @@ export default defineEventHandler(async (event: H3Event) => {
           isError: true,
         };
       }
-      await trackOpenPanelEvent(event, 'mcp_request', {
+      await trackOpenPanelEvent('mcp_request', {
         tool: toolName,
         isError: result.isError === true,
       }).catch(() => {});
@@ -115,6 +119,6 @@ export default defineEventHandler(async (event: H3Event) => {
     return null;
   }
 
-  setResponseHeader(event, 'content-type', 'application/json');
+  event.res.headers.set('content-type', 'application/json');
   return responses.length === 1 ? responses[0] : responses;
 });

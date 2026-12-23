@@ -43,6 +43,9 @@ updates:
       # vite-plus, to the version vite-plus bundles, never on their own.
       - dependency-name: 'vitest'
       - dependency-name: '@vitest/*'
+      # agents accepts exactly one version of the MCP SDK (0.38.1: 1.32.2).
+      # Move the SDK in the same change as agents, never on its own.
+      - dependency-name: '@modelcontextprotocol/sdk'
       # deck.gl pins the major of luma.gl, loaders.gl and math.gl
       # (@deck.gl/core 9.4 needs luma ^9, loaders ^4, math.gl ^4). A newer
       # major gives two copies, and luma.gl refuses to run with two. These
@@ -62,7 +65,8 @@ updates:
       - dependency-name: 'typescript'
         update-types:
           - 'version-update:semver-major'
-      # h3 v2: nitropack 2.14 and @nuxt/content 3.17 need h3 ^1.15.
+      # h3 v2: apps/docs (Nuxt 4, nitropack 2.14) and @nuxt/content 3.17 need
+      # h3 ^1.15. apps/mapcn-vue (Nuxt 5) is on h3 v2 through its own catalog.
       - dependency-name: 'h3'
         update-types:
           - 'version-update:semver-major'

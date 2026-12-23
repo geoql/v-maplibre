@@ -21,7 +21,7 @@
 | App                           | Description                      |
 | ----------------------------- | -------------------------------- |
 | [docs](./apps/docs)           | API documentation (Nuxt Content) |
-| [mapcn-vue](./apps/mapcn-vue) | mapcn-vue showcase site (Nuxt 4) |
+| [mapcn-vue](./apps/mapcn-vue) | mapcn-vue showcase site (Nuxt 5) |
 
 ## For AI Coding Assistants
 
@@ -156,7 +156,7 @@ v-maplibre/
 │       └── public/r/                 # Generated registry JSONs
 ├── apps/
 │   ├── docs/              # API documentation (Nuxt Content, own catalog)
-│   └── mapcn-vue/         # Nuxt 4 showcase site
+│   └── mapcn-vue/         # Nuxt 5 showcase site
 ├── package.json           # pnpm workspaces root
 ├── pnpm-workspace.yaml    # Workspace packages + catalogs
 └── pnpm-lock.yaml

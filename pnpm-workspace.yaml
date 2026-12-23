@@ -20,6 +20,10 @@ overrides:
   # "does not provide an export named 'H3'". It runs only in the dev server,
   # so it gets its own h3 v2 while everything else stays on v1.
   devframe>h3: ^2.0.5
+  # apps/mapcn-vue runs on Nuxt 5, whose server (Nitro 3) is built on h3 v2.
+  # apps/docs stays on Nuxt 4 with h3 v1.
+  nitro>h3: ^2.1.2
+  '@geoql/mapcn-vue-app>h3': ^2.1.2
   # Single-version pins: the docs, mapcn-vue and nuxt-agent-discovery all
   # load @nuxt/content, and two copies at `nuxt prepare` broke
   # defineCollection (zod3 placeholder). One version + zod 4 everywhere.
@@ -108,7 +112,7 @@ catalogs:
     zod-to-json-schema: ^3.25.2
 
   app:mapcn-vue:
-    '@nuxt/schema': ^4.7.1
+    '@nuxt/schema': 5.0.0-alpha.1
     '@nuxtjs/robots': ^7.3.1
     '@nuxt/scripts': ^1.4.1
     '@openpanel/nuxt': ^0.5.0
@@ -132,8 +136,12 @@ catalogs:
     # numcodecs, whose Emscripten build needs `unsafe-eval` and therefore
     # cannot run under this app's Content-Security-Policy.
     fzstd: ^0.1.1
-    # Test only: tests/unit/api-guard.test.ts runs the API guard on the real router.
-    h3: ^1.15.11
+    # Nitro 3 runs on h3 v2. Types of the server event, and the real router in
+    # tests/unit/api-guard.test.ts.
+    h3: ^2.1.2
+    # The server of Nuxt 5. Exact, like nuxt: a caret on a prerelease can
+    # resolve to a second copy.
+    nitro: 3.0.26122300
     hyparquet: ^1.35.3
     zarrita: ^0.7.7
     '@geoql/maplibre-gl-starfield': ^0.1.5
@@ -174,7 +182,7 @@ catalogs:
     maplibre-gl-interpolate-heatmap: 0.1.7
     maplibre-gl-lidar: 0.24.0
     motion-v: ^2.15.0
-    nuxt: ^4.7.1
+    nuxt: 5.0.0-alpha.1
     nuxt-llms: ^0.3.3
     nuxt-og-image: ^7.4.1
     nuxt-security: ^2.7.0
@@ -186,6 +194,13 @@ catalogs:
     tailwindcss: ^4.3.5
     tailwindcss-animate: ^1.0.7
     three: ^0.188.0
+    # nuxt-security always mounts its rate limiter store, also when the limiter
+    # is off, and the store of Nitro 3 needs this package.
+    lru-cache: ^11.6.6
+    # `$fetch` of the server routes; Nitro 3 has no global one.
+    ofetch: ^1.5.1
+    # Nuxt 5 takes vue-router from the app.
+    vue-router: ^5.7.6
     tw-animate-css: ^1.5.0
     wrangler: ^4.177.0
     terra-draw: ^1.41.0
@@ -202,4 +217,7 @@ minimumReleaseAgeExclude:
   - '@vue/*'
   - '@sparkjsdev/*'
   - maplibre-gl-lidar@0.24.0
+  - nitro@3.0.26122300
   - unplugin-vue@8.1.0
+  - env-runner@0.3.15
+  - magic-string@1.5.3

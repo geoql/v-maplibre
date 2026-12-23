@@ -1,12 +1,17 @@
-import type { H3Event } from 'h3';
+import {
+  createError,
+  defineEventHandler,
+  getRouterParam,
+  type RequestEvent,
+} from 'nuxt/server';
 
-export default defineEventHandler((event: H3Event) => {
+export default defineEventHandler((event: RequestEvent) => {
   const rawName = getRouterParam(event, 'name');
   const name = rawName?.replace(/\.json$/, '');
 
   if (!name) {
     throw createError({
-      statusCode: 400,
+      status: 400,
       message: 'Missing name parameter',
     });
   }
@@ -19,7 +24,7 @@ export default defineEventHandler((event: H3Event) => {
 
   if (!item) {
     throw createError({
-      statusCode: 404,
+      status: 404,
       message: `Registry item "${name}" not found`,
     });
   }

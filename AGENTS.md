@@ -15,7 +15,7 @@
 | --------------------- | ----------------------------------------------------- | ------------------------------------------------------------------ |
 | `packages/v-maplibre` | Core Vue 3 component library (`@geoql/v-maplibre`)    | [`packages/v-maplibre/AGENTS.md`](./packages/v-maplibre/AGENTS.md) |
 | `packages/mapcn-vue`  | shadcn-vue compatible registry                        | [`packages/mapcn-vue/AGENTS.md`](./packages/mapcn-vue/AGENTS.md)   |
-| `apps/mapcn-vue`      | Showcase site with examples (Nuxt 4)                  | [`apps/mapcn-vue/AGENTS.md`](./apps/mapcn-vue/AGENTS.md)           |
+| `apps/mapcn-vue`      | Showcase site with examples (Nuxt 5)                  | [`apps/mapcn-vue/AGENTS.md`](./apps/mapcn-vue/AGENTS.md)           |
 | `packages/site-shell` | Private Nuxt layer: design shell shared by both sites | [`apps/docs/AGENTS.md`](./apps/docs/AGENTS.md#project-overview)    |
 | `apps/docs`           | API documentation (Nuxt 4 + @nuxt/content)            | [`apps/docs/AGENTS.md`](./apps/docs/AGENTS.md)                     |
 
@@ -151,7 +151,7 @@ v-maplibre/
 │       └── public/r/        # Pre-built registry JSON
 │
 ├── apps/
-│   ├── mapcn-vue/           # Nuxt 4 showcase site
+│   ├── mapcn-vue/           # Nuxt 5 showcase site
 │   │   ├── app/             # Frontend (pages, components)
 │   │   ├── server/          # API routes (registry, valhalla)
 │   │   └── content/         # Markdown docs

@@ -26,7 +26,7 @@ const OUTPUT = resolve(__dirname, 'promap-seed.sql');
 const BATCH_SIZE = 100;
 
 /** Escape a string for SQLite literal — double single quotes. */
-function quote(s) {
+function quote(s: unknown): string {
   return `'${String(s).replace(/'/g, "''")}'`;
 }
 

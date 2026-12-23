@@ -580,7 +580,7 @@ An object of a map library — a MapLibre `Map`, `Marker` or `Popup`, a deck.gl 
 
 | Component      | Technology                                    |
 | -------------- | --------------------------------------------- |
-| **Framework**  | Nuxt 4 with Vue 3 Composition API             |
+| **Framework**  | Nuxt 5 with Vue 3 Composition API             |
 | **Maps**       | @geoql/v-maplibre + MapLibre GL JS            |
 | **Layers**     | deck.gl (core, aggregation, geo, mesh layers) |
 | **LiDAR**      | maplibre-gl-lidar                             |
@@ -594,7 +594,7 @@ An object of a map library — a MapLibre `Map`, `Marker` or `Popup`, a deck.gl 
 
 | Component        | Technology                                                                              |
 | ---------------- | --------------------------------------------------------------------------------------- |
-| **Server**       | Nitro (Nuxt's built-in)                                                                 |
+| **Server**       | Nitro 3 on h3 v2 (see Server Code)                                                      |
 | **Database**     | **Cloudflare D1** (`mapcn-vue-db`) — see [`server/db/README.md`](./server/db/README.md) |
 | **Registry API** | `/r/[name].ts` - shadcn-vue registry endpoint                                           |
 | **API Routes**   | `/api/promap` (D1-backed), Valhalla routing, geocoding, trip planner, groundsource      |
@@ -602,10 +602,10 @@ An object of a map library — a MapLibre `Map`, `Marker` or `Popup`, a deck.gl 
 
 ### Deployment
 
-| Service              | Purpose                                          |
-| -------------------- | ------------------------------------------------ |
-| **Cloudflare Pages** | SSR hosting with edge runtime                    |
-| **Analytics**        | Plausible + OpenPanel + GA4 via `useAnalytics()` |
+| Service                | Purpose                                          |
+| ---------------------- | ------------------------------------------------ |
+| **Cloudflare Workers** | One Worker renders every page and runs the API   |
+| **Analytics**          | Plausible + OpenPanel + GA4 via `useAnalytics()` |
 
 ---
 
@@ -677,7 +677,6 @@ apps/mapcn-vue/
 ├── content.config.ts              # @nuxt/content config
 ├── nuxt.config.ts                 # Nuxt configuration
 ├── tailwind.config.js             # Tailwind CSS config (if present)
-├── wrangler.json                  # Cloudflare Pages config
 └── package.json
 ```
 
@@ -844,6 +843,27 @@ Each example page should follow this structure:
 
 ---
 
+## Server Code
+
+The app runs on Nuxt 5: Nitro 3 and h3 v2. `apps/docs` is still on Nuxt 4, so
+do not copy server code between the two.
+
+| Need                         | Use                                                                                        |
+| ---------------------------- | ------------------------------------------------------------------------------------------ |
+| h3 helpers                   | `import { createError, defineEventHandler, getQuery } from 'nuxt/server'` (no auto-import) |
+| `$fetch` to another host     | `import { $fetch } from 'ofetch'` (Nitro 3 has no global one)                              |
+| Our own routes               | `serverFetch(event, '/api/…')` from `nuxt/server`                                          |
+| Plugin / task                | `definePlugin` from `nitro` / `defineTask` from `nitro/task`                               |
+| Path, method, headers        | `event.url.pathname`, `event.req.method`, `event.req.headers`, `event.res.headers`         |
+| D1, rate limits, `waitUntil` | `workerEnv(event)`, `workerWaitUntil(event, promise)` (`server/utils/worker.ts`)           |
+| Errors                       | `createError({ status, statusText, data, headers })`                                       |
+
+A thrown error drops the headers that were set on `event.res`. Pass them as
+`createError({ headers })`. Files directly in `server/utils/` are auto-imported
+by handlers, but a util that a unit test loads imports its siblings itself.
+
+---
+
 ## API Routes
 
 ### ProMap (D1-backed)
@@ -853,7 +873,7 @@ rows from the Cloudflare D1 `promap` table, sorted by `size_rank ASC`
 (biggest cities first). Local dev falls back to `better-sqlite3` reading the
 Miniflare emulator file directly.
 
-The route uses the standard Nuxt 4 server pattern: `defineRouteMeta` for
+The route uses the standard server pattern: `defineRouteMeta` for
 OpenAPI metadata, `getValidatedQuery` for input parsing, `createError` for
 error responses. See [`server/routes/api/promap.get.ts`](./server/routes/api/promap.get.ts).
 
@@ -864,14 +884,19 @@ to provision your own D1 database and apply the schema + seed.
 
 ```typescript
 // server/routes/api/valhalla.ts
-export default defineEventHandler(async (event) => {
-  const body = await readBody(event);
-  // Proxy to Valhalla routing service
-  return await $fetch('https://valhalla.geoql.in/route', {
-    method: 'POST',
-    body,
-  });
-});
+import { createError, getQuery } from 'nuxt/server';
+import { $fetch } from 'ofetch';
+
+export default defineEdgeCachedHandler(
+  async (event) => {
+    const json = valhallaJson(getQuery(event).json); // bounded input
+    if (json === null) throw createError({ status: 400 });
+    return $fetch(
+      `https://valhalla1.openstreetmap.de/route?json=${encodeURIComponent(json)}`,
+    );
+  },
+  { maxAge: 60 * 60 },
+);
 ```
 
 ### Trip Planner
@@ -925,7 +950,7 @@ again. A new open route under `/api` needs an exception in that rule too.
    loader), mount the map only when `useApiPass().ready` is true. Put the
    `v-if` on `<VMap>`, never on a layer beside map controls.
 5. On the server, do not call our own API over HTTP. A call that a handler
-   makes inside the Worker (`event.$fetch('/api/…')`) needs a pass like any
+   makes inside the Worker (`serverFetch(event, '/api/…')`) needs a pass like any
    other request, because some routes fetch a path that the visitor chose (the
    share-image route `/_og/r/<path>`). Import the function from
    `server/utils/` instead, and let a page read the API after it mounts.
@@ -1019,7 +1044,10 @@ pnpm run build:mapcn      # Build this app
 The site is one Worker, `mapcn-vue` (Nitro preset `cloudflare_module`). The
 build writes the Worker config to `.output/server/wrangler.json` from
 `nitro.cloudflare.wrangler` in `nuxt.config.ts`; there is no hand-written
-`wrangler.json`. CI deploys with
+`wrangler.json`. The build still prerenders every page, for the sitemap, the
+payloads and the share images, and a hook in `nuxt.config.ts` then removes the
+HTML: a static page would reach the visitor without the nonce CSP, the `Link`
+header and the Markdown answer. CI deploys with
 `wrangler deploy --config .output/server/wrangler.json`, then checks that a
 request with no API pass is refused and that the agent surfaces answer.
 

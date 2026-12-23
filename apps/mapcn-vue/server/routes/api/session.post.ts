@@ -1,10 +1,20 @@
-import type { H3Event } from 'h3';
+import {
+  createError,
+  defineEventHandler,
+  getRequestHeader,
+  readValidatedBody,
+  setCookie,
+  useRuntimeConfig,
+  type RequestEvent,
+} from 'nuxt/server';
+import { defineRouteMeta } from 'nitro';
 import type { ApiRefusal, ApiSessionBody } from '~~/server/types/api-pass';
 import {
   API_PASS,
   API_REFUSALS,
   apiSessionAnswer,
   apiSessionGate,
+  refusalHeaders,
   sessionToken,
 } from '~~/server/utils/api-pass';
 
@@ -48,8 +58,8 @@ function parseSessionBody(data: unknown): ApiSessionBody {
   const token = sessionToken(data);
   if (token === null) {
     throw createError({
-      statusCode: 400,
-      statusMessage: 'Bad Request',
+      status: 400,
+      statusText: 'Bad Request',
       data: { field: 'token' },
     });
   }
@@ -62,40 +72,40 @@ function parseSessionBody(data: unknown): ApiSessionBody {
  * Worker secrets (NUXT_API_PASS_TURNSTILE_SECRET / NUXT_API_PASS_SECRET);
  * unset means no pass is ever issued.
  */
-function refuse(event: H3Event, refusal: ApiRefusal): never {
-  if (refusal.status === 429) setResponseHeader(event, 'retry-after', 60);
+function refuse(refusal: ApiRefusal): never {
   throw createError({
-    statusCode: refusal.status,
-    statusMessage: API_REFUSALS[refusal.reason],
+    status: refusal.status,
+    statusText: API_REFUSALS[refusal.reason],
     data: { pass: refusal.reason },
+    headers: refusalHeaders(refusal),
   });
 }
 
-export default defineEventHandler(async (event: H3Event) => {
-  setResponseHeader(event, 'cache-control', 'no-store');
+export default defineEventHandler(async (event: RequestEvent) => {
+  event.res.headers.set('cache-control', 'no-store');
   const ip = getRequestHeader(event, 'cf-connecting-ip') ?? '';
 
   // Before the body is read: a script and an address over its limit cost
   // nothing more than these two checks.
   const gate = await apiSessionGate(
     { secFetchSite: getRequestHeader(event, 'sec-fetch-site'), ip },
-    event.context.cloudflare?.env?.API_SESSION_LIMITER,
+    workerEnv(event)?.API_SESSION_LIMITER,
   );
-  if (gate) refuse(event, gate);
+  if (gate) refuse(gate);
   if (
     Number(getRequestHeader(event, 'content-length') ?? 0) >
     API_PASS.sessionBodyBytes
   )
-    throw createError({ statusCode: 413, statusMessage: 'Payload Too Large' });
+    throw createError({ status: 413, statusText: 'Payload Too Large' });
 
   const { token } = await readValidatedBody(event, parseSessionBody);
   const answer = await apiSessionAnswer(
     { token, ip, userAgent: getRequestHeader(event, 'user-agent') ?? '' },
-    useRuntimeConfig(event).apiPass,
+    useRuntimeConfig().apiPass,
     Date.now(),
     fetch,
   );
-  if (!answer.ok) refuse(event, answer);
+  if (!answer.ok) refuse(answer);
 
   setCookie(event, API_PASS.cookie, answer.pass, API_PASS.cookieOptions);
   // Readable marker only (no secret): lets the page skip a needless 401.

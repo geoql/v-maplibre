@@ -51,7 +51,7 @@ Yes. mapcn-vue and the underlying [@geoql/v-maplibre](https://www.npmjs.com/pack
 
 ## Does it work on Cloudflare Pages / Edge?
 
-Yes. The showcase site at [mapcn-vue.geoql.in](/) is itself a Nuxt 4 application deployed to Cloudflare Pages using the `cloudflare-pages` Nitro preset, with every example route prerendered to static HTML. Component code is SSR-safe: MapLibre and deck.gl initialization is gated to the client via `onMounted`, so no `window` or `document` access leaks into the server bundle. mapcn-vue runs identically on Vercel, Netlify, Cloudflare Workers, and any Node.js host.
+Yes. The showcase site at [mapcn-vue.geoql.in](/) is itself a Nuxt 5 application on Cloudflare Workers, built with the `cloudflare_module` Nitro preset. The Worker renders every page on the server. Component code is SSR-safe: MapLibre and deck.gl initialization is gated to the client via `onMounted`, so no `window` or `document` access leaks into the server bundle. mapcn-vue runs identically on Vercel, Netlify, Cloudflare Workers, and any Node.js host.
 
 ## What is the registry URL for shadcn-vue CLI?
 
