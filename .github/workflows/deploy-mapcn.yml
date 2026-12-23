@@ -123,6 +123,16 @@ jobs:
               '401 other' | '403 firewall') ;;
               *) fail "/demo-assets answered '$answer' to a request with no API pass" ;;
             esac
+            # The share-image route fetches, inside the Worker, the path that a
+            # visitor gives it. The guard must refuse that call too: the answer
+            # is then a 502 that names the 403. A 404 ("no og:image found")
+            # means that the API route ran.
+            answer=$(curl -s -m 30 -w ' %{http_code}' "$origin/_og/r/api/grrr/basins" | tr -d '\n' || true)
+            echo "  /_og/r/api/grrr/basins -> ${answer##* }"
+            case "$answer" in
+              *403*' 502') ;;
+              *) fail "/_og/r reached a guarded route: $answer" ;;
+            esac
             # The pass route refuses a request that is not a fetch of a page.
             code=$(curl -s -m 30 -o /dev/null -w '%{http_code}' -X POST \
               -H 'content-type: application/json' -d '{"token":"x"}' \

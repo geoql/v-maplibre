@@ -47,11 +47,7 @@ declare module 'h3' {
         /** Per-IP limit of API passes bought (server/routes/api/session). */
         API_SESSION_LIMITER?: ApiRateLimiter;
       };
-      /** The request Cloudflare handed to the Worker (set by Nitro). */
-      request?: Request;
     };
-    /** True for a call made inside the Worker (server/plugins/api-pass-edge.ts). */
-    apiPassInner?: boolean;
   }
 }
 

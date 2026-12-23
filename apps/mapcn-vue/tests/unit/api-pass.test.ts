@@ -7,9 +7,6 @@ import {
   apiSessionGate,
   guardedPath,
   hostnameList,
-  eventFromEdge,
-  isEdgeRequest,
-  isInnerCall,
   sessionToken,
   signPass,
   verifyPass,
@@ -295,74 +292,12 @@ describe('guardedPath', () => {
   });
 });
 
-describe('isEdgeRequest', () => {
-  it('is true once: for the first event of a request that Cloudflare handed over', () => {
-    const seen = new WeakSet<object>();
-    const edgeRequest = {
-      url: 'https://mapcn-vue.geoql.in/api/%63onvoy-routes',
-    };
-    // The request itself, whatever its path looks like after decoding.
-    expect(isEdgeRequest(seen, edgeRequest)).toBe(true);
-    // A call that its handler makes in the same process carries the same
-    // Cloudflare request.
-    expect(isEdgeRequest(seen, edgeRequest)).toBe(false);
-    expect(isEdgeRequest(seen, edgeRequest)).toBe(false);
-    // The next request from the edge is a new object.
-    expect(
-      isEdgeRequest(seen, { url: 'https://mapcn-vue.geoql.in/api/valhalla' }),
-    ).toBe(true);
-  });
-
-  it('is false with no Cloudflare request: nuxt dev, prerender, a server-side $fetch', () => {
-    expect(isEdgeRequest(new WeakSet<object>(), undefined)).toBe(false);
-  });
-});
-
-describe('isInnerCall', () => {
-  it('is false for the request from the edge and true for the calls it makes inside', () => {
-    const seen = new WeakSet<object>();
-    const edgeRequest = { url: 'https://mapcn-vue.geoql.in/examples' };
-    expect(isInnerCall(seen, edgeRequest)).toBe(false);
-    expect(isInnerCall(seen, edgeRequest)).toBe(true);
-    expect(isInnerCall(seen, edgeRequest)).toBe(true);
-    expect(isInnerCall(seen, { url: 'https://mapcn-vue.geoql.in/' })).toBe(
-      false,
-    );
-  });
-
-  it('is never true for an event with no Cloudflare request', () => {
-    const seen = new WeakSet<object>();
-    expect(isInnerCall(seen, undefined)).toBe(false);
-    expect(isInnerCall(seen, undefined)).toBe(false);
-  });
-});
-
-describe('eventFromEdge', () => {
-  it('on the Worker, only an event marked as a call from inside is let through', () => {
-    expect(eventFromEdge(false, true)).toBe(false);
-    expect(eventFromEdge(false, false)).toBe(true);
-  });
-
-  it('fails closed on the Worker when nothing marked the event', () => {
-    // Also a call made inside the Worker with no Cloudflare context (an image
-    // renderer that fetches a path it was given): it is not marked, so it
-    // needs a pass like any request.
-    expect(eventFromEdge(false, undefined)).toBe(true);
-  });
-
-  it('guards nothing in nuxt dev and while prerendering', () => {
-    expect(eventFromEdge(true, undefined)).toBe(false);
-    expect(eventFromEdge(true, false)).toBe(false);
-  });
-});
-
 describe('apiGuardVerdict', () => {
   async function request(
     over: Partial<ApiGuardRequest> = {},
   ): Promise<ApiGuardRequest> {
     return {
       pathname: '/api/valhalla',
-      fromEdge: true,
       secFetchSite: 'same-origin',
       pass: await signPass(SECRET, NOW, IP, AGENT),
       ip: IP,
@@ -469,7 +404,7 @@ describe('apiGuardVerdict', () => {
     ).toEqual({ ok: false, status: 429, reason: 'resting' });
   });
 
-  it('does not guard open paths or calls made in the same process', async () => {
+  it('does not guard open paths', async () => {
     const open = await request({
       pathname: '/mcp',
       pass: undefined,
@@ -478,19 +413,11 @@ describe('apiGuardVerdict', () => {
     expect(await apiGuardVerdict(open, SECRET, NOW, allow)).toEqual({
       ok: true,
     });
-    const inProcess = await request({
-      fromEdge: false,
-      pass: undefined,
-      secFetchSite: undefined,
-    });
-    expect(await apiGuardVerdict(inProcess, SECRET, NOW, allow)).toEqual({
-      ok: true,
-    });
   });
 
   it('guards a path that only looks different before it is decoded', async () => {
     // h3 decodes the path before the router reads it, so the guard gets the
-    // decoded path too. The request is from the edge whatever its raw URL.
+    // decoded path too.
     const encoded = await request({
       pathname: '/api/convoy-routes',
       pass: undefined,

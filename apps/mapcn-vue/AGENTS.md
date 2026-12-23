@@ -892,7 +892,6 @@ header.
 | Part            | File                                              | What it does                                                                              |
 | --------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | Rules           | `server/utils/api-pass.ts`                        | Signs and verifies the pass, verifies Turnstile, decides which paths are guarded          |
-| Edge mark       | `server/plugins/api-pass-edge.ts`                 | Marks a call that a handler makes inside the Worker; every other event needs a pass       |
 | Guard           | `server/middleware/api-guard.ts`                  | Runs before every route. 403 `origin`, 401 `challenge`, 429 `resting`                     |
 | Pass route      | `server/routes/api/session.post.ts`               | Turnstile token in, pass cookie out (30 minutes, bound to the address and the user agent) |
 | Input bounds    | `server/utils/api-inputs.ts`                      | The hard bound of each input that reaches a database or an upstream service               |
@@ -925,10 +924,12 @@ again. A new open route under `/api` needs an exception in that rule too.
 4. When a library fetches `/demo-assets/**` by itself (a map source, a tile
    loader), mount the map only when `useApiPass().ready` is true. Put the
    `v-if` on `<VMap>`, never on a layer beside map controls.
-5. On the server, call our own API with `event.$fetch` (it carries the
-   request context, so the guard lets it through). A global `$fetch('/api/…')`
-   has no context and gets a 403 on the Worker. `nuxt dev` has no guard and
-   the browser skips the check there.
+5. On the server, do not call our own API over HTTP. A call that a handler
+   makes inside the Worker (`event.$fetch('/api/…')`) needs a pass like any
+   other request, because some routes fetch a path that the visitor chose (the
+   share-image route `/_og/r/<path>`). Import the function from
+   `server/utils/` instead, and let a page read the API after it mounts.
+   `nuxt dev` has no guard and the browser skips the check there.
 6. To run the whole flow locally: build with
    `NUXT_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA`, put
    `NUXT_API_PASS_SECRET`, `NUXT_API_PASS_TURNSTILE_SECRET=1x0000000000000000000000000000000AA`
