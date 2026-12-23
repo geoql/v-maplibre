@@ -1,3 +1,5 @@
+import { readdir, rm } from 'node:fs/promises';
+import { basename, join } from 'node:path';
 import libraryPkg from '../../packages/v-maplibre/package.json' with { type: 'json' };
 
 // Public analytics IDs for mapcn-vue.geoql.in (they ship in the HTML, so
@@ -149,6 +151,8 @@ export default defineNuxtConfig({
     // images at build time, no runtime regeneration needed). Saves ~1s of
     // worker bundle work and reduces peak heap by ~200MB on Cloudflare Workers.
     runtimeCacheStorage: false,
+    // On Nuxt 5 the module leaves `twitter:image` out unless it is asked for.
+    includeTwitter: true,
     // Runtime image requests need a signed URL (NUXT_APP_SECRET), carry no
     // inline HTML, and render only for this site's host. The inline-HTML
     // option would let a request make the Worker fetch a path of its choice.
@@ -258,8 +262,7 @@ export default defineNuxtConfig({
   },
 
   // securityheaders.com A+: nonce-based CSP + the core six headers, applied
-  // at runtime by the worker (assets.run_worker_first below sends prose HTML
-  // through the worker, dodging the _headers file's 100-rule cap).
+  // at runtime by the worker, which renders every page (see hooks below).
   security: {
     headers: {
       contentSecurityPolicy: {
@@ -293,7 +296,10 @@ export default defineNuxtConfig({
           "'unsafe-inline'",
           "'strict-dynamic'",
           "'nonce-{{nonce}}'",
-          // shiki highlights client-side via the oniguruma WASM engine
+          // shiki highlights client-side via the oniguruma WASM engine. No
+          // 'unsafe-eval' for the LiDAR examples: maplibre-gl-lidar >=0.21.2
+          // decodes LAZ without eval and loads laz-perf.wasm from the npm
+          // package (opengeos/maplibre-gl-lidar#116).
           "'wasm-unsafe-eval'",
         ],
         // MapLibre + deck.gl + LiDAR spawn workers from blob: URLs
@@ -327,9 +333,9 @@ export default defineNuxtConfig({
     // MCP tool-call bodies legitimately contain component source snippets
     // ("<script setup>") that the XSS validator would reject with a 400.
     xssValidator: false,
-    // Prose HTML is worker-routed (assets.run_worker_first below), so runtime
-    // nonce CSP covers scanned pages; SSG hash CSP would conflict with the
-    // per-request nonces and blow Cloudflare's 100-rule _headers cap.
+    // The Worker renders every page (see hooks below), so the runtime nonce
+    // CSP covers them; SSG hash CSP would conflict with the per-request
+    // nonces and blow Cloudflare's 100-rule _headers cap.
     ssg: false,
     // SRI breaks hydration behind Cloudflare's immutable edge cache: Vite
     // injects __vite__mapDeps after content-hash naming, so a chunk filename
@@ -338,23 +344,14 @@ export default defineNuxtConfig({
     sri: false,
   },
 
-  // Static-layer security headers: Nitro bakes routeRules headers into the
-  // _headers file, which Workers static assets apply to asset-served
-  // responses (prerendered example pages, _nuxt chunks, registry JSON).
-  // Worker-served HTML gets its CSP replaced at runtime by nuxt-security's
-  // per-request nonce version; static files keep this 'unsafe-inline' CSP
-  // since their build-time inline scripts cannot carry a per-request nonce.
+  // No Content-Security-Policy in a route rule: Nitro 3 applies the headers of
+  // a rule after the page rendered, so the rule would replace the nonce policy
+  // of nuxt-security. Static files get theirs from public/_headers.
   routeRules: {
     // /docs has no index page — send crawlers and humans to the first doc.
-    '/docs': { redirect: { to: '/docs/introduction', statusCode: 301 } },
-    // No per-route 'unsafe-eval' exception: maplibre-gl-lidar >=0.21.2
-    // decodes LAZ without eval and loads laz-perf.wasm from the npm package
-    // instead of unpkg (opengeos/maplibre-gl-lidar#116), so the LiDAR
-    // examples run under the site-wide nonce CSP.
+    '/docs': { redirect: { to: '/docs/introduction', status: 301 } },
     '/**': {
       headers: {
-        'Content-Security-Policy':
-          "base-uri 'none'; connect-src 'self' https: data: blob:; font-src 'self' https: data:; form-action 'self'; frame-ancestors 'none'; frame-src 'self' https://challenges.cloudflare.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; object-src 'none'; script-src 'self' https: 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' https: 'unsafe-inline'; worker-src 'self' blob:; upgrade-insecure-requests",
         'Permissions-Policy':
           'camera=(), display-capture=(), fullscreen=(self), geolocation=(), microphone=()',
       },
@@ -426,6 +423,30 @@ export default defineNuxtConfig({
     },
   },
 
+  hooks: {
+    // The Worker renders every page: it adds the per-request nonce CSP
+    // (securityheaders.com A+; the static 'unsafe-inline' fallback grades A)
+    // and the Link header, and answers `Accept: text/markdown`. Workers
+    // static assets and Nitro both answer a URL from <route>/index.html before
+    // the app runs, so the prerendered pages are removed here, after the
+    // prerender made the sitemap, the payloads and the share images from them.
+    //
+    // manifest.json is the build manifest of Vite. It names the source file of
+    // every chunk, and the Nuxt 5 alpha leaves it in the public folder.
+    'nitro:build:public-assets': async (nitro) => {
+      const { publicDir } = nitro.options.output;
+      const files = await readdir(publicDir, { recursive: true });
+      await Promise.all(
+        files
+          .filter(
+            (file) =>
+              basename(file) === 'index.html' || file === 'manifest.json',
+          )
+          .map((file) => rm(join(publicDir, file))),
+      );
+    },
+  },
+
   nitro: {
     preset: 'cloudflare_module',
     // Scheduled tasks: grrr:ingest loads the GRRR basins into D1 in steps and
@@ -462,9 +483,6 @@ export default defineNuxtConfig({
         compatibility_date: '2026-06-16',
         compatibility_flags: ['nodejs_compat'],
         workers_dev: false,
-        // Nitro v3 writes cron triggers from `scheduledTasks` by itself; Nuxt 4
-        // still runs nitropack 2, which does not, so list the same schedule.
-        triggers: { crons: ['*/10 * * * *'] },
         routes: [
           {
             pattern: 'mapcn-vue.geoql.in',
@@ -511,24 +529,6 @@ export default defineNuxtConfig({
           traces: {
             enabled: true,
           },
-        },
-        assets: {
-          // Worker Assets serve matching files BEFORE the worker by default
-          // (registry JSON, _nuxt chunks, og images — all get _headers
-          // applied). Worker-first paths: prose pages need the per-request
-          // nonce CSP (securityheaders.com A+; the static 'unsafe-inline'
-          // fallback grades A), Link header, and Accept: text/markdown
-          // negotiation from server middleware. Other dynamic routes (/mcp,
-          // /a2a, /.well-known handlers) reach the worker anyway as asset
-          // misses.
-          run_worker_first: [
-            '/',
-            '/faq',
-            '/docs',
-            '/docs/*',
-            '/examples',
-            '/examples/*',
-          ],
         },
       },
     },

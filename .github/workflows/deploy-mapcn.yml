@@ -82,7 +82,7 @@ jobs:
       # version before it, so one round of probes can see both versions. The
       # step passes on the first round with no failure and fails only when 8
       # rounds in a row (2 minutes) have one: a guard that is off stays off.
-      - name: Check the API pass on production
+      - name: Check the API pass and the pages on production
         run: |
           origin=https://mapcn-vue.geoql.in
           failed=0
@@ -157,6 +157,25 @@ jobs:
             if [ "$code" != "200" ]; then
               fail "/mcp answered $code; it must stay open"
             fi
+            # The Worker must render each page. Only the Worker can put a nonce
+            # in the policy, fill /docs from the content tables and answer an
+            # agent in Markdown; a static copy of the page does none of these.
+            for path in / /faq /docs/introduction; do
+              answer=$(curl -s -m 30 -o /dev/null -D - "$origin$path" || true)
+              if grep -q '^HTTP[^ ]* 200' <<< "$answer" &&
+                grep -qi "^content-security-policy:.*'nonce-" <<< "$answer"; then
+                echo "  $path -> 200 with a nonce policy"
+              else
+                fail "$path is not a 200 with a nonce in its Content-Security-Policy"
+              fi
+              answer=$(curl -s -m 30 -o /dev/null -w '%{content_type}' \
+                -H 'accept: text/markdown' "$origin$path" || true)
+              echo "  $path for an agent -> $answer"
+              case "$answer" in
+                text/markdown*) ;;
+                *) fail "$path answered '$answer' to Accept: text/markdown" ;;
+              esac
+            done
           }
           for attempt in 1 2 3 4 5 6 7 8; do
             sleep 15
@@ -164,9 +183,9 @@ jobs:
             failed=0
             round
             if [ "$failed" = "0" ]; then
-              echo "The API pass guards production."
+              echo "The API pass guards production and the Worker renders the pages."
               exit 0
             fi
           done
-          echo "::error::The API pass check failed in 8 rounds in a row. See the last round."
+          echo "::error::The production check failed in 8 rounds in a row. See the last round."
           exit 1

@@ -1,5 +1,5 @@
 /**
- * Cloudflare D1 type declarations for Nitro v2 (Nuxt 4).
+ * Types of the Cloudflare bindings this Worker uses.
  * Inline types to avoid requiring @cloudflare/workers-types as a dependency.
  */
 
@@ -33,22 +33,25 @@ interface D1Database {
   exec(query: string): Promise<D1Result<unknown>>;
 }
 
-declare module 'h3' {
-  interface H3EventContext {
-    cloudflare: {
-      env: {
-        DB: D1Database;
-        /** Per-IP limit of the demo-assets proxy (wrangler `ratelimits`). */
-        DEMO_ASSETS_LIMITER?: {
-          limit(options: { key: string }): Promise<{ success: boolean }>;
-        };
-        /** Per-IP limit of guarded API requests (server/middleware/api-guard). */
-        API_LIMITER?: ApiRateLimiter;
-        /** Per-IP limit of API passes bought (server/routes/api/session). */
-        API_SESSION_LIMITER?: ApiRateLimiter;
-      };
-    };
-  }
+/** The bindings of the Worker (nuxt.config.ts, `nitro.cloudflare.wrangler`). */
+interface WorkerEnv {
+  DB?: D1Database;
+  /** Per-IP limit of the demo-assets proxy (server/routes/demo-assets). */
+  DEMO_ASSETS_LIMITER?: ApiRateLimiter;
+  /** Per-IP limit of guarded API requests (server/middleware/api-guard). */
+  API_LIMITER?: ApiRateLimiter;
+  /** Per-IP limit of API passes bought (server/routes/api/session). */
+  API_SESSION_LIMITER?: ApiRateLimiter;
+}
+
+/** What Cloudflare hands over with a request (server/utils/worker.ts). */
+interface WorkerRuntime {
+  env: WorkerEnv;
+}
+
+declare global {
+  /** The bindings, as Nitro keeps them for code that has no request. */
+  var __env__: WorkerEnv | undefined;
 }
 
 declare module 'better-sqlite3' {
@@ -74,4 +77,10 @@ declare module 'better-sqlite3' {
   export default Database;
 }
 
-export type { D1Database, D1PreparedStatement, D1Result };
+export type {
+  D1Database,
+  D1PreparedStatement,
+  D1Result,
+  WorkerEnv,
+  WorkerRuntime,
+};

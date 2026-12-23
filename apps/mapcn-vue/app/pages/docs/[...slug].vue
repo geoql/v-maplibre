@@ -12,7 +12,7 @@
   );
 
   if (!page.value) {
-    throw createError({ statusCode: 404, message: 'Page not found' });
+    throw createError({ status: 404, message: 'Page not found' });
   }
 
   // Fetch all docs for navigation

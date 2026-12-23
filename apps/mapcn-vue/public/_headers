@@ -1,3 +1,9 @@
+# Static files only: chunks, payloads, JSON, images. The Worker renders every
+# page and nuxt-security gives it a policy with a nonce (nuxt.config.ts,
+# `security.headers`). Keep the two policies in step.
+/*
+  Content-Security-Policy: base-uri 'none'; connect-src 'self' https: data: blob:; font-src 'self' https: data:; form-action 'self'; frame-ancestors 'none'; frame-src 'self' https://challenges.cloudflare.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; object-src 'none'; script-src 'self' https: 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' https: 'unsafe-inline'; worker-src 'self' blob:; upgrade-insecure-requests
+
 /__og-image/*
   Cache-Control: public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400
   Vary: Accept

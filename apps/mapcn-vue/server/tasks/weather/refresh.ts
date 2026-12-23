@@ -1,3 +1,4 @@
+import { defineTask } from 'nitro/task';
 import type { WeatherDb } from '../../types/weather';
 
 /**

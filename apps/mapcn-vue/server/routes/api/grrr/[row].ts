@@ -1,3 +1,5 @@
+import { createError, getRouterParam } from 'nuxt/server';
+
 /**
  * Daily streamflow (1981–2025) for one GRRR basin, by its row in
  * reanalysis/streamflow.zarr (the `row` column of /api/grrr/basins).
@@ -7,13 +9,13 @@ export default defineEdgeCachedHandler(
   async (event) => {
     const row = Number(getRouterParam(event, 'row'));
     if (!isGrrrRow(row)) {
-      throw createError({ statusCode: 400, message: 'Invalid basin row' });
+      throw createError({ status: 400, message: 'Invalid basin row' });
     }
     return readGrrrStreamflow(row, async (url) => {
       const response = await fetch(url);
       if (!response.ok) {
         throw createError({
-          statusCode: 502,
+          status: 502,
           message: `GRRR chunk answered ${response.status}`,
         });
       }

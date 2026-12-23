@@ -1,4 +1,9 @@
-import type { H3Event } from 'h3';
+import {
+  defineEventHandler,
+  getRequestURL,
+  type RequestEvent,
+} from 'nuxt/server';
+import { workerWaitUntil } from './worker';
 
 /** The part of the Workers Cache API this module uses. */
 export interface EdgeCache {
@@ -71,18 +76,18 @@ export function workersCache(): EdgeCache | undefined {
  * make a new cache entry. `key` may throw the route's 400.
  */
 export function defineEdgeCachedHandler<T>(
-  handler: (event: H3Event) => Promise<T>,
-  options: { maxAge: number; key?: (event: H3Event) => string },
+  handler: (event: RequestEvent) => Promise<T>,
+  options: { maxAge: number; key?: (event: RequestEvent) => string },
 ) {
-  return defineEventHandler((event: H3Event) =>
+  return defineEventHandler((event: RequestEvent) =>
     cachedJsonResponse({
       url: options.key
         ? new URL(options.key(event), getRequestURL(event).origin).href
         : getRequestURL(event).href,
-      method: event.method,
+      method: event.req.method,
       maxAge: options.maxAge,
       cache: workersCache(),
-      waitUntil: (promise) => event.waitUntil(promise),
+      waitUntil: (promise) => workerWaitUntil(event, promise),
       produce: () => handler(event),
     }),
   );

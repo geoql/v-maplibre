@@ -1,10 +1,19 @@
-import type { H3Event } from 'h3';
+import {
+  createError,
+  defineEventHandler,
+  getCookie,
+  getRequestHeader,
+  useRuntimeConfig,
+  type RequestEvent,
+} from 'nuxt/server';
 import {
   API_PASS,
   API_REFUSALS,
   apiGuardVerdict,
   guardedPath,
+  refusalHeaders,
 } from '~~/server/utils/api-pass';
+import { workerEnv } from '~~/server/utils/worker';
 
 /**
  * Runs before every route: `/api/**` and `/demo-assets/**` answer only a
@@ -16,9 +25,9 @@ import {
  * `/_og/r/<path>` of nuxt-og-image). Server code imports the function it
  * needs. `nuxt dev` and the prerender build have no visitors and no guard.
  */
-export default defineEventHandler(async (event: H3Event) => {
+export default defineEventHandler(async (event: RequestEvent) => {
   if (import.meta.dev || import.meta.prerender) return;
-  const pathname = event.path.split('?')[0] ?? '';
+  const { pathname } = event.url;
   if (!guardedPath(pathname)) return;
 
   const verdict = await apiGuardVerdict(
@@ -29,22 +38,20 @@ export default defineEventHandler(async (event: H3Event) => {
       ip: getRequestHeader(event, 'cf-connecting-ip') ?? '',
       userAgent: getRequestHeader(event, 'user-agent') ?? '',
     },
-    useRuntimeConfig(event).apiPass.secret,
+    useRuntimeConfig().apiPass.secret,
     Date.now(),
-    event.context.cloudflare?.env?.API_LIMITER,
+    workerEnv(event)?.API_LIMITER,
   );
   if (verdict.ok) return;
 
-  setResponseHeader(event, 'cache-control', 'no-store');
-  if (verdict.status === 429) setResponseHeader(event, 'retry-after', 60);
+  const headers = refusalHeaders(verdict);
   // A tile or a splat chunk has no use for an error document.
-  if (!pathname.startsWith('/api/')) {
-    setResponseStatus(event, verdict.status);
-    return null;
-  }
+  if (!pathname.startsWith('/api/'))
+    return new Response(null, { status: verdict.status, headers });
   throw createError({
-    statusCode: verdict.status,
-    statusMessage: API_REFUSALS[verdict.reason],
+    status: verdict.status,
+    statusText: API_REFUSALS[verdict.reason],
     data: { pass: verdict.reason },
+    headers,
   });
 });
