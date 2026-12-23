@@ -76,16 +76,14 @@ The owner chose A with both layers.
    `createError` answer with `data: { pass: <reason> }`; under `/demo-assets`
    it is a bare status, as that proxy answers today. The path the guard reads
    is `event.path`, which h3 has decoded: the same string the router reads.
-3. **Calls from inside the Worker.** A Nitro `request` hook runs before any
-   middleware and marks each event. It keeps the Cloudflare `Request` objects
-   it has seen: the first event with a given `Request` is the request from the
-   edge; a later event with the same object is a call that a handler made with
-   the context of its request (`event.$fetch`), and only that one is marked
-   `inner`. The guard lets a marked call through with no pass and guards every
-   other event. A missing mark refuses; it never opens the API. A call made
-   inside the Worker with NO context (a global `$fetch('/api/...')`, an image
-   renderer that fetches a path it was given) is not marked, so it needs a
-   pass. `nuxt dev` and the prerender build are not guarded.
+3. **Calls from inside the Worker.** They get no exception: a call that a
+   handler makes in the same process needs a pass too. The first version let a
+   call through when it carried the context of its request (`event.$fetch`).
+   The share-image route of `nuxt-og-image`, `/_og/r/<path>`, fetches any path
+   that a visitor gives it in that way, so it ran the guarded routes with no
+   pass and no limit. No code of this site needs the exception (changed on 24
+   December 2026). Server code imports the function it needs, and a page reads
+   the API after it mounts. `nuxt dev` and the prerender build are not guarded.
 4. **The client.** `apiFetch()` replaces `$fetch()` for our own API: it makes
    sure the visit has a pass, calls, and on a 401 `challenge` renews the pass
    once and calls again. Pages whose libraries fetch by themselves

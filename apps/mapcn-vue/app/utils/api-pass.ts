@@ -218,8 +218,9 @@ export async function fetchWithPass<T>(
 }
 
 /**
- * Whether calls from here need a pass. The server needs none: a page that
- * renders calls the API in the same process. `nuxt dev` has no guard.
+ * Whether calls from here get a pass first. Only a browser can run the check,
+ * and the guard refuses a call that the server makes while it renders a page,
+ * so a page reads the API after it mounts. `nuxt dev` has no guard.
  */
 export function apiPassRequired(): boolean {
   return import.meta.client && !import.meta.dev;

@@ -2,8 +2,6 @@
 export interface ApiGuardRequest {
   /** Path of this event as the router reads it (decoded), without the query string. */
   pathname: string;
-  /** Whether this event is the request that Cloudflare handed to the Worker. */
-  fromEdge: boolean;
   /** `Sec-Fetch-Site` as the client sent it. */
   secFetchSite: string | undefined;
   /** The pass cookie. */

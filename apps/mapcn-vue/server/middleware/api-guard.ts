@@ -3,7 +3,6 @@ import {
   API_PASS,
   API_REFUSALS,
   apiGuardVerdict,
-  eventFromEdge,
   guardedPath,
 } from '~~/server/utils/api-pass';
 
@@ -11,22 +10,20 @@ import {
  * Runs before every route: `/api/**` and `/demo-assets/**` answer only a
  * browser that holds an API pass (rules in server/utils/api-pass.ts). The
  * agent surfaces (`/mcp`, `/a2a`, `/r/*`, `/.well-known/*`) are not guarded.
- * A call that a handler makes inside the Worker, with the context of its
- * request, is not guarded either; the mark that tells the two apart comes
- * from server/plugins/api-pass-edge.ts. An event with no mark needs a pass.
+ *
+ * A call that a handler makes inside the Worker gets no exception: some
+ * routes fetch a path that the visitor chose (the share-image route
+ * `/_og/r/<path>` of nuxt-og-image). Server code imports the function it
+ * needs. `nuxt dev` and the prerender build have no visitors and no guard.
  */
 export default defineEventHandler(async (event: H3Event) => {
-  const fromEdge = eventFromEdge(
-    Boolean(import.meta.dev || import.meta.prerender),
-    event.context.apiPassInner,
-  );
+  if (import.meta.dev || import.meta.prerender) return;
   const pathname = event.path.split('?')[0] ?? '';
-  if (!fromEdge || !guardedPath(pathname)) return;
+  if (!guardedPath(pathname)) return;
 
   const verdict = await apiGuardVerdict(
     {
       pathname,
-      fromEdge,
       secFetchSite: getRequestHeader(event, 'sec-fetch-site'),
       pass: getCookie(event, API_PASS.cookie),
       ip: getRequestHeader(event, 'cf-connecting-ip') ?? '',

@@ -211,58 +211,9 @@ export function guardedPath(pathname: string): boolean {
 }
 
 /**
- * Whether this is the first event that carries `edgeRequest` (the Cloudflare
- * `Request` in `event.context.cloudflare`): true once, false after that.
- *
- * The request that Cloudflare hands to the Worker is the first event with its
- * `Request`. A call that a handler makes in the same process (a page that
- * reads the API while it renders) inherits the Cloudflare context, so it
- * carries the same object and comes later. The identity of the object
- * decides, not a path: a client controls how its path is written, but it
- * cannot make the Worker reuse a `Request`.
- */
-export function isEdgeRequest(
-  seen: WeakSet<object>,
-  edgeRequest: object | undefined,
-): boolean {
-  if (edgeRequest === undefined || seen.has(edgeRequest)) return false;
-  seen.add(edgeRequest);
-  return true;
-}
-
-/**
- * The mark of server/plugins/api-pass-edge.ts for one event: true for a call
- * that a handler makes inside the Worker with the context of its request,
- * false for the request that Cloudflare handed over and for an event with no
- * Cloudflare request.
- */
-export function isInnerCall(
-  seen: WeakSet<object>,
-  edgeRequest: object | undefined,
-): boolean {
-  return edgeRequest !== undefined && !isEdgeRequest(seen, edgeRequest);
-}
-
-/**
- * Whether the guard treats an event as a request from the edge. On the
- * Worker that is every event except one marked as a call from inside
- * (`innerCall`, see `isInnerCall`). An event with no mark needs a pass: a
- * missing mark refuses calls, it never opens the API. That includes a call
- * made inside the Worker with no Cloudflare context, because a client can
- * steer some of those (an image renderer that fetches a path it was given).
- * `local` is `nuxt dev` or the prerender build: no visitor reaches those.
- */
-export function eventFromEdge(
-  local: boolean,
-  innerCall: boolean | undefined,
-): boolean {
-  return !local && innerCall !== true;
-}
-
-/**
- * The guard's answer for one request. A guarded request from the edge needs,
- * in this order: `Sec-Fetch-Site: same-origin` (a cheap bar, refused before
- * any signature work), a valid pass, and room under the per-address limit.
+ * The guard's answer for one request. A guarded request needs, in this order:
+ * `Sec-Fetch-Site: same-origin` (a cheap bar, refused before any signature
+ * work), a valid pass, and room under the per-address limit.
  * The demo assets are not counted here: a map loads hundreds of tiles, and
  * that proxy has its own limit on the requests that reach upstream. A missing
  * limit binding refuses the API call: a limit that is off must not go unseen.
@@ -273,7 +224,7 @@ export async function apiGuardVerdict(
   nowMs: number,
   limiter: ApiRateLimiter | undefined,
 ): Promise<ApiGuardVerdict> {
-  if (!request.fromEdge || !guardedPath(request.pathname)) return { ok: true };
+  if (!guardedPath(request.pathname)) return { ok: true };
   if (request.secFetchSite !== 'same-origin')
     return { ok: false, status: 403, reason: 'origin' };
   const genuine = await verifyPass(

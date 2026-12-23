@@ -9,16 +9,15 @@ import {
   setResponseStatus,
   toWebHandler,
 } from 'h3';
-import type { H3Event } from 'h3';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vite-plus/test';
 import { signPass } from '../../server/utils/api-pass';
 
 /**
- * The guard as the Worker runs it: the real plugin, the real middleware and
- * the real h3 router, with one stand-in route for each kind of path. h3
- * decodes the path before the router reads it, and an earlier draft of the
- * guard read the raw URL, so `/api/%63onvoy-routes` reached the route with no
- * pass. These tests fail on any change that lets the two read different paths.
+ * The guard as the Worker runs it: the real middleware and the real h3
+ * router, with one stand-in route for each kind of path. h3 decodes the path
+ * before the router reads it, and an earlier draft of the guard read the raw
+ * URL, so `/api/%63onvoy-routes` reached the route with no pass. These tests
+ * fail on any change that lets the two read different paths.
  */
 
 vi.mock(
@@ -32,13 +31,12 @@ const IP = '203.0.113.7';
 const AGENT = 'Mozilla/5.0 (Macintosh) Chrome/143.0';
 
 type Limiter = { limit: () => Promise<{ success: boolean }> };
-type RequestHook = (event: H3Event) => void;
 
 const allow: Limiter = { limit: async () => ({ success: true }) };
 let handle: ReturnType<typeof toWebHandler>;
 
 beforeAll(async () => {
-  // The Nitro auto-imports the two files use.
+  // The Nitro auto-imports the guard uses.
   vi.stubGlobal('defineEventHandler', defineEventHandler);
   vi.stubGlobal('getRequestHeader', getRequestHeader);
   vi.stubGlobal('getCookie', getCookie);
@@ -46,22 +44,11 @@ beforeAll(async () => {
   vi.stubGlobal('setResponseStatus', setResponseStatus);
   vi.stubGlobal('createError', createError);
   vi.stubGlobal('useRuntimeConfig', () => ({ apiPass: { secret: SECRET } }));
-  vi.stubGlobal('defineNitroPlugin', (plugin: unknown) => plugin);
 
-  const { default: plugin } =
-    await import('../../server/plugins/api-pass-edge');
   const { default: guard } = await import('../../server/middleware/api-guard');
 
-  let mark: RequestHook = () => {};
-  const hooks = {
-    hook(name: string, hook: RequestHook) {
-      if (name === 'request') mark = hook;
-    },
-  };
-  Reflect.apply(plugin, undefined, [{ hooks }]);
-
-  // Nitro runs the `request` hook first, then the middleware, then the router.
-  const app = createApp({ onRequest: (event) => mark(event) });
+  // Nitro runs the middleware first, then the router.
+  const app = createApp();
   app.use(guard);
   const route = (name: string) => defineEventHandler(() => ({ route: name }));
   app.use(
@@ -70,7 +57,21 @@ beforeAll(async () => {
       .get('/api/_nuxt_icon/:collection', route('icon'))
       .post('/api/session', route('session'))
       .get('/demo-assets/**', route('assets'))
-      .get('/mcp', route('mcp')),
+      .get('/mcp', route('mcp'))
+      // As the share-image route of nuxt-og-image does: fetch the path that
+      // the visitor gives, in this process, with the context and the headers
+      // of the visit.
+      .get(
+        '/_og/r/**',
+        defineEventHandler(async (event) => {
+          const path = event.path.slice('/_og/r'.length);
+          const inner = await handle(
+            new Request(`${ORIGIN}${path}`, { headers: event.headers }),
+            event.context,
+          );
+          return { inner: inner.status };
+        }),
+      ),
   );
   handle = toWebHandler(app);
 });
@@ -173,20 +174,22 @@ describe('the API guard on the Worker', () => {
     }
   });
 
-  it('lets a call through that a handler makes with the context of its request', async () => {
-    // The page request from the edge comes first and is not an API call.
-    const page = fromEdge('/mcp');
-    await page.answer;
-    const inner = await handle(
-      new Request(`${ORIGIN}/api/convoy-routes`),
-      page.context,
-    );
-    expect(await inner.json()).toEqual({ route: 'convoy' });
+  it('refuses a call that a handler makes inside the Worker for a visitor with no pass', async () => {
+    for (const path of [
+      '/api/convoy-routes',
+      '/demo-assets/tiles/a/1/2/3.png',
+    ]) {
+      const response = await fromEdge(`/_og/r${path}`, browser).answer;
+      expect(await response.json(), path).toEqual({ inner: 401 });
+    }
   });
 
-  it('does not take the first request with a context for a call from inside', async () => {
-    const first = await fromEdge('/api/convoy-routes', browser).answer;
-    expect(first.status).toBe(401);
+  it('holds a call inside the Worker to the pass of its visitor', async () => {
+    const response = await fromEdge(
+      '/_og/r/api/convoy-routes',
+      await withPass(),
+    ).answer;
+    expect(await response.json()).toEqual({ inner: 200 });
   });
 
   it('guards a call made inside the Worker with no context', async () => {
