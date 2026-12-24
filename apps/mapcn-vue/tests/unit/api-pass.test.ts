@@ -14,6 +14,7 @@ import {
 } from '../../server/utils/api-pass';
 import {
   API_PASS_ACTION,
+  checkWhenVisible,
   fetchWithPass,
   isEdgeChallenge,
   isPassChallenge,
@@ -736,5 +737,55 @@ describe('hostnameList', () => {
     expect(hostnameList('mapcn-vue.geoql.in')).toEqual(['mapcn-vue.geoql.in']);
     expect(hostnameList(' a.test , b.test,')).toEqual(['a.test', 'b.test']);
     expect(hostnameList('')).toEqual([]);
+  });
+});
+
+describe('the check of a page in a background tab', () => {
+  function fakePage(state: DocumentVisibilityState) {
+    const target = new EventTarget();
+    const page = Object.assign(target, { visibilityState: state });
+    const turn = (next: DocumentVisibilityState) => {
+      page.visibilityState = next;
+      target.dispatchEvent(new Event('visibilitychange'));
+    };
+    return { page, turn };
+  }
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+  it('does not start until the page is visible', async () => {
+    const { page, turn } = fakePage('hidden');
+    let checks = 0;
+    const outcome = checkWhenVisible(async () => {
+      checks += 1;
+      return { token: 't' };
+    }, page);
+    await settle();
+    expect(checks).toBe(0);
+    turn('visible');
+    expect(await outcome).toEqual({ token: 't' });
+    expect(checks).toBe(1);
+  });
+
+  it('runs again when the page was hidden during a failed check', async () => {
+    const { page, turn } = fakePage('visible');
+    let checks = 0;
+    const outcome = checkWhenVisible(async () => {
+      checks += 1;
+      if (checks > 1) return { token: 't' };
+      turn('hidden');
+      return { failure: 'timeout' };
+    }, page);
+    await settle();
+    expect(checks).toBe(1);
+    turn('visible');
+    expect(await outcome).toEqual({ token: 't' });
+    expect(checks).toBe(2);
+  });
+
+  it('reports the failure of a page that stayed visible', async () => {
+    const { page } = fakePage('visible');
+    expect(
+      await checkWhenVisible(async () => ({ failure: 'timeout' }), page),
+    ).toEqual({ failure: 'timeout' });
   });
 });
