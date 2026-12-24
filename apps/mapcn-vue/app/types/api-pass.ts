@@ -66,3 +66,9 @@ export interface ApiPassKeeper {
 
 /** Request options of `apiFetch`: those of `$fetch`. */
 export type ApiFetchOptions = Parameters<typeof $fetch>[1];
+
+/** What the check reads of the page to know whether it can run. */
+export type VisiblePage = Pick<
+  Document,
+  'visibilityState' | 'addEventListener' | 'removeEventListener'
+>;

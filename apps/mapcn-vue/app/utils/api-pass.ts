@@ -12,6 +12,7 @@ import type {
   TurnstileApi,
   TurnstileOptions,
   TurnstileOutcome,
+  VisiblePage,
 } from '~/types/api-pass';
 
 const TURNSTILE_SRC =
@@ -125,9 +126,44 @@ export function hasApiPass(): boolean {
   return document.cookie.split('; ').includes(READY_COOKIE);
 }
 
+/** Resolves at once on a visible page, else when the page becomes visible. */
+function whenVisible(page: VisiblePage): Promise<void> {
+  if (page.visibilityState !== 'hidden') return Promise.resolve();
+  return new Promise((resolve) => {
+    const seen = () => {
+      if (page.visibilityState === 'hidden') return;
+      page.removeEventListener('visibilitychange', seen);
+      resolve();
+    };
+    page.addEventListener('visibilitychange', seen);
+  });
+}
+
+/**
+ * The invisible check does not finish in a background tab: it starts when the
+ * page is visible, and a check that failed while the page was hidden runs
+ * again.
+ */
+export async function checkWhenVisible(
+  attempt: () => Promise<TurnstileOutcome>,
+  page: VisiblePage = document,
+): Promise<TurnstileOutcome> {
+  await whenVisible(page);
+  let hidden = false;
+  const watch = () => {
+    hidden ||= page.visibilityState === 'hidden';
+  };
+  page.addEventListener('visibilitychange', watch);
+  const outcome = await attempt();
+  page.removeEventListener('visibilitychange', watch);
+  return 'failure' in outcome && hidden
+    ? checkWhenVisible(attempt, page)
+    : outcome;
+}
+
 /** Buys a pass: null when it is in hand, else why not. */
 async function buyPass(siteKey: string): Promise<ApiPassFailure | null> {
-  const outcome = await turnstileAttempt(siteKey);
+  const outcome = await checkWhenVisible(() => turnstileAttempt(siteKey));
   if ('failure' in outcome) return outcome.failure;
   const response = await $fetch
     .raw('/api/session', {
