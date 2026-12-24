@@ -1,5 +1,17 @@
 # Changelog
 
+## [4.5.0](https://github.com/geoql/v-maplibre/compare/v4.4.0...v4.5.0) (2026-12-24)
+
+
+### Features
+
+* **mapcn-vue:** add the Globe to Mercator example ([#274](https://github.com/geoql/v-maplibre/issues/274)) ([df8bd54](https://github.com/geoql/v-maplibre/commit/df8bd54890749c748d949982c43149d0d333f836))
+
+
+### Bug Fixes
+
+* **v-maplibre:** accept gaussian-splat-lite 2 and maplibre-gl-lidar 0.24 as peers ([06d0b2e](https://github.com/geoql/v-maplibre/commit/06d0b2eab709887b8ca9272cc308847fdf069342))
+
 ## [4.4.0](https://github.com/geoql/v-maplibre/compare/v4.3.1...v4.4.0) (2026-12-10)
 
 
