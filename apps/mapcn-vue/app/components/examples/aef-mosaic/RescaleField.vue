@@ -11,6 +11,11 @@
 
   defineProps<AefRescaleFieldProps>();
   const model = defineModel<number>({ required: true });
+
+  // An emptied field emits `undefined`: the shader keeps the last number.
+  function handleUpdate(value: number | undefined): void {
+    if (value !== undefined) model.value = value;
+  }
 </script>
 
 <template>
@@ -22,12 +27,13 @@
     >
     <NumberField
       :id="id"
-      v-model="model"
+      :model-value="model"
       :step="0.1"
       :format-options="{
         minimumFractionDigits: 1,
         maximumFractionDigits: 3,
       }"
+      @update:model-value="handleUpdate"
     >
       <NumberFieldContent>
         <NumberFieldDecrement />

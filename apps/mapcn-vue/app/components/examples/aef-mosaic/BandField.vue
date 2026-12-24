@@ -11,6 +11,11 @@
 
   defineProps<AefBandFieldProps>();
   const model = defineModel<number>({ required: true });
+
+  // An emptied field emits `undefined`: the shader keeps the last number.
+  function handleUpdate(value: number | undefined): void {
+    if (value !== undefined) model.value = value;
+  }
 </script>
 
 <template>
@@ -26,7 +31,14 @@
       class="font-mono text-2xs uppercase tracking-caps text-muted-foreground"
       >{{ label }}</Label
     >
-    <NumberField :id="id" v-model="model" :min="min" :max="max" :step="1">
+    <NumberField
+      :id="id"
+      :model-value="model"
+      :min="min"
+      :max="max"
+      :step="1"
+      @update:model-value="handleUpdate"
+    >
       <NumberFieldContent>
         <NumberFieldDecrement />
         <NumberFieldInput class="tabular-nums" />
