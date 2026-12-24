@@ -6,8 +6,8 @@ const EXAGGERATION = 1.25;
 // used as the live probe demonstrating queryTerrainElevation.
 const KEDARNATH: [number, number] = [79.0669, 30.7346];
 
-// TileJSON from this site's demo-assets proxy: the Worker holds the API
-// key, so the browser only ever sees proxy URLs.
+// TileJSON of the hosted `planet-terrain` set, from this site's demo-assets
+// proxy: the Worker holds the API key, so the browser only ever sees proxy URLs.
 const CODE_EXAMPLE = `<script setup lang="ts">
                 import {
                   VMap,
@@ -18,7 +18,8 @@ const CODE_EXAMPLE = `<script setup lang="ts">
                 } from '@geoql/v-maplibre';
                 import type { RasterDEMSourceSpecification } from 'maplibre-gl';
 
-                // TileJSON for a Terrain-RGB raster-dem tileset.
+                // TileJSON for a Terrain-RGB raster-dem tileset. Its
+                // attribution is the credit of the data: keep it on the map.
                 const terrainUrl = 'https://tiles.example.com/terrain.json';
 
                 // Two separate raster-dem sources: one drives setTerrain,
@@ -74,18 +75,14 @@ export function useHimalayaTerrainExample() {
   const { himalayaTerrainTileJson: terrainUrl } = useDemoAssets();
 
   // Two separate raster-dem sources: MapLibre cannot reliably drive both
-  // setTerrain and a hillshade layer from one source. Bounds / zoom range
-  // come from the TileJSON — never hardcoded here. The attribution is set explicitly: MapLibre lets the
-  // source spec override the archive's TileJSON fields, so the map credit
-  // never depends on whatever the archive metadata says.
-  const TERRAIN_ATTRIBUTION = 'Garhwal Himalaya terrain';
-
+  // setTerrain and a hillshade layer from one source. Bounds, zoom range and
+  // the attribution (the credit of the `planet-terrain` set) come from the
+  // TileJSON — never hardcoded here.
   const terrainSource: RasterDEMSourceSpecification = {
     type: 'raster-dem',
     url: terrainUrl,
     tileSize: 512,
     encoding: 'mapbox',
-    attribution: TERRAIN_ATTRIBUTION,
   };
 
   const hillshadeSource: RasterDEMSourceSpecification = {
@@ -93,7 +90,6 @@ export function useHimalayaTerrainExample() {
     url: terrainUrl,
     tileSize: 512,
     encoding: 'mapbox',
-    attribution: TERRAIN_ATTRIBUTION,
   };
 
   const probedElevation = ref<number | null>(null);

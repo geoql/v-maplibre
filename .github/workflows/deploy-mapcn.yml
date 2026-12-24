@@ -117,7 +117,7 @@ jobs:
                 *) fail "$path answered '$answer' to a request with no API pass" ;;
               esac
             done
-            answer=$(probe "$origin/demo-assets/tiles/garhwal-himalaya.json")
+            answer=$(probe "$origin/demo-assets/tiles/planet-terrain.json")
             echo "  /demo-assets -> $answer"
             case "$answer" in
               '401 other' | '403 firewall') ;;
