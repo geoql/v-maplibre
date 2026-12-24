@@ -249,7 +249,7 @@ describe('guardedPath', () => {
       '/api/valhalla/',
       '/api/session/extra',
       '/api/sessions',
-      '/demo-assets/tiles/garhwal-himalaya.json',
+      '/demo-assets/tiles/planet-terrain.json',
       '/demo-assets',
     ])
       expect(guardedPath(path), path).toBe(true);
@@ -372,7 +372,7 @@ describe('apiGuardVerdict', () => {
 
   it('guards the demo assets with the same pass', async () => {
     const assets = await request({
-      pathname: '/demo-assets/tiles/garhwal-himalaya.json',
+      pathname: '/demo-assets/tiles/planet-terrain.json',
       pass: undefined,
     });
     expect((await apiGuardVerdict(assets, SECRET, NOW, allow)).ok).toBe(false);
@@ -387,7 +387,7 @@ describe('apiGuardVerdict', () => {
       },
     };
     const tile = await request({
-      pathname: '/demo-assets/tiles/garhwal-himalaya/10/724/421.png',
+      pathname: '/demo-assets/tiles/planet-terrain/10/724/421.png',
     });
     expect(await apiGuardVerdict(tile, SECRET, NOW, full)).toEqual({
       ok: true,

@@ -9,8 +9,11 @@ export function useDemoAssets() {
   const base = `${origin}/demo-assets`;
 
   return {
-    /** TileJSON for the Garhwal Himalaya Terrain-RGB (mapbox encoding) DEM. */
-    himalayaTerrainTileJson: `${base}/tiles/garhwal-himalaya.json`,
+    /**
+     * TileJSON for the hosted `planet-terrain` Terrain-RGB (mapbox encoding)
+     * DEM. The proxy serves only the demo area (Garhwal Himalaya) of it.
+     */
+    himalayaTerrainTileJson: `${base}/tiles/planet-terrain.json`,
     /** Gaussian splat scene (.spz) for the cactus capture. */
     cactusSplat: `${base}/assets/splat/cactus/scene.spz`,
     /** 3D Tiles tileset for the cactus capture; tile URIs resolve relative to it. */

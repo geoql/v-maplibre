@@ -9,7 +9,7 @@ import type {
 } from 'maplibre-gl';
 
 // AWS Terrain Tiles (terrarium encoding) — global coverage, so it reaches
-// Ladakh, which sits outside the Garhwal Terrain-RGB archive's footprint.
+// Ladakh, which sits outside the Garhwal area that the terrain proxy serves.
 const TERRARIUM_TILES =
   'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
 

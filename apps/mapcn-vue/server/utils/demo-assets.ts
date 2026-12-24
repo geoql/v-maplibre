@@ -24,12 +24,15 @@ const UPSTREAM_PREFIX = '/v1/';
 /** Tile answers are static data: the edge and the browser keep them 30 days. */
 const TILE_CACHE_CONTROL = 'public, max-age=2592000';
 
-const TERRAIN_DATASET = 'garhwal-himalaya';
+const TERRAIN_DATASET = 'planet-terrain';
 const SPLAT_SCENE = 'splat/cactus';
 
-// From the upstream TileJSON of the dataset: minzoom 6, maxzoom 12,
-// bounds [west, south, east, north].
-const TERRAIN_ZOOMS = { min: 6, max: 12 } as const;
+// The zooms are those of the upstream TileJSON of `planet-terrain` (minzoom 0,
+// maxzoom 12). The upstream set covers the world; the bounds below are not
+// its bounds but the allowlist of this proxy: the area of the demo page
+// (Garhwal Himalaya), as [west, south, east, north]. The key pays for every
+// tile that passes, so a tile outside this box never reaches upstream.
+const TERRAIN_ZOOMS = { min: 0, max: 12 } as const;
 const TERRAIN_BOUNDS = [79, 30, 80, 31] as const;
 
 // Canonical numbers only (no leading zero), so one tile has one path and
@@ -133,7 +136,10 @@ function pickHeaders(
 /**
  * Point every tile URL at this proxy. The upstream TileJSON embeds the
  * secret key in its tile URLs, so the template is rebuilt from scratch
- * instead of being edited in place.
+ * instead of being edited in place. The bounds are the proxy's own, not the
+ * world bounds of the upstream set: the map never asks for a tile that the
+ * proxy refuses. Every other field (zooms, encoding, tile size, attribution)
+ * is the upstream value.
  */
 export function rewriteTileJson(
   tileJson: DemoTileJson,
@@ -141,6 +147,7 @@ export function rewriteTileJson(
 ): DemoTileJson {
   return {
     ...tileJson,
+    bounds: [...TERRAIN_BOUNDS],
     tiles: [
       `${origin}${DEMO_ASSETS_PREFIX}/tiles/${TERRAIN_DATASET}/{z}/{x}/{y}.png`,
     ],

@@ -35,10 +35,12 @@ function upstreamTileJson(): Response {
       tilejson: '3.0.0',
       encoding: 'mapbox',
       tileSize: 512,
-      minzoom: 6,
+      minzoom: 0,
       maxzoom: 12,
+      bounds: [-180, -90, 180, 83.6341007],
+      attribution: 'Terrain credit of the planet-terrain set',
       tiles: [
-        `${API_BASE}/v1/tiles/garhwal-himalaya/{z}/{x}/{y}.png?api_key=${API_KEY}`,
+        `${API_BASE}/v1/tiles/planet-terrain/{z}/{x}/{y}.png?api_key=${API_KEY}`,
       ],
     },
     { headers: { 'cache-control': 'public, max-age=86400', etag: '"abc"' } },
@@ -47,8 +49,9 @@ function upstreamTileJson(): Response {
 
 describe('resolveDemoAssetPath allowlist', () => {
   it.each([
-    ['tiles/garhwal-himalaya.json', 'tilejson'],
-    ['tiles/garhwal-himalaya/10/737/420.png', 'tile'],
+    ['tiles/planet-terrain.json', 'tilejson'],
+    ['tiles/planet-terrain/10/737/420.png', 'tile'],
+    ['tiles/planet-terrain/0/0/0.png', 'tile'],
     ['assets/splat/cactus/scene.spz', 'asset'],
     ['assets/splat/cactus/tileset.json', 'asset'],
     ['assets/splat/cactus/tiles/10.glb', 'asset'],
@@ -63,27 +66,30 @@ describe('resolveDemoAssetPath allowlist', () => {
   it.each([
     '',
     'tiles/other.json',
-    'tiles/garhwal-himalaya/a/1/2.png',
-    'tiles/garhwal-himalaya/10/737/420.webp',
-    'tiles/garhwal-himalaya/10/0737/420.png',
-    'tiles/garhwal-himalaya/010/737/420.png',
-    'tiles/garhwal-himalaya/5/23/13.png',
-    'tiles/garhwal-himalaya/13/5893/3380.png',
-    'tiles/garhwal-himalaya/10/735/420.png',
-    'tiles/garhwal-himalaya/10/740/420.png',
-    'tiles/garhwal-himalaya/10/737/418.png',
-    'tiles/garhwal-himalaya/10/737/423.png',
-    'tiles/garhwal-himalaya/10/716/422.png',
-    'tiles/garhwal-himalaya/10/99999/99999.png',
-    'tiles/garhwal-himalaya/99/9999999/9999999.png',
+    'tiles/planet-terrain/a/1/2.png',
+    'tiles/planet-terrain/10/737/420.webp',
+    'tiles/planet-terrain/10/0737/420.png',
+    'tiles/planet-terrain/010/737/420.png',
+    'tiles/planet-terrain/13/5893/3380.png',
+    'tiles/planet-terrain/5/22/13.png',
+    'tiles/planet-terrain/1/0/0.png',
+    'tiles/planet-terrain/10/735/420.png',
+    'tiles/planet-terrain/10/740/420.png',
+    'tiles/planet-terrain/10/737/418.png',
+    'tiles/planet-terrain/10/737/423.png',
+    'tiles/planet-terrain/10/716/422.png',
+    'tiles/planet-terrain/10/99999/99999.png',
+    'tiles/planet-terrain/99/9999999/9999999.png',
     'tiles/other/10/716/422.png',
     'assets/splat/other/scene.spz',
     'assets/splat/cactus/scene.exe',
     'assets/splat/cactus/../other/scene.spz',
     'assets/splat/cactus/%2e%2e/other/scene.spz',
     'assets/splat/cactus/.hidden.json',
-    'assets/terrain/garhwal-himalaya.pmtiles',
-    'v1/tiles/garhwal-himalaya.json',
+    'assets/terrain/planet-terrain.pmtiles',
+    'v1/tiles/planet-terrain.json',
+    'tiles/garhwal-himalaya.json',
+    'tiles/garhwal-himalaya/10/737/420.png',
   ])('rejects %j', (path) => {
     expect(resolveDemoAssetPath(path)).toBeNull();
   });
@@ -104,7 +110,7 @@ describe('proxyDemoAsset', () => {
   it('returns 405 for non-GET methods', async () => {
     const fetchImpl = vi.fn<typeof fetch>();
     const res = await proxyDemoAsset(
-      request('tiles/garhwal-himalaya.json', { method: 'POST' }),
+      request('tiles/planet-terrain.json', { method: 'POST' }),
       config,
       fetchImpl,
     );
@@ -114,7 +120,7 @@ describe('proxyDemoAsset', () => {
 
   it('returns 503 when the secrets are missing', async () => {
     const res = await proxyDemoAsset(
-      request('tiles/garhwal-himalaya.json'),
+      request('tiles/planet-terrain.json'),
       { apiBase: '', apiKey: '' },
       vi.fn<typeof fetch>(),
     );
@@ -202,7 +208,7 @@ describe('proxyDemoAsset', () => {
 
   it('rewrites TileJSON tile URLs to the proxy and strips the key', async () => {
     const res = await proxyDemoAsset(
-      request('tiles/garhwal-himalaya.json'),
+      request('tiles/planet-terrain.json'),
       config,
       async () => upstreamTileJson(),
     );
@@ -213,7 +219,7 @@ describe('proxyDemoAsset', () => {
     expect(text).not.toContain(API_BASE);
     const body = JSON.parse(text) as { tiles: string[]; encoding: string };
     expect(body.tiles).toEqual([
-      `${ORIGIN}/demo-assets/tiles/garhwal-himalaya/{z}/{x}/{y}.png`,
+      `${ORIGIN}/demo-assets/tiles/planet-terrain/{z}/{x}/{y}.png`,
     ]);
     expect(body.encoding).toBe('mapbox');
     expect(res.headers.get('content-type')).toBe('application/json');
@@ -223,7 +229,7 @@ describe('proxyDemoAsset', () => {
 
   it('fails closed when a rewritten TileJSON would still carry the key', async () => {
     const res = await proxyDemoAsset(
-      request('tiles/garhwal-himalaya.json'),
+      request('tiles/planet-terrain.json'),
       config,
       async () => Response.json({ tiles: [], attribution: `key ${API_KEY}` }),
     );
@@ -233,7 +239,7 @@ describe('proxyDemoAsset', () => {
 
   it('passes an empty-tile 204 through', async () => {
     const res = await proxyDemoAsset(
-      request('tiles/garhwal-himalaya/10/737/420.png'),
+      request('tiles/planet-terrain/10/737/420.png'),
       config,
       async () => new Response(null, { status: 204 }),
     );
@@ -242,22 +248,45 @@ describe('proxyDemoAsset', () => {
 });
 
 describe('rewriteTileJson', () => {
-  it('keeps every non-tile field', () => {
+  it('keeps the zooms, encoding, tile size and attribution of upstream', () => {
     const out = rewriteTileJson(
-      { tiles: ['x'], bounds: [79, 30, 80, 31], encoding: 'mapbox' },
+      {
+        tiles: ['x'],
+        minzoom: 0,
+        maxzoom: 12,
+        tileSize: 512,
+        encoding: 'mapbox',
+        attribution: 'credit',
+      },
+      ORIGIN,
+    );
+    expect(out).toMatchObject({
+      minzoom: 0,
+      maxzoom: 12,
+      tileSize: 512,
+      encoding: 'mapbox',
+      attribution: 'credit',
+    });
+  });
+
+  it('replaces the world bounds of upstream with the area the proxy serves', () => {
+    const out = rewriteTileJson(
+      { tiles: ['x'], bounds: [-180, -90, 180, 83.6341007] },
       ORIGIN,
     );
     expect(out.bounds).toEqual([79, 30, 80, 31]);
-    expect(out.encoding).toBe('mapbox');
   });
 });
 
-// Tiles inside TileJSON bounds [79, 30, 80, 31], zooms 6 to 12. The ranges are
-// worked out by hand from the Web Mercator formulas:
-//   z6 x46 y26 | z9 x368-369 y209-211 | z10 x736-739 y419-422
-//   z12 x2946-2958 y1676-1689
+// Tiles inside the proxy's box [79, 30, 80, 31], zooms 0 to 12 (the zooms of
+// the upstream set). The ranges are worked out by hand from the Web Mercator
+// formulas:
+//   z0 x0 y0 | z5 x23 y13 | z6 x46 y26 | z9 x368-369 y209-211
+//   z10 x736-739 y419-422 | z12 x2946-2958 y1676-1689
 describe('terrainTileInReach', () => {
   it.each([
+    [0, 0, 0],
+    [5, 23, 13],
     [6, 46, 26],
     [9, 368, 209],
     [9, 369, 211],
@@ -270,7 +299,10 @@ describe('terrainTileInReach', () => {
   });
 
   it.each([
-    [5, 23, 13],
+    [5, 22, 13],
+    [5, 23, 12],
+    [5, 23, 14],
+    [1, 0, 0],
     [13, 5893, 3380],
     [6, 45, 26],
     [6, 47, 26],
@@ -328,7 +360,7 @@ function edgeFor(
   };
 }
 
-const TILE = 'tiles/garhwal-himalaya/10/737/420.png';
+const TILE = 'tiles/planet-terrain/10/737/420.png';
 const tileResponse = () =>
   new Response('png-bytes', {
     headers: { 'content-type': 'image/png', 'cache-control': 'max-age=60' },
@@ -405,7 +437,7 @@ describe('edge cache', () => {
     expect([
       ...(edge.cache as ReturnType<typeof memoryCache>).store.keys(),
     ]).toEqual([
-      'https://site.test/demo-assets/tiles/garhwal-himalaya/10/737/420.png',
+      'https://site.test/demo-assets/tiles/planet-terrain/10/737/420.png',
     ]);
 
     const second = await proxyDemoAsset(request(TILE), config, fetchImpl, edge);
@@ -430,14 +462,14 @@ describe('edge cache', () => {
     const edge = edgeFor();
     const fetchImpl = vi.fn<typeof fetch>(async () => upstreamTileJson());
     await proxyDemoAsset(
-      request('tiles/garhwal-himalaya.json'),
+      request('tiles/planet-terrain.json'),
       config,
       fetchImpl,
       edge,
     );
     await Promise.all(edge.pending);
     const second = await proxyDemoAsset(
-      request('tiles/garhwal-himalaya.json'),
+      request('tiles/planet-terrain.json'),
       config,
       fetchImpl,
       edge,
@@ -546,7 +578,7 @@ describe('attack: random tile sweep', () => {
       const x = 5000 + random(9_995_000);
       const y = 5000 + random(9_995_000);
       const res = await proxyDemoAsset(
-        request(`tiles/garhwal-himalaya/${z}/${x}/${y}.png`),
+        request(`tiles/planet-terrain/${z}/${x}/${y}.png`),
         config,
         fetchImpl,
         edge,
@@ -559,6 +591,8 @@ describe('attack: random tile sweep', () => {
 
   it('reads each in-reach tile once however often it is requested', async () => {
     const tiles = [
+      [0, 0, 0],
+      [5, 23, 13],
       [6, 46, 26],
       [9, 368, 209],
       [9, 369, 211],
@@ -576,7 +610,7 @@ describe('attack: random tile sweep', () => {
     for (let index = 0; index < 2000; index++) {
       const [z, x, y] = tiles[random(tiles.length)]!;
       const res = await proxyDemoAsset(
-        request(`tiles/garhwal-himalaya/${z}/${x}/${y}.png`),
+        request(`tiles/planet-terrain/${z}/${x}/${y}.png`),
         config,
         fetchImpl,
         edge,
@@ -584,7 +618,7 @@ describe('attack: random tile sweep', () => {
       await Promise.all(edge.pending);
       if (res.headers.get('x-demo-cache') === 'HIT') hits++;
     }
-    expect(fetchImpl.mock.calls.length).toBeLessThanOrEqual(10);
+    expect(fetchImpl.mock.calls.length).toBeLessThanOrEqual(12);
     expect(fetchImpl.mock.calls.length + hits).toBe(2000);
   });
 });

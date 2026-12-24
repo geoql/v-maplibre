@@ -11,7 +11,7 @@
   usePageGeo({
     title: 'Himalaya 3D Terrain - mapcn-vue Examples',
     description:
-      'Native MapLibre 3D terrain from a Terrain-RGB tileset: Garhwal Himalaya relief with hillshade and a maps.guru basemap drape.',
+      'Native MapLibre 3D terrain from the planet-terrain Terrain-RGB tileset: Garhwal Himalaya relief with hillshade and a maps.guru basemap drape.',
   });
 
   defineOgImage('SiteDoc', {
@@ -53,7 +53,7 @@
 <template>
   <ComponentDemo
     title="Himalaya 3D Terrain"
-    description="Native MapLibre 3D terrain — no three.js, no deck.gl. A Terrain-RGB tileset of the Garhwal Himalaya (Kedarnath, Badrinath, Chaukhamba, Valley of Flowers) drives setTerrain plus a hillshade layer, with the basemap draped over the relief."
+    description="Native MapLibre 3D terrain — no three.js, no deck.gl. The planet-terrain Terrain-RGB tileset, shown over the Garhwal Himalaya (Kedarnath, Badrinath, Chaukhamba, Valley of Flowers), drives setTerrain plus a hillshade layer, with the basemap draped over the relief."
     :code="codeExample"
     full-width
     class="h-full"
