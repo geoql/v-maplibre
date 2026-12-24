@@ -96,7 +96,7 @@
     "format": "vp fmt --write .",
     "format:check": "vp fmt --check .",
     "prepublishOnly": "pnpm run lint && pnpm run format:check && pnpm run test:coverage && pnpm run build && pnpm run verify:peers && pnpm run verify:worker",
-    "typecheck": "vue-tsc --noEmit -p tsconfig.json",
+    "typecheck": "tsc --runExternalCode --noEmit -p tsconfig.json",
     "verify:peers": "node scripts/verify-peer-graph.ts",
     "verify:worker": "node scripts/verify-worker-url.ts"
   },
@@ -126,6 +126,7 @@
     "@types/three": "^0.188.0",
     "@vitejs/plugin-vue": "^6.1.2",
     "@vitest/coverage-v8": "5.1.2",
+    "@vue/content-mapper": "4.0.0-alpha.18",
     "@vue/test-utils": "^2.6.0",
     "3d-tiles-renderer": "^0.5.5",
     "3d-tiles-rendererjs-3dgs-plugin": "^0.3.2",
@@ -135,12 +136,11 @@
     "maplibre-gl-lidar": "0.24.0",
     "maplibre-gl-wind": "^0.2.4",
     "three": "^0.188.0",
-    "typescript": "^6.0.3",
+    "typescript": "^7.1.2",
     "unplugin-vue": "^8.1.0",
     "vite-plus": "^1.11.1",
     "vitest": "5.1.2",
     "vue": "^3.5.48",
-    "vue-tsc": "^3.4.4",
     "zarrita": "^0.7.7"
   },
   "peerDependencies": {

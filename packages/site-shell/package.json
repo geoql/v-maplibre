@@ -12,7 +12,7 @@
   "scripts": {
     "test": "vp test run",
     "lint": "vp lint",
-    "typecheck": "nuxi prepare && vue-tsc --noEmit -p .nuxt/tsconfig.app.json"
+    "typecheck": "nuxi prepare && tsc --runExternalCode --noEmit -p tsconfig.json"
   },
   "dependencies": {
     "@iconify-json/lucide": "catalog:app:mapcn-vue",
@@ -35,13 +35,13 @@
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "catalog:pkg:mapcn-vue",
+    "@vue/content-mapper": "catalog:",
     "@vue/test-utils": "catalog:",
     "happy-dom": "catalog:",
     "nuxt": "catalog:app:mapcn-vue",
     "typescript": "catalog:",
     "unplugin-auto-import": "catalog:",
     "vite-plus": "catalog:",
-    "vue": "catalog:",
-    "vue-tsc": "catalog:"
+    "vue": "catalog:"
   }
 }

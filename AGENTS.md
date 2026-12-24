@@ -281,6 +281,7 @@ const data: SomeType = response;
 | Utilities  | `@vueuse/core`                          |
 | Styling    | Tailwind CSS v4                         |
 | Testing    | Vitest                                  |
+| Type check | `tsc` 7.1 + `@vue/content-mapper`       |
 | Linting    | oxlint                                  |
 | Formatting | Prettier                                |
 

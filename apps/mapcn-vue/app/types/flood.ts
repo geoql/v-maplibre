@@ -294,7 +294,7 @@ export interface FloodTimeSliderProps {
 
 /** Events of `examples/flood/TimeSlider.vue`. */
 export interface FloodTimeSliderEmits {
-  'update:modelValue': [value: number[]];
+  'update:modelValue': [value: [number, number]];
 }
 
 /** One bar of the year histogram in `examples/flood/TimeChart.vue`. */

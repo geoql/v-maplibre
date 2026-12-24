@@ -25,7 +25,7 @@
   const { mapStyle } = useMapStyle();
   const mapId = useId();
 
-  const splitPosition = ref<[number]>([50]);
+  const splitPosition = ref([50]);
   const afterOpacity = computed(() => splitPosition.value[0]! / 100);
 
   const { beforeCog, afterCog, onMapLoaded, handleGeotiffLoad, codeExample } =

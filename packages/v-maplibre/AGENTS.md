@@ -246,7 +246,7 @@ All `dependencies`, `devDependencies`, and `peerDependencies` in **this file** M
 | **Framework**  | Vue 3.5+ (Composition API)                       |
 | **Build**      | Vite 7                                           |
 | **Testing**    | Vitest + Vue Test Utils                          |
-| **Types**      | TypeScript 5.8+                                  |
+| **Types**      | TypeScript 7.1 + `@vue/content-mapper`           |
 | **Linting**    | oxlint                                           |
 | **Formatting** | Prettier                                         |
 | **Core Dep**   | MapLibre GL JS 6.x                               |
