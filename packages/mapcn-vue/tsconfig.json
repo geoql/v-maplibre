@@ -17,6 +17,13 @@
     "noFallthroughCasesInSwitch": true,
     "types": ["vue", "node"]
   },
+  "contentMappers": [
+    {
+      "package": "@vue/content-mapper",
+      "extensions": [".vue"],
+      "include": ["registry/**/*"]
+    }
+  ],
   "include": [
     "env.d.ts",
     "registry/**/*.ts",

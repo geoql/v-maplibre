@@ -7,7 +7,7 @@ const MAX_SPAN = 5;
 /** Playback, brush drag and bar chart state of `examples/flood/TimeSlider.vue`. */
 export function useFloodTimeSlider(
   props: FloodTimeSliderProps,
-  emit: (event: 'update:modelValue', value: number[]) => void,
+  emit: (event: 'update:modelValue', value: [number, number]) => void,
 ) {
   const isPlaying = ref(false);
   const playbackSpeed = ref(1);

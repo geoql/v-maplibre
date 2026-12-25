@@ -10,7 +10,7 @@
     "lint:fix": "vp lint --fix",
     "postinstall": "nuxt prepare",
     "test": "vp test run tests/unit",
-    "typecheck": "nuxt typecheck",
+    "typecheck": "nuxt prepare && tsc --runExternalCode --noEmit -p tsconfig.json",
     "test:e2e": "vp test run tests/e2e"
   },
   "dependencies": {
@@ -37,9 +37,11 @@
   "devDependencies": {
     "@modelcontextprotocol/sdk": "catalog:app:docs",
     "@modelcontextprotocol/server": "catalog:app:docs",
+    "@vue/content-mapper": "catalog:",
     "agents": "catalog:app:docs",
+    "typescript": "catalog:",
     "vite-plus": "catalog:",
-    "vue-tsc": "catalog:",
+    "vue": "catalog:",
     "wrangler": "catalog:app:docs"
   }
 }

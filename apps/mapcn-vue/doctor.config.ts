@@ -32,8 +32,9 @@ export default {
     // rule reads the root tsconfig literally and misses the value inherited
     // via `extends`, so it is a false positive here.
     'vue-doctor/build-quality/tsconfig-strict-required': 'off',
-    // knip can't see CLI-invoked binaries: vue-tsc backs `nuxt typecheck` and
-    // wrangler backs the Cloudflare deploy — both real, neither imported.
+    // knip can't see tools that no code imports: `tsc` loads
+    // `@vue/content-mapper` through tsconfig.json, and wrangler backs the
+    // Cloudflare deploy.
     'dead-code/unused-dependency': 'off',
     // Every v-html in this app renders shiki-generated highlight markup from
     // our own build-time code snippets — never user input, so no XSS sink.

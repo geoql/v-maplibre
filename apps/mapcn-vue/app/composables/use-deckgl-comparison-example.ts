@@ -21,7 +21,7 @@ import { Slider } from '#shell/components/ui/slider';
 const BEFORE_COG = 'https://.../S2A_2018.tif';
 const AFTER_COG  = 'https://.../S2B_2024.tif';
 
-const splitPosition = ref<[number]>([50]);
+const splitPosition = ref([50]);
 
 const mapOptions = {
   style: 'https://basemaps.cartocdn.com/gl/dark-matter-nolabels-gl-style/style.json',

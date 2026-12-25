@@ -30,6 +30,8 @@ overrides:
   # Nuxt's async context: the prerenderer aborts every route with NUXT_E1001
   # and ships no index.html. Keep the SSR renderer on `vue`'s line.
   '@vue/server-renderer': ^3.5.48
+  # Together with `packageExtensions` below: `vue` gets its own TypeScript 6.
+  'vue>typescript:peer': '-'
   vite@*: 'catalog:'
   vitest@*: 'catalog:'
   # Any vite / vitest peer range is accepted: vite-plus brings its own vite
@@ -37,6 +39,16 @@ overrides:
   # it replaces `peerDependencyRules.allowAny`.
   'vite:peer': '*'
   'vitest:peer': '*'
+
+packageExtensions:
+  # Vue's SFC compiler reads imported prop types through the classic TypeScript
+  # API, which TypeScript 7 does not have. On TypeScript 7, Vue 3.5.48 either
+  # stops ("No fs option provided to `compileScript`") or silently writes a
+  # wrong runtime prop type. Fixed in vuejs/core#16756, not released yet. Remove
+  # this entry and the `vue>typescript:peer` override with the next Vue release.
+  vue:
+    dependencies:
+      typescript: ^6.0.3
 
 allowBuilds:
   better-sqlite3: true
@@ -57,9 +69,11 @@ catalogs:
     pixelmatch: ^8.0.0
     pngjs: ^7.0.0
     '@types/pngjs': ^6.0.5
-    typescript: ^6.0.3
+    typescript: ^7.1.2
     vue: ^3.5.48
-    vue-tsc: ^3.4.4
+    # Lets `tsc` 7.1 read `.vue` files. It replaces vue-tsc, which does not start
+    # on TypeScript 7. Alpha, so the version is exact.
+    '@vue/content-mapper': 4.0.0-alpha.18
     vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
     vitest: 5.1.2
     vite-plus: 1.11.1

@@ -16,7 +16,7 @@
     "format": "vp fmt --write .",
     "format:check": "vp fmt --check .",
     "test": "vp test run tests",
-    "typecheck": "nuxt typecheck"
+    "typecheck": "nuxt prepare && tsc --runExternalCode --noEmit -p tsconfig.json"
   },
   "dependencies": {
     "@deck.gl/aggregation-layers": "catalog:app:mapcn-vue",
@@ -86,13 +86,13 @@
     "@nuxt/content": "catalog:app:mapcn-vue",
     "@types/better-sqlite3": "catalog:app:mapcn-vue",
     "@types/geojson": "catalog:app:mapcn-vue",
+    "@vue/content-mapper": "catalog:",
     "better-sqlite3": "catalog:app:mapcn-vue",
     "h3": "catalog:app:mapcn-vue",
     "tailwindcss": "catalog:app:mapcn-vue",
     "typescript": "catalog:default",
     "vite-plus": "catalog:",
     "vue": "catalog:default",
-    "vue-tsc": "catalog:",
     "wrangler": "catalog:app:mapcn-vue"
   }
 }

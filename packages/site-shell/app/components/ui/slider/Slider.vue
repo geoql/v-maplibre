@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import type { SliderRootEmits, SliderRootProps } from 'reka-ui';
+  import type { SliderRootProps } from 'reka-ui';
   import type { HTMLAttributes } from 'vue';
   import { reactiveOmit } from '@vueuse/core';
   import {
@@ -7,18 +7,26 @@
     SliderRoot,
     SliderThumb,
     SliderTrack,
-    useForwardPropsEmits,
+    useForwardProps,
   } from 'reka-ui';
   import { cn } from '#shell/lib/utils';
 
   const props = defineProps<
     SliderRootProps & { class?: HTMLAttributes['class'] }
   >();
-  const emits = defineEmits<SliderRootEmits>();
+  const emits = defineEmits<{
+    'update:modelValue': [payload: number[]];
+    valueCommit: [payload: number[]];
+  }>();
 
   const delegatedProps = reactiveOmit(props, 'class');
 
-  const forwarded = useForwardPropsEmits(delegatedProps, emits);
+  const forwarded = useForwardProps(delegatedProps);
+
+  // Reka types the value as optional. Callers of this wrapper get an array.
+  function handleUpdate(value: number[] | undefined): void {
+    if (value) emits('update:modelValue', value);
+  }
 </script>
 
 <template>
@@ -39,6 +47,8 @@
       )
     "
     v-bind="forwarded"
+    @update:model-value="handleUpdate"
+    @value-commit="emits('valueCommit', $event)"
   >
     <SliderTrack
       data-slot="slider-track"

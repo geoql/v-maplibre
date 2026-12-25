@@ -29,6 +29,13 @@
     "declarationDir": "./dist",
     "emitDeclarationOnly": true
   },
+  "contentMappers": [
+    {
+      "package": "@vue/content-mapper",
+      "extensions": [".vue"],
+      "include": ["src/**/*"]
+    }
+  ],
   "include": ["src/**/*.ts", "src/**/*.vue"],
   "exclude": ["node_modules", "dist", "docs"]
 }

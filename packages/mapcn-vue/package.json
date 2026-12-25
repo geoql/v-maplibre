@@ -25,7 +25,7 @@
   "scripts": {
     "build": "node scripts/build-registry.ts",
     "lint": "vp lint",
-    "typecheck": "vue-tsc --noEmit -p tsconfig.json",
+    "typecheck": "tsc --runExternalCode --noEmit -p tsconfig.json",
     "test": "vp test run"
   },
   "dependencies": {
@@ -40,6 +40,7 @@
     "@types/geojson": "catalog:app:mapcn-vue",
     "@types/node": "catalog:pkg:mapcn-vue",
     "@vitejs/plugin-vue": "catalog:pkg:mapcn-vue",
+    "@vue/content-mapper": "catalog:",
     "@vue/test-utils": "catalog:pkg:mapcn-vue",
     "@vueuse/core": "catalog:pkg:mapcn-vue",
     "happy-dom": "catalog:pkg:mapcn-vue",
@@ -48,8 +49,7 @@
     "shadcn-vue": "catalog:pkg:mapcn-vue",
     "typescript": "catalog:default",
     "vite-plus": "catalog:",
-    "vue": "catalog:default",
-    "vue-tsc": "catalog:"
+    "vue": "catalog:default"
   },
   "peerDependencies": {
     "@vueuse/core": "^14.3.0",

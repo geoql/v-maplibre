@@ -74,8 +74,11 @@ export default defineConfig({
     clean: true,
     minify: true,
     plugins: [Vue({ isProduction: true })],
+    // Declarations come from TypeScript 7.1 itself. It reads `.vue` files
+    // through the `contentMappers` entry in tsconfig.json.
     dts: {
-      vue: true,
+      generator: 'tsgo',
+      tsgo: { runExternalCode: true },
       tsconfig: './tsconfig.json',
     },
     deps: {

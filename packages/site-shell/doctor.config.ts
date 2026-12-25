@@ -17,4 +17,10 @@ export default {
     // moved into this layer).
     'app/components/ui/**',
   ],
+  rules: {
+    // Nuxt's generated .nuxt/tsconfig.app.json sets `strict: true` (checked);
+    // the rule reads tsconfig.json literally and misses the value inherited via
+    // `extends`. Same false positive, same setting, as apps/mapcn-vue.
+    'vue-doctor/build-quality/tsconfig-strict-required': 'off',
+  },
 };
