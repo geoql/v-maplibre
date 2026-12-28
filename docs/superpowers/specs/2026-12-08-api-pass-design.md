@@ -75,7 +75,7 @@ The owner chose A with both layers.
    `resting`). Refusals are never cached. Under `/api` a refusal is a
    `createError` answer with `data: { pass: <reason> }`; under `/demo-assets`
    it is a bare status, as that proxy answers today. The path the guard reads
-   is `event.path`, which h3 has decoded: the same string the router reads.
+   is `event.url.pathname`, the same string the router reads.
 3. **Calls from inside the Worker.** They get no exception: a call that a
    handler makes in the same process needs a pass too. The first version let a
    call through when it carried the context of its request (`event.$fetch`).

@@ -1,3 +1,6 @@
+import { createError, getQuery } from 'nuxt/server';
+import { $fetch } from 'ofetch';
+
 export default defineEdgeCachedHandler(
   async (event) => {
     const query = getQuery(event);
@@ -6,7 +9,7 @@ export default defineEdgeCachedHandler(
 
     if (json === null) {
       throw createError({
-        statusCode: 400,
+        status: 400,
         message:
           'The json parameter must be a JSON object of at most 8192 characters and 25 places',
       });
@@ -20,7 +23,7 @@ export default defineEdgeCachedHandler(
     ];
     if (!validEndpoints.includes(endpoint)) {
       throw createError({
-        statusCode: 400,
+        status: 400,
         message: `Invalid endpoint. Supported: ${validEndpoints.join(', ')}`,
       });
     }

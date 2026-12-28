@@ -1,4 +1,10 @@
-import type { H3Event } from 'h3';
+import {
+  defineEventHandler,
+  getRequestHeader,
+  getRequestURL,
+  serverFetch,
+  type RequestEvent,
+} from 'nuxt/server';
 
 const ORIGIN = 'https://mapcn-vue.geoql.in';
 
@@ -22,15 +28,15 @@ function isProseRoute(path: string): boolean {
   return false;
 }
 
-export default defineEventHandler(async (event: H3Event) => {
-  if (event.method !== 'GET') return;
+export default defineEventHandler(async (event: RequestEvent) => {
+  if (event.req.method !== 'GET') return;
 
   const path = getRequestURL(event).pathname;
   if (SKIP_PREFIXES.some((prefix) => path.startsWith(prefix))) return;
   if (path === '/mcp' || path === '/a2a' || path.startsWith('/.well-known/'))
     return;
 
-  appendResponseHeader(event, 'link', LINK_HEADER);
+  event.res.headers.append('link', LINK_HEADER);
 
   if (!isProseRoute(path)) return;
 
@@ -38,25 +44,21 @@ export default defineEventHandler(async (event: H3Event) => {
   // Vary: Accept — the Workers cache stores variants per the response's Vary
   // header, so an HTML entry cached without it would be served to
   // Accept: text/markdown agents (and vice versa).
-  setResponseHeader(event, 'vary', 'Accept');
+  event.res.headers.set('vary', 'Accept');
 
-  const accept = getHeader(event, 'accept') ?? '';
+  const accept = getRequestHeader(event, 'accept') ?? '';
   if (!accept.includes('text/markdown')) return;
 
-  // Re-fetch our own HTML in-process. A RELATIVE path keeps the $fetch inside
-  // the worker; an absolute self-URL returns empty on the deployed worker's
-  // same-zone loopback.
-  const html = await event
-    .$fetch<string>(path, {
-      headers: { accept: 'text/html' },
-      responseType: 'text',
-    })
-    .catch(() => null);
-  if (!html) return;
+  // Render our own HTML inside the Worker; a fetch of the public URL returns
+  // empty on the deployed Worker's same-zone loopback.
+  const page = await serverFetch(event, path, {
+    headers: { accept: 'text/html' },
+  }).catch(() => null);
+  if (!page?.ok) return;
 
-  const markdown = htmlToMarkdown(html);
+  const markdown = htmlToMarkdown(await page.text());
   if (!markdown) return;
 
-  setResponseHeader(event, 'content-type', 'text/markdown; charset=utf-8');
+  event.res.headers.set('content-type', 'text/markdown; charset=utf-8');
   return markdown;
 });

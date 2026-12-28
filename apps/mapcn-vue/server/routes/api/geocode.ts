@@ -1,3 +1,5 @@
+import { createError, getQuery } from 'nuxt/server';
+import { $fetch } from 'ofetch';
 import type { NominatimResponse } from '../../types/geocode';
 
 export default defineEdgeCachedHandler(
@@ -7,7 +9,7 @@ export default defineEdgeCachedHandler(
 
     if (place === null) {
       throw createError({
-        statusCode: 400,
+        status: 400,
         message: 'lat and lon must be numbers in range',
       });
     }

@@ -1,3 +1,12 @@
+import {
+  createError,
+  getQuery,
+  getRequestHeader,
+  readValidatedBody,
+  useRuntimeConfig,
+} from 'nuxt/server';
+import { $fetch } from 'ofetch';
+
 /**
  * Google Flood Forecasting API proxy
  *
@@ -15,7 +24,7 @@
 function parseProxyBody(data: unknown): Record<string, unknown> {
   if (typeof data !== 'object' || data === null || Array.isArray(data)) {
     throw createError({
-      statusCode: 400,
+      status: 400,
       message: 'Request body must be a JSON object',
     });
   }
@@ -29,7 +38,7 @@ export default defineEdgeCachedHandler(
 
     if (!apiKey) {
       throw createError({
-        statusCode: 503,
+        status: 503,
         message:
           'Google Flood Forecasting API key not configured. Apply at developers.google.com/flood-forecasting',
       });
@@ -42,7 +51,7 @@ export default defineEdgeCachedHandler(
 
     if (endpoint === null) {
       throw createError({
-        statusCode: 400,
+        status: 400,
         message: 'Unknown endpoint of the Flood Forecasting API',
       });
     }
@@ -54,7 +63,7 @@ export default defineEdgeCachedHandler(
         Number(getRequestHeader(event, 'content-length') ?? 0) >
         FLOOD_BODY_BYTES
       )
-        throw createError({ statusCode: 413, message: 'Body too large' });
+        throw createError({ status: 413, message: 'Body too large' });
       // Read JSON body from the incoming request for POST endpoints
       const body = await readValidatedBody(event, parseProxyBody).catch(
         (): Record<string, unknown> => ({}),

@@ -1,3 +1,5 @@
+import { createError, getRouterParam } from 'nuxt/server';
+
 /**
  * Same-origin proxy for the AC Transit feeds on actransit.val.run.
  *
@@ -17,14 +19,14 @@ export default defineEdgeCachedHandler(
   async (event) => {
     const feed = getRouterParam(event, 'feed') ?? '';
     if (!FEEDS.has(feed)) {
-      throw createError({ statusCode: 404, message: `Unknown feed "${feed}"` });
+      throw createError({ status: 404, message: `Unknown feed "${feed}"` });
     }
     const upstream = await fetch(`https://actransit.val.run/${feed}`, {
       headers: { Accept: 'application/json' },
     });
     if (!upstream.ok) {
       throw createError({
-        statusCode: 502,
+        status: 502,
         message: `AC Transit feed ${feed} answered ${upstream.status}`,
       });
     }

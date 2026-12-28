@@ -1,8 +1,8 @@
-import type { H3Event } from 'h3';
+import { defineEventHandler, type RequestEvent } from 'nuxt/server';
 
-export default defineEventHandler((event: H3Event) => {
-  setResponseHeader(event, 'content-type', 'application/json');
-  setResponseHeader(event, 'cache-control', 'public, max-age=3600');
+export default defineEventHandler((event: RequestEvent) => {
+  event.res.headers.set('content-type', 'application/json');
+  event.res.headers.set('cache-control', 'public, max-age=3600');
   return {
     $schema:
       'https://static.modelcontextprotocol.io/schemas/2025-11-25/server-card.schema.json',

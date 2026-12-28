@@ -1,4 +1,4 @@
-import type { H3Event } from 'h3';
+import { useRuntimeConfig } from 'nuxt/server';
 import { OpenPanel } from '@openpanel/sdk';
 
 /**
@@ -9,11 +9,10 @@ import { OpenPanel } from '@openpanel/sdk';
  * response resolves or the event is dropped.
  */
 export async function trackOpenPanelEvent(
-  event: H3Event,
   name: string,
   properties?: Record<string, unknown>,
 ): Promise<void> {
-  const { clientId, clientSecret } = useRuntimeConfig(event).openpanel as {
+  const { clientId, clientSecret } = useRuntimeConfig().openpanel as {
     clientId?: string;
     clientSecret?: string;
   };

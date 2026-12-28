@@ -1,29 +1,26 @@
-import {
-  createApp,
-  createError,
-  createRouter,
-  defineEventHandler,
-  getCookie,
-  getRequestHeader,
-  setResponseHeader,
-  setResponseStatus,
-  toWebHandler,
-} from 'h3';
+import { readdirSync } from 'node:fs';
+import { H3 } from 'h3';
+import type { H3Event } from 'h3';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vite-plus/test';
 import { signPass } from '../../server/utils/api-pass';
 
 /**
- * The guard as the Worker runs it: the real middleware and the real h3
- * router, with one stand-in route for each kind of path. h3 decodes the path
- * before the router reads it, and an earlier draft of the guard read the raw
- * URL, so `/api/%63onvoy-routes` reached the route with no pass. These tests
- * fail on any change that lets the two read different paths.
+ * The guard as the Worker runs it: the real plugins, the real middleware and
+ * the real h3 router, with one stand-in route for each kind of path. h3
+ * decodes the path before the router reads it, and an earlier draft of the
+ * guard read the raw URL, so `/api/%63onvoy-routes` reached the route with no
+ * pass. These tests fail on any change that lets the two read different paths.
  */
 
 vi.mock(
   '~~/server/utils/api-pass',
   () => import('../../server/utils/api-pass'),
 );
+vi.mock('~~/server/utils/worker', () => import('../../server/utils/worker'));
+vi.mock('nuxt/server', async (original) => ({
+  ...(await original<typeof import('nuxt/server')>()),
+  useRuntimeConfig: () => ({ apiPass: { secret: 'k'.repeat(64) } }),
+}));
 
 const SECRET = 'k'.repeat(64);
 const ORIGIN = 'https://mapcn-vue.geoql.in';
@@ -31,65 +28,74 @@ const IP = '203.0.113.7';
 const AGENT = 'Mozilla/5.0 (Macintosh) Chrome/143.0';
 
 type Limiter = { limit: () => Promise<{ success: boolean }> };
+type RequestHook = (event: H3Event) => void;
 
 const allow: Limiter = { limit: async () => ({ success: true }) };
-let handle: ReturnType<typeof toWebHandler>;
-
-beforeAll(async () => {
-  // The Nitro auto-imports the guard uses.
-  vi.stubGlobal('defineEventHandler', defineEventHandler);
-  vi.stubGlobal('getRequestHeader', getRequestHeader);
-  vi.stubGlobal('getCookie', getCookie);
-  vi.stubGlobal('setResponseHeader', setResponseHeader);
-  vi.stubGlobal('setResponseStatus', setResponseStatus);
-  vi.stubGlobal('createError', createError);
-  vi.stubGlobal('useRuntimeConfig', () => ({ apiPass: { secret: SECRET } }));
-
-  const { default: guard } = await import('../../server/middleware/api-guard');
-
-  // Nitro runs the middleware first, then the router.
-  const app = createApp();
-  app.use(guard);
-  const route = (name: string) => defineEventHandler(() => ({ route: name }));
-  app.use(
-    createRouter()
-      .get('/api/convoy-routes', route('convoy'))
-      .get('/api/_nuxt_icon/:collection', route('icon'))
-      .post('/api/session', route('session'))
-      .get('/demo-assets/**', route('assets'))
-      .get('/mcp', route('mcp'))
-      // As the share-image route of nuxt-og-image does: fetch the path that
-      // the visitor gives, in this process, with the context and the headers
-      // of the visit.
-      .get(
-        '/_og/r/**',
-        defineEventHandler(async (event) => {
-          const path = event.path.slice('/_og/r'.length);
-          const inner = await handle(
-            new Request(`${ORIGIN}${path}`, { headers: event.headers }),
-            event.context,
-          );
-          return { inner: inner.status };
-        }),
-      ),
-  );
-  handle = toWebHandler(app);
+const requestHooks: RequestHook[] = [];
+const app = new H3({
+  onRequest(event) {
+    for (const hook of requestHooks) hook(event);
+  },
 });
 
-afterAll(() => vi.unstubAllGlobals());
+const PLUGINS = new URL('../../server/plugins/', import.meta.url);
+
+beforeAll(async () => {
+  const hooks = {
+    hook(name: string, hook: RequestHook) {
+      if (name === 'request') requestHooks.push(hook);
+    },
+  };
+  // Nitro loads the plugins in the order of their file names.
+  for (const file of readdirSync(PLUGINS).sort()) {
+    const { default: plugin } = await import(new URL(file, PLUGINS).href);
+    Reflect.apply(plugin, undefined, [{ hooks }]);
+  }
+  // Nitro keeps the bindings here for code that has no request.
+  vi.stubGlobal('__env__', { API_LIMITER: allow });
+  const { default: guard } = await import('../../server/middleware/api-guard');
+
+  // Nitro runs the `request` hook first, then the middleware, then the router.
+  app
+    .use(guard)
+    .get('/api/convoy-routes', () => ({ route: 'convoy' }))
+    .get('/api/_nuxt_icon/:collection', () => ({ route: 'icon' }))
+    .post('/api/session', () => ({ route: 'session' }))
+    .get('/demo-assets/**', () => ({ route: 'assets' }))
+    .get('/mcp', () => ({ route: 'mcp' }))
+    // As the share-image route of nuxt-og-image does: fetch the path that the
+    // visitor gives, in this process, with the runtime and the headers of the
+    // visit. Nitro copies the runtime to the new request.
+    .get('/_og/r/**', async ({ req, url }) => {
+      const path = url.pathname.slice('/_og/r'.length);
+      const call = new Request(`${ORIGIN}${path}`, { headers: req.headers });
+      const runtime = { ...req.runtime };
+      const inner = await app.fetch(Object.assign(call, { runtime }));
+      return { inner: inner.status };
+    });
+});
+
+afterAll(() => {
+  vi.unstubAllGlobals();
+});
+
+/** The runtime that Nitro puts on a request from Cloudflare, one for each. */
+function workerRuntime(limiter: Limiter | undefined) {
+  return { cloudflare: { env: { API_LIMITER: limiter } } };
+}
 
 /** A request as Cloudflare hands it to the Worker. */
 function fromEdge(
   path: string,
   headers: Record<string, string> = {},
-  limiter: Limiter | undefined = allow,
+  runtime = workerRuntime(allow),
   method = 'GET',
 ) {
   const request = new Request(`${ORIGIN}${path}`, { method, headers });
-  const context = {
-    cloudflare: { request, env: { API_LIMITER: limiter } },
+  return {
+    runtime,
+    answer: Promise.resolve(app.fetch(Object.assign(request, { runtime }))),
   };
-  return { request, context, answer: handle(request, context) };
 }
 
 const browser = {
@@ -158,7 +164,12 @@ describe('the API guard on the Worker', () => {
     expect(await mcp.json()).toEqual({ route: 'mcp' });
     const icon = await fromEdge('/api/_nuxt_icon/lucide.json?icons=map').answer;
     expect(await icon.json()).toEqual({ route: 'icon' });
-    const session = await fromEdge('/api/session', {}, allow, 'POST').answer;
+    const session = await fromEdge(
+      '/api/session',
+      {},
+      workerRuntime(allow),
+      'POST',
+    ).answer;
     expect(await session.json()).toEqual({ route: 'session' });
   });
 
@@ -192,20 +203,22 @@ describe('the API guard on the Worker', () => {
     expect(await response.json()).toEqual({ inner: 200 });
   });
 
-  it('guards a call made inside the Worker with no context', async () => {
-    const response = await handle(new Request(`${ORIGIN}/api/convoy-routes`));
+  it('guards a call made inside the Worker with no runtime', async () => {
+    // server/plugins/worker-env.ts lends it the bindings, not a pass.
+    const call = new Request(`${ORIGIN}/api/convoy-routes`);
+    const response = await app.fetch(call);
+    expect(call).toHaveProperty('runtime.cloudflare.env.API_LIMITER', allow);
     expect(response.status).toBe(403);
   });
 
   it('refuses an API call when the limit says no or the binding is missing', async () => {
     const full: Limiter = { limit: async () => ({ success: false }) };
     for (const limiter of [full, undefined]) {
-      const request = new Request(`${ORIGIN}/api/convoy-routes`, {
-        headers: await withPass(),
-      });
-      const response = await handle(request, {
-        cloudflare: { request, env: { API_LIMITER: limiter } },
-      });
+      const response = await fromEdge(
+        '/api/convoy-routes',
+        await withPass(),
+        workerRuntime(limiter),
+      ).answer;
       expect(response.status).toBe(429);
       expect(response.headers.get('retry-after')).toBe('60');
     }

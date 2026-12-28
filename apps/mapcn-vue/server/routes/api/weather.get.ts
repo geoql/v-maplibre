@@ -1,4 +1,4 @@
-import type { H3Event } from 'h3';
+import { createError, getQuery, type RequestEvent } from 'nuxt/server';
 import type {
   TemperatureGridResponse,
   WeatherGridName,
@@ -8,11 +8,11 @@ import type {
 /** The scheduled task runs every 10 minutes, so the answer is that old at most. */
 const CACHE_SECONDS = 600;
 
-function gridOf(event: H3Event): WeatherGridName {
+function gridOf(event: RequestEvent): WeatherGridName {
   const name = weatherGridName(getQuery(event).grid);
   if (name === null) {
     throw createError({
-      statusCode: 400,
+      status: 400,
       message: 'grid must be "wind" or "temperature"',
     });
   }
@@ -29,17 +29,17 @@ function gridOf(event: H3Event): WeatherGridName {
 export default defineEdgeCachedHandler(
   async (event): Promise<WindGridResponse | TemperatureGridResponse> => {
     const name = gridOf(event);
-    const db = event.context.cloudflare?.env?.DB;
+    const db = workerEnv(event)?.DB;
     if (!db) {
       throw createError({
-        statusCode: 503,
+        status: 503,
         message: 'Weather data is not available here',
       });
     }
     const answer = weatherAnswer(name, await weatherRows(db));
     if (answer.points.length === 0) {
       throw createError({
-        statusCode: 503,
+        status: 503,
         message: 'Weather data is loading',
       });
     }

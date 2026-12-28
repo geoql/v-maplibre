@@ -1,4 +1,9 @@
-import type { H3Event } from 'h3';
+import {
+  defineEventHandler,
+  readValidatedBody,
+  setResponseStatus,
+  type RequestEvent,
+} from 'nuxt/server';
 import type { JsonRpcRequest, JsonRpcResponse } from '~~/server/types/mcp';
 import type { A2aMessage, A2aSendMessageParams } from '~~/server/types/a2a';
 
@@ -65,21 +70,20 @@ const UNSUPPORTED = [
   'GetExtendedAgentCard',
 ];
 
-export default defineEventHandler(async (event: H3Event) => {
-  setResponseHeader(event, 'access-control-allow-origin', '*');
-  setResponseHeader(
-    event,
+export default defineEventHandler(async (event: RequestEvent) => {
+  event.res.headers.set('access-control-allow-origin', '*');
+  event.res.headers.set(
     'access-control-allow-headers',
     'content-type, accept, a2a-version, a2a-extensions',
   );
-  setResponseHeader(event, 'access-control-allow-methods', 'POST, OPTIONS');
+  event.res.headers.set('access-control-allow-methods', 'POST, OPTIONS');
 
-  if (event.method === 'OPTIONS') {
+  if (event.req.method === 'OPTIONS') {
     setResponseStatus(event, 204);
     return null;
   }
 
-  if (event.method !== 'POST') {
+  if (event.req.method !== 'POST') {
     setResponseStatus(event, 405);
     return {
       error:

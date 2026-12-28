@@ -2,7 +2,7 @@
 
 > Documentation and showcase site for mapcn-vue
 
-Built with Nuxt 4, Tailwind CSS v4, and shadcn-nuxt.
+Built with Nuxt 5, Tailwind CSS v4, and shadcn-nuxt.
 
 ## Setup API Keys
 
@@ -67,7 +67,7 @@ Output in `.output/` directory.
 
 ## Tech Stack
 
-- [Nuxt 4](https://nuxt.com)
+- [Nuxt 5](https://nuxt.com)
 - [Tailwind CSS v4](https://tailwindcss.com)
 - [shadcn-nuxt](https://shadcn-vue.com)
 - [@nuxt/content](https://content.nuxt.com)

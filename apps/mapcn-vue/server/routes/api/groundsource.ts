@@ -1,4 +1,4 @@
-import type { H3Event } from 'h3';
+import { createError, getQuery, type RequestEvent } from 'nuxt/server';
 import type {
   GroundsourceRow,
   GroundsourceApiResponse,
@@ -67,13 +67,13 @@ async function querySqlite(
 }
 
 /** The page a request asks for; a 400 for anything that is not a page start. */
-function pageCursor(event: H3Event): number {
+function pageCursor(event: RequestEvent): number {
   const query = getQuery(event);
   const cursor = groundsourceCursor(query.cursor, query.limit);
   if (cursor === null) {
     throw createError({
-      statusCode: 400,
-      statusMessage: 'Bad Request',
+      status: 400,
+      statusText: 'Bad Request',
       data: { cursor: `a multiple of ${GROUNDSOURCE_PAGE}` },
     });
   }
@@ -87,9 +87,9 @@ function pageCursor(event: H3Event): number {
  * start only.
  */
 export default defineEdgeCachedHandler(
-  async (event: H3Event): Promise<GroundsourceApiResponse> => {
+  async (event: RequestEvent): Promise<GroundsourceApiResponse> => {
     const cursor = pageCursor(event);
-    const d1 = event.context.cloudflare?.env?.DB;
+    const d1 = workerEnv(event)?.DB;
     if (d1) {
       return queryD1(d1, cursor, GROUNDSOURCE_PAGE);
     }

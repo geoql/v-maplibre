@@ -1,3 +1,4 @@
+import { createError } from 'nuxt/server';
 import type { GrrrBasinsResponse } from '../../../types/grrr';
 
 /**
@@ -7,10 +8,10 @@ import type { GrrrBasinsResponse } from '../../../types/grrr';
  */
 export default defineEdgeCachedHandler(
   async (event): Promise<GrrrBasinsResponse> => {
-    const db = event.context.cloudflare?.env?.DB;
+    const db = workerEnv(event)?.DB;
     if (!db || !(await grrrIngestDone(db))) {
       throw createError({
-        statusCode: 503,
+        status: 503,
         message: 'GRRR basins are loading',
       });
     }
